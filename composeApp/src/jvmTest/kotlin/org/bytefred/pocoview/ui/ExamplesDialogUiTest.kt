@@ -10,12 +10,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.bytefred.pocoview.core.EXAMPLES
 import org.bytefred.pocoview.core.FAMILIES
+import org.bytefred.pocoview.core.SquaredHortonFamily
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -122,6 +124,18 @@ class ExamplesDialogUiTest {
         // description, note, reference, then the links in file order
         val order = listOf(e.description, e.note!!, e.reference!!) + e.links.map { it.title }
         for ((a, b) in order.zipWithNext()) assertAbove(onNodeWithText(a), onNodeWithText(b))
+    }
+
+    @Test
+    fun loadsASquaredHortonSet() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, DialogKind.EXAMPLES) }
+        onNodeWithText("Families").performClick()
+        onNodeWithText(SquaredHortonFamily.name).performScrollTo().performClick()
+        onNodeWithTag("number-n").performScrollTo().performTextReplacement("50")
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals(SquaredHortonFamily.generate(64), s.points)
     }
 
     @Test

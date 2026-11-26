@@ -23,7 +23,7 @@ interface PointSetFamily {
     fun generate(n: Int): List<Pt>
 }
 
-val FAMILIES: List<PointSetFamily> = listOf(HortonFamily, ConvexFamily)
+val FAMILIES: List<PointSetFamily> = listOf(HortonFamily, SquaredHortonFamily, ConvexFamily)
 
 /**
  * Horton sets: H(1) = {(0,0)}; H(2m) = {(2x, y)} ∪ {(2x+1, y + d_m)} for (x, y) in H(m), with d_m
@@ -87,6 +87,109 @@ object HortonFamily : PointSetFamily {
         for (i in line.indices) for (j in i + 1 until line.size) for (c in q)
             if (orient(line[i], line[j], c) != sign) return false
         return true
+    }
+}
+
+/**
+ * Squared Horton set Λ* of Bárány and Valtr (2004, Section 2), built on Valtr's squared Horton set (1992):
+ * with m = √n − 1 ≥ 1, L = ⌊log₂ m⌋, ε = 1/(10m), and random Horton sets H = {h_k = (k, ε Σ_{l=1}^{L} ±(m+1)^{-l})},
+ * k = 0..m, and H' (same, with ε'), Λ* = H + T(H'), T(x, y) = (y, x). The sign at (m+1)^{-l} is + iff h_k lies
+ * in the upper one of H_{i,2^l}, H_{i+2^{l-1},2^l}; which one is upper is chosen at random for every l, i.
+ * The paper only needs ε' sufficiently small and gives 1/(20m(m+1)^{1+log₂ m}) as an example; here the
+ * exponent is rounded up to ⌈log₂ m⌉ (smaller, and rational). Coordinates are scaled to integers by 1/ε' (m+1)^L.
+ */
+object SquaredHortonFamily : PointSetFamily {
+    override val id = "squared-horton"
+    override val name = "Squared Horton set"
+    override val description =
+        "Square grid perturbed by two random Horton sets: few k-holes for k = 3 to 6 (about 1.62n², 1.94n², " +
+            "1.02n², 0.2n² for large n), no 7-hole. n is rounded up to the next square (at least 4). The random " +
+            "choices use a fixed seed, so the same n always gives the same set."
+    override val references = listOf(
+        Reference("I. Bárány, P. Valtr, Planar point sets with a small number of empty convex polygons, Studia Sci. Math. Hungar. 41 (2004) 243-266", null),
+        Reference("P. Valtr, Convex independent sets and 7-holes in restricted planar point sets, Discrete Comput. Geom. 7 (1992) 135-152", null),
+    )
+
+    override val maxN: Int = run {
+        var m = 1
+        while (fits(m + 1)) m++
+        (m + 1) * (m + 1)
+    }
+
+    override fun size(n: Int): Int {
+        require(n >= 1) { "n must be at least 1" }
+        var s = 2
+        while (s * s < n) s++
+        return s * s
+    }
+
+    /** Points ordered by grid column k (x), then row l (y): index k * (m + 1) + l. */
+    override fun generate(n: Int): List<Pt> {
+        val s = size(n)
+        require(s <= maxN) { "Squared Horton sets are available up to n = $maxN (coordinates within ±$COORD_LIMIT); $s requested" }
+        var m = 1
+        while ((m + 1) * (m + 1) < s) m++
+        val coins = Coins(SEED + m)
+        val hy = hortonOffsets(m, coins)
+        val hx = hortonOffsets(m, coins)
+        val unit = scale(m)
+        val yFactor = 2 * pow(m + 1L, 1 + ceilLog2(m)) // ε / ε'
+        return List((m + 1) * (m + 1)) {
+            val k = it / (m + 1)
+            val l = it % (m + 1)
+            Pt(unit * k + hx[l], unit * l + yFactor * hy[k])
+        }
+    }
+
+    private const val SEED = 2004L
+
+    /** SplitMix64, own code so the sets do not change with the Kotlin version (kotlin.random may change its algorithm). */
+    private class Coins(private var state: Long) {
+        fun next(): Boolean {
+            state += -0x61c8864680b583ebL
+            var z = state
+            z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+            z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+            return (z xor (z ushr 31)) < 0
+        }
+    }
+
+    /** ⌊log₂ m⌋ */
+    private fun floorLog2(m: Int) = 31 - m.countLeadingZeroBits()
+
+    /** ⌈log₂ m⌉ */
+    private fun ceilLog2(m: Int) = if (m == 1) 0 else 32 - (m - 1).countLeadingZeroBits()
+
+    private fun pow(b: Long, e: Int): Long {
+        var r = 1L
+        repeat(e) { r *= b }
+        return r
+    }
+
+    /**
+     * The grid unit, 1/ε' (m+1)^L with ε' = 1/(20m(m+1)^{1+⌈log₂ m⌉}), L = ⌊log₂ m⌋, the same on both axes (so the
+     * set stays a square grid): ε' (m+1)^{-l} becomes (m+1)^{L-l}, and ε (m+1)^{-l} becomes ε/ε' (m+1)^{L-l}.
+     */
+    private fun scale(m: Int): Long = 20L * m * pow(m + 1L, 1 + ceilLog2(m) + floorLog2(m))
+
+    /** The largest coordinate is m * scale + ε/ε' Σ (m+1)^{L-l} < (m + 1) * scale. */
+    private fun fits(m: Int): Boolean = (m + 1).toLong() * scale(m) <= COORD_LIMIT
+
+    /** Σ_{l=1}^{L} ±(m+1)^{L-l} of a random Horton set h_0..h_m (second coordinates over ε (m+1)^{-L}). */
+    private fun hortonOffsets(m: Int, coins: Coins): LongArray {
+        val levels = floorLog2(m)
+        val res = LongArray(m + 1)
+        for (l in 1..levels) {
+            val half = 1 shl (l - 1)
+            // upperIsSecond[i]: H_{i+2^{l-1},2^l} lies far above H_{i,2^l}
+            val upperIsSecond = BooleanArray(half) { coins.next() }
+            val unit = pow(m + 1L, levels - l)
+            for (k in 0..m) {
+                val inSecond = (k shr (l - 1)) and 1 == 1
+                res[k] += if (inSecond == upperIsSecond[k % half]) unit else -unit
+            }
+        }
+        return res
     }
 }
 

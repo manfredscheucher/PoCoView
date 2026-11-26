@@ -65,8 +65,9 @@ All of these are in the Point Set menu.
 - Extremal point sets: sets from papers and from PoSeZo, in groups (holes and convex gons, crossing
   number, bicolored sets, crossing families, universal point sets, miscellaneous). The selected set
   shows its description and note, then its sources: reference and links.
-- Families: generated sets; the selected family shows its description, n, then its references. Horton set (no empty convex 7-gon; n is rounded up to the next power
-  of 2) and Convex position (points on the moment curve). Set n with the number field or `−`/`+`
+- Families: generated sets; the selected family shows its description, n, then its references. Horton set (no empty convex 7-gon; n is rounded up to
+  the next power of 2, up to 256), Squared Horton set (a grid perturbed by two Horton sets, few k-holes and no 7-hole; n is
+  rounded up to the next square, up to 64) and Convex position (points on the moment curve). Set n with the number field or `−`/`+`
   (default 16).
 - Links: PoSeZo.
 

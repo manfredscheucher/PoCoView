@@ -64,8 +64,8 @@ RotSysView use the same tree (supergroup, group).
 
 The `generateExamples` Gradle task embeds `index.json` and every listed file into the generated
 `GeneratedExamples.kt`, so the app has them at once (no resource reads); `core/Examples.kt` parses
-them at first use. Generated families (Horton sets, convex position) are code in `core/Families.kt`
-(`PointSetFamily`).
+them at first use. Generated families (Horton sets, squared Horton sets, convex position) are code
+in `core/Families.kt` (`PointSetFamily`).
 
 File = the app's JSON point format plus metadata:
 

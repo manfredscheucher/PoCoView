@@ -2,6 +2,67 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-11-26: Squared Horton sets in Families
+
+Request (Manfred, relayed): add generated families. (1) Squared Horton sets (few k-holes for k = 3..6,
+the asymptotically best known construction), exactly as defined in I. Bárány, P. Valtr, "Planar point
+sets with a small number of empty convex polygons", Studia Sci. Math. Hungar. 41 (2004) 243-266, and
+Valtr's squared Horton set, with n as for Horton. (2) The Goodman-Pollack-Sturmfels construction
+(order types that need doubly exponential coordinates), from the paper, only if the source can be read.
+Also a list of further family proposals from Manfred's papers (below), not implemented.
+
+Decisions (Squared Horton set, `SquaredHortonFamily` in `core/Families.kt`):
+- Definition: Bárány-Valtr, Section 2, "Construction of Λ*", read from the paper (local copy
+  BaranyValtr2004_holes.pdf). m = √n − 1 ≥ 1, ε = 1/(10m), random Horton sets H(ε), H'(ε') with
+  h_k = (k, ε Σ_{l=1}^{⌊log₂ m⌋} ±(m+1)^{-l}), Λ* = H + T(H'), T(x, y) = (y, x). Valtr's 1992 squared
+  Horton set (DCG 7, Section 4: a_ij = h_i + g_j with Horton sets H, G = T(...)) is the same shape with
+  fixed Horton sets and ε, ε' given only by conditions; Bárány-Valtr's version is the explicit one, so it
+  is the one implemented. Both papers are listed as references.
+- Random choices: the paper picks the relative position of H_{i,j} and H_{i+j/2,j} at random. The
+  family draws them from its own SplitMix64 generator with seed 2004 + m (not `kotlin.random`, whose
+  algorithm may change between Kotlin versions), so the same n always gives the same set, one outcome
+  of the random construction. Open question for Manfred: fresh random on every Load instead?
+- ε': the paper needs it "sufficiently small" and gives ε' = 1/(20m(m+1)^{1+log₂ m}) as an example. The
+  exponent is not an integer unless m is a power of 2, so the family uses ⌈log₂ m⌉, i.e. an ε' at most
+  the paper's value (equal for m a power of 2), which keeps the coordinates rational. The test checks
+  that this ε' is small enough (Observation 2, below).
+- Integer coordinates: everything times 1/ε' (m+1)^{⌊log₂ m⌋}, the same factor on both axes, so the
+  set still looks like the square grid.
+- n is rounded up to the next square, at least 4 (the paper needs m ≥ 1). n = 4 to 64: for n = 81 the
+  coordinates exceed ±2^29. Default n = 16 as for every family.
+- Description without √ and ≈ (the web font may lack them; a missing glyph would make Compose fetch a
+  fallback font, which the CSP blocks).
+- Tests (`FamiliesTest`): size rounding and range; Observation 2 of the paper for every triple of the
+  grid, side 2..8 (non-collinear grid triples keep their orientation, triples on a non-vertical grid
+  line get the orientation of the corresponding points of H, on a vertical line of T(H')); H and H' are
+  Horton by the paper's definition; general position; no 7-hole for n = 16, 36, 64; the hole counts
+  satisfy the two f-vector relations the paper uses (Euler, Ahrens et al.; these hold for every set,
+  so they check the counter). The paper's counts are asymptotic only (+ o(n²)), so there is no exact
+  count to compare for small n; the counts are pinned as regression values (3- to 6-holes): n = 16:
+  240, 195, 68, 8; n = 36: 1592, 1562, 669, 104; n = 64: 5560, 5815, 2648, 440 (3-holes 1.36 n², the
+  1.62 n² is the limit). A fresh reviewer checked Observation 2 and general position for all sign
+  choices for m = 1..7 (Python, exhaustive), so the ε' choice works for every outcome, not just the
+  seeded one.
+- GUI: `ExamplesDialogUiTest.loadsASquaredHortonSet` (clicks Families, the family, types n = 50, Load:
+  64 points); `RenderTest` renders every family. Screenshots checked by hand (probe
+  `scripts/probe/SquaredHortonShotProbe.kt`).
+
+Goodman-Pollack-Sturmfels: not implemented. The source (J. E. Goodman, R. Pollack, B. Sturmfels,
+"The intrinsic spread of a configuration in R^d", J. Amer. Math. Soc. 3 (1990) 639-651; STOC 1989
+"Coordinate representation of order types requires exponential storage") could not be read: no local
+copy, ams.org and dl.acm.org refuse automated downloads. Waiting for the PDF from Manfred. Note: the app
+has integer coordinates within ±2^29, so a doubly exponential construction can only be shown for very
+small n.
+
+Proposals for further families (not implemented, Manfred decides; read the source before building):
+- Erdős-Szekeres construction: 2^{k-2} points without a convex k-gon (Erdős, Szekeres 1961). Saturation
+  results for it: Damásdi, Dong, Scheucher, Zeng, "Saturation results around the Erdős-Szekeres
+  problem", https://arxiv.org/abs/2312.01223
+- Sets with small crossing families: Aichholzer, Kynčl, Scheucher, Valtr, Vogtenhuber, "On
+  crossing-families in planar point sets", https://arxiv.org/abs/2109.10705
+- Grid constructions with many order types: Scheucher, "Many order types on integer grids of polynomial
+  size", https://arxiv.org/abs/2007.15334
+
 ## 2026-11-26: Sources belong to the sets, shown last
 
 Request (Manfred, relayed, ArrView as the model, "auch bei pocoview bitte"): keep the grouping of the
