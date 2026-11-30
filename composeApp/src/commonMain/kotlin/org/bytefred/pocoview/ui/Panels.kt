@@ -471,7 +471,7 @@ private fun OptimizeTab(state: AppState) {
     }
 }
 
-/** The Data widget shows the λ matrix up to this many points. */
+/** The Data widget shows the lambda matrix up to this many points. */
 const val LAMBDA_MATRIX_MAX_N = 30
 
 @Composable
@@ -503,7 +503,7 @@ private fun DataTab(state: AppState) {
     }
     if (p.size in 1..LAMBDA_MATRIX_MAX_N) {
         Spacer(Modifier.height(8.dp))
-        Text("λ matrix", style = MaterialTheme.typography.titleSmall)
+        Text("Lambda matrix", style = MaterialTheme.typography.titleSmall)
         val l = smallLambda(p)
         val w = (p.size - 2).toString().length + 1
         val hScroll = rememberScrollState()

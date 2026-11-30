@@ -22,7 +22,7 @@ where this manual says otherwise.
 - Count only the structures through the selected point (Incident only).
 - Minimize or beautify the coordinates without changing the order type.
 - Search for a configuration with a smaller value of a property.
-- Edit the coordinates as text; see the λ matrix and the order type hash.
+- Edit the coordinates as text; see the lambda matrix and the order type hash.
 - Export a picture as SVG or Ipe.
 - Change how points and lines are drawn; the settings are remembered.
 
@@ -235,7 +235,7 @@ The coordinates are a text field, one `x y` or `x y color` per line (a first lin
 allowed). Edit them and press Apply, or Revert to go back. The line of the selected point is
 highlighted. An unapplied edit survives closing the widget.
 
-Up to 30 points, the λ matrix is shown below: λ[i][j] is the number of points left of the line
+Up to 30 points, the lambda matrix is shown below: lambda[i][j] is the number of points left of the line
 i → j. The row of the selected point is marked.
 
 Apply deselects, fits the view and is one undo step. Text that cannot be read opens an error dialog.

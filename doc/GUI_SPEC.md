@@ -25,6 +25,8 @@ Decisions:
 - Digits for counts: "at most 2" as in ArrView. Menu paths in ASCII: "View > Select properties...",
   "Help > Formats". American "-ize": Welcome says "visualize". "colour" stays as in the GUI labels.
 - Help texts are ASCII only, so the help says "lambda matrix" while the widget title is "λ matrix".
+- Later the same day (Manfred): no Greek symbols anywhere in the UI; the widget title is now
+  "Lambda matrix".
 - About: "PoCoView, the Point Configuration Viewer, is a Kotlin editor and viewer for point sets in
   the plane and their order types. It counts and draws convex hulls, onion layers, crossings,
   k-holes, k-gons and more, and can minimize or beautify coordinates while keeping the order type."
