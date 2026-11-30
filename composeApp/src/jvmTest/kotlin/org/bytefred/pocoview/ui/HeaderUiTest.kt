@@ -53,7 +53,7 @@ class HeaderUiTest {
     @Test
     fun aboutShowsVersionInformationOnClick() = runComposeUiTest {
         setContent { App(state(), DialogKind.ABOUT) }
-        onNodeWithText("github.com/manfredscheucher/PoCoView").assertExists()
+        onNodeWithText("github.com/manfredscheucher/PoCoView", substring = true).assertExists()
         onNodeWithText("Related links").assertExists()
         // the feedback box is the last thing in the dialog
         val feedback = onNodeWithText("Interesting point configurations, ideas or general feedback?").fetchSemanticsNode().positionInRoot.y

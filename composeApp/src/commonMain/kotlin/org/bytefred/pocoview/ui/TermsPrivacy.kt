@@ -1,6 +1,5 @@
 package org.bytefred.pocoview.ui
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
@@ -40,9 +40,9 @@ fun TermsAndPrivacy(feedbackUrl: String) {
     LinkParagraph(TERMS_PARAGRAPH, listOf(FEEDBACK_LINK_LABEL to feedbackUrl))
 }
 
-/** [text] as bodySmall with each label of [links] (label to url) underlined and clickable. */
+/** [text] (bodySmall by default) with each label of [links] (label to url) underlined and clickable. */
 @Composable
-private fun LinkParagraph(text: String, links: List<Pair<String, String>>) {
+private fun LinkParagraph(text: String, links: List<Pair<String, String>>, style: TextStyle = MaterialTheme.typography.bodySmall) {
     val uri = LocalUriHandler.current
     val linkStyles = TextLinkStyles(SpanStyle(color = Color(0xFF1A4FB0), textDecoration = TextDecoration.Underline))
     val annotated = buildAnnotatedString {
@@ -52,7 +52,7 @@ private fun LinkParagraph(text: String, links: List<Pair<String, String>>) {
             if (i >= 0) addLink(LinkAnnotation.Clickable(url, linkStyles) { openUriSafely(uri, url) }, i, i + label.length)
         }
     }
-    Text(annotated, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
+    Text(annotated, Modifier.padding(top = 4.dp), style = style)
 }
 
 internal const val GITHUB_PRIVACY_URL = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
@@ -77,11 +77,9 @@ internal const val TERMS_PARAGRAPH = "There is no guarantee of correctness or av
     "I'll do my best to keep this site running and to fix problems. If you experience problems or have general " +
     "feedback or ideas, please let me know!"
 
-/** About line "The code is open source (MIT): github.com/..." with the repository as a link. */
+/** About line "The code is open source (MIT): github.com/..."; the link is inline, so it wraps with the text. */
 @Composable
 fun SourceCodeLine(url: String) {
-    Row {
-        Text("The code is open source (MIT): ", Modifier.padding(vertical = 2.dp), style = MaterialTheme.typography.bodyMedium)
-        LinkText(url.removePrefix("https://"), url, MaterialTheme.typography.bodyMedium)
-    }
+    val label = url.removePrefix("https://")
+    LinkParagraph("The code is open source (MIT): $label", listOf(label to url), MaterialTheme.typography.bodyMedium)
 }
