@@ -1,5 +1,6 @@
 package org.bytefred.pocoview.ui
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -75,3 +76,12 @@ internal val PRIVACY_PARAGRAPHS = listOf(
 internal const val TERMS_PARAGRAPH = "There is no guarantee of correctness or availability. " +
     "I'll do my best to keep this site running and to fix problems. If you experience problems or have general " +
     "feedback or ideas, please let me know!"
+
+/** About line "The code is open source (MIT): github.com/..." with the repository as a link. */
+@Composable
+fun SourceCodeLine(url: String) {
+    Row {
+        Text("The code is open source (MIT): ", Modifier.padding(vertical = 2.dp), style = MaterialTheme.typography.bodyMedium)
+        LinkText(url.removePrefix("https://"), url, MaterialTheme.typography.bodyMedium)
+    }
+}

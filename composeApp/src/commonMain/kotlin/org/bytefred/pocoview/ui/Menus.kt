@@ -825,7 +825,7 @@ private fun OperationDialog(state: AppState, title: String) = AlertDialog(
     },
 )
 
-/** About: description, feedback box, the projects with their licenses, build identity, license texts. */
+/** About: description, source code link, related links, terms (web), version, license texts, feedback box last. */
 @Composable
 private fun AboutDialog(close: () -> Unit) = AlertDialog(
     onDismissRequest = close,
@@ -835,9 +835,9 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
         ScrollColumn(Modifier.heightIn(max = 520.dp)) {
             Text(ABOUT, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            FeedbackBox("Interesting point configurations, ideas or general feedback?")
+            SourceCodeLine("https://github.com/manfredscheucher/PoCoView")
             Spacer(Modifier.height(8.dp))
-            ProjectLine("PoCoView", "https://github.com/manfredscheucher/PoCoView", "this app")
+            Text("Related links", style = MaterialTheme.typography.titleSmall)
             ProjectLine(
                 "pyotlib2", "https://github.com/manfredscheucher/pyotlib2",
                 "the Python library whose editor PoCoView replaces and whose optimizers it ports",
@@ -862,6 +862,8 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
                     Text(notice.text, style = MaterialTheme.typography.bodySmall)
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            FeedbackBox("Interesting point configurations, ideas or general feedback?")
         }
     },
 )
@@ -971,8 +973,8 @@ private fun PickerRow(state: AppState, p: PropertyDef) {
     }
 }
 
-private const val ABOUT = "PoCoView (Point Configuration Viewer) is an interactive editor and viewer for point sets and " +
-    "their order types. It counts and visualizes convex hulls, onion layers, crossings, k-holes, k-gons and " +
+private const val ABOUT = "PoCoView (Point Configuration Viewer) is a Kotlin editor and viewer for point sets in the plane " +
+    "and their order types. It counts and visualizes convex hulls, onion layers, crossings, k-holes, k-gons and " +
     "triangulations, and can minimize or beautify coordinates while keeping the order type."
 
 /** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */

@@ -2,6 +2,14 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-11-30: About layout, same in all apps
+
+Request (Manfred): a more general description that says it is written in Kotlin; "the code is
+open source" with the GitHub link; "Related links"; the feedback box at the very bottom of every
+About. Confirmed order: description, "The code is open source (MIT): github.com/...", Related
+links (and Literature in ArrView), Terms & privacy (web), Version information, License texts,
+feedback box.
+
 ## 2026-11-30: Version information collapsed
 
 Request (Manfred, about ktoy, applied to all apps alike): the commit/build line between Terms &
