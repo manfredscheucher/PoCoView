@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -47,6 +48,18 @@ class HeaderUiTest {
         s.showSet(1)
         waitForIdle()
         assertEquals("two · set 2/2  ·  n = 4  ·  NOT in general position", status.text()?.substringBefore("  ·  Loaded"))
+    }
+
+    @Test
+    fun aboutShowsVersionInformationOnClick() = runComposeUiTest {
+        setContent { App(state(), DialogKind.ABOUT) }
+        onNodeWithText("Built: ", substring = true).assertDoesNotExist()
+        onNodeWithText("Version information").performClick()
+        waitForIdle()
+        onNodeWithText("Built: ", substring = true).assertExists()
+        onNodeWithText("Hide version information").performClick()
+        waitForIdle()
+        onNodeWithText("Built: ", substring = true).assertDoesNotExist()
     }
 
     @Test

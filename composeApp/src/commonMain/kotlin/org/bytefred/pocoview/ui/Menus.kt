@@ -37,6 +37,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -44,6 +45,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -127,7 +129,7 @@ private fun MenuButton(state: AppState, label: String, items: @Composable () -> 
             },
             properties = PopupProperties(focusable = false),
         ) {
-            items()
+            CompositionLocalProvider(LocalCloseMenu provides { state.openMenu = null }) { items() }
         }
     }
 }
@@ -154,10 +156,22 @@ private fun Item(state: AppState, text: String, enabled: Boolean = true, shortcu
         onClick = { state.openMenu = null; onClick() },
     )
 
-/** A menu toggle with a checkmark; like ktoy's, a click keeps the menu open (to toggle several). */
+/** A menu toggle with a checkmark; like every menu item, a click closes the menu. */
 @Composable
-private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) =
-    DropdownMenuItem(text = { Text((if (checked) "✓ " else "   ") + text) }, onClick = onToggle)
+private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) {
+    val closeMenu = LocalCloseMenu.current
+    DropdownMenuItem(
+        text = { Text((if (checked) "✓ " else "   ") + text) },
+        onClick = {
+            closeMenu()
+            onToggle()
+        },
+    )
+}
+
+// lets a toggle in a menu close that menu (a click on any menu item closes it)
+private val LocalCloseMenu = staticCompositionLocalOf<() -> Unit> { {} }
+
 
 /** The grey heading of a radio group in a menu (its items are indented), or of a context menu. */
 @Composable
@@ -830,7 +844,13 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
             )
             if (isWeb) TermsAndPrivacy(feedbackMailto())
             Spacer(Modifier.height(8.dp))
-            Text(buildLine(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var showVersion by remember { mutableStateOf(false) }
+            TextButton(onClick = { showVersion = !showVersion }) {
+                Text(if (showVersion) "Hide version information" else "Version information")
+            }
+            if (showVersion) for (line in versionLines()) {
+                Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             var showLicenses by remember { mutableStateOf(false) }
             TextButton(onClick = { showLicenses = !showLicenses }) {
                 Text(if (showLicenses) "Hide license texts" else "License texts")
@@ -955,10 +975,10 @@ private const val ABOUT = "PoCoView (Point Configuration Viewer) is an interacti
     "their order types. It counts and visualizes convex hulls, onion layers, crossings, k-holes, k-gons and " +
     "triangulations, and can minimize or beautify coordinates while keeping the order type."
 
-/** "sha · committed <date> · built <date>" (GeneratedBuildInfo, written at build time); unknown parts are left out. */
-private fun buildLine(): String = buildList {
+/** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */
+private fun versionLines(): List<String> = buildList {
     val sha = GeneratedBuildInfo.COMMIT_SHA
-    if (sha != "unknown") add(if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
-    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("committed ${GeneratedBuildInfo.COMMIT_DATE}")
-    add("built ${GeneratedBuildInfo.BUILD_DATE}")
-}.joinToString(" · ")
+    if (sha != "unknown") add("Commit: " + if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
+    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("Committed: ${GeneratedBuildInfo.COMMIT_DATE}")
+    add("Built: ${GeneratedBuildInfo.BUILD_DATE}")
+}

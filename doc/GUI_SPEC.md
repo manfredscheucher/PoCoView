@@ -2,6 +2,13 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-11-30: Version information collapsed
+
+Request (Manfred, about ktoy, applied to all apps alike): the commit/build line between Terms &
+privacy and the license texts looked odd. It is now a TextButton "Version information" / "Hide version
+information" in the About dialog, collapsed by default, showing "Commit:", "Committed:" and "Built:"
+lines.
+
 ## 2026-11-26: Squared Horton sets in Families
 
 Request (Manfred, relayed): add generated families. (1) Squared Horton sets (few k-holes for k = 3..6,
@@ -444,8 +451,9 @@ Decisions on open points:
   until the next message. The general-position warning is permanent.
 - Right-click on the canvas: a context menu at a point (Select, Delete); right-click no longer
   selects/adds like a left click. No tooltips.
-- Menu check items (Manfred, like ktoy): in the View menu a click on a check item (Line arrangement,
-  Point labels, the widgets, Layout) keeps the menu open; Lock order type (Edit) closes it.
+- Menu check items: a click on any menu item, check items included, closes the menu (Manfred,
+  2026-11-27, for all his apps: "wenn man so drop down menüs hat erwartet man dass das zu geht").
+  Before, View check items kept the menu open.
 - Implemented: messages are classified where they are set (`showInfo` / `showNote`). Info, in green
   as in ktoy: Loaded, Saved (also SVG/Ipe), Copied. Everything else stays until the next message
   (optimizer results, aborted, failures, the "not in general position, fix that first" refusal, the
