@@ -229,7 +229,7 @@ private suspend fun hasCollinearPointsWide(ps: Pts, ticker: Ticker): Boolean {
 }
 
 /** The points translated so that their bounding box is centered at 0, or null if they then exceed ±[limit]. */
-/** [points] translated to their bounding box centre (colours kept), or null if they then exceed ±[COORD_LIMIT]. */
+/** [points] translated to their bounding box center (colors kept), or null if they then exceed ±[COORD_LIMIT]. */
 fun centeredPoints(points: List<Pt>): List<Pt>? =
     centeredWithin(Pts.of(points), COORD_LIMIT)?.mapIndexed { i, q -> Pt(q.x, q.y, points[i].color) }
 

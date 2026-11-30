@@ -61,7 +61,7 @@ actual fun rememberFileSaver(
 internal fun replaceQuestion(f: File) = "${f.name} already exists. Replace it?"
 
 /**
- * The file to save to: [choose] shows the chooser (null: cancelled). The suggested [fileName]'s
+ * The file to save to: [choose] shows the chooser (null: canceled). The suggested [fileName]'s
  * extension is added to a name without one. An existing file is taken only when [confirmReplace]
  * says yes; no shows the chooser again.
  */

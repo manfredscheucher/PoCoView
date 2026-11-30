@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 private val FIELD_PADDING = 6.dp
 
 /**
- * A compact number input (ktoy's steps/sec field): "label:", then a low field with a 1 dp grey
+ * A compact number input (ktoy's steps/sec field): "label:", then a low field with a 1 dp gray
  * border, as high as the buttons and as wide as the longest allowed value (the digits of
  * [range]'s maximum, else 9 digits). Material's OutlinedTextField is at least 280 dp wide and 56 dp
  * high, far bigger than a number. Keeps what the user types; only parseable values are passed to
@@ -89,7 +89,7 @@ fun NumberField(
             // + 2 dp for the cursor after the last digit
             modifier = Modifier.width(textWidth + FIELD_PADDING * 2 + 2.dp).height(ButtonDefaults.MinHeight)
                 .testTag("number-$label").textFocus(state),
-            // the text centred vertically instead of fixed padding, so a larger font scale does not clip it
+            // the text centered vertically instead of fixed padding, so a larger font scale does not clip it
             decorationBox = { inner ->
                 Box(
                     Modifier.fillMaxSize().border(1.dp, border, RoundedCornerShape(4.dp)).padding(horizontal = FIELD_PADDING),

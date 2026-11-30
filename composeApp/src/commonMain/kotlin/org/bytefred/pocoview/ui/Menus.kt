@@ -173,7 +173,7 @@ private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) {
 private val LocalCloseMenu = staticCompositionLocalOf<() -> Unit> { {} }
 
 
-/** The grey heading of a radio group in a menu (its items are indented), or of a context menu. */
+/** The gray heading of a radio group in a menu (its items are indented), or of a context menu. */
 @Composable
 fun MenuHeading(text: String) = Text(
     text,
@@ -264,7 +264,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
     }
 }
 
-/** The highlighted structures as drawn on the canvas (colour, structures), and which of them are emphasized. */
+/** The highlighted structures as drawn on the canvas (color, structures), and which of them are emphasized. */
 private fun exportLayers(state: AppState): Pair<List<Pair<Color, List<Structure>>>, Set<Int>> {
     if (!state.highlight) return emptyList<Pair<Color, List<Structure>>>() to emptySet()
     val layers = ArrayList<Pair<Color, List<Structure>>>()
@@ -881,7 +881,7 @@ private fun ProjectLine(name: String, url: String, note: String, license: String
     }
 }
 
-/** A colour swatch; click opens a palette with a hex field (#RRGGBB). */
+/** A color swatch; click opens a palette with a hex field (#RRGGBB). */
 @Composable
 fun ColorChooser(state: AppState, color: Color, onChange: (Color) -> Unit) {
     var open by remember { mutableStateOf(false) }
@@ -957,7 +957,7 @@ private fun PickerRow(state: AppState, p: PropertyDef) {
     val shown = state.toggles[p.id]?.count == true
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(shown, onCheckedChange = { state.setShown(p.id, it) })
-        // highlight colour, for properties that can be highlighted
+        // highlight color, for properties that can be highlighted
         if (p.hasStructures) ColorChooser(state, state.colorOf(p.id)) { state.setPropertyColor(p.id, it) }
         else Spacer(Modifier.width(26.dp))
         Spacer(Modifier.width(8.dp))

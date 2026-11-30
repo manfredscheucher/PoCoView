@@ -86,9 +86,9 @@ private val GENERAL_TEXT = listOf(
         "point can move without changing the order type. Lock order type keeps a dragged point inside its " +
         "cell, so the order type stays the same. The lines through the selected point are hidden by " +
         "default, so you see its cell; Lines through it in the Display widget changes that.",
-    "A point can have a colour, a third word after x and y in the Data widget, for example 3 5 R. Points " +
-        "with R, B or G, also lower case, are drawn red, blue or green, all others in the normal point colour. The " +
-        "monochromatic properties use these colours.",
+    "A point can have a color, a third word after x and y in the Data widget, for example 3 5 R. Points " +
+        "with R, B or G, also lower case, are drawn red, blue or green, all others in the normal point color. The " +
+        "monochromatic properties use these colors.",
     "In the Point Set menu, Examples... has the Database with all order types of 3 to 7 points, Extremal " +
         "point sets from the literature, Families generated for the n you choose, and Links. A selected " +
         "entry shows its description, then its sources. Import... reads pasted text, Random... makes a " +
@@ -102,10 +102,10 @@ private val GENERAL_TEXT = listOf(
 private val PROPERTIES_TEXT = listOf(
     "The Properties widget lists the properties picked in View > Select properties... or with the button " +
         "at the bottom of the widget. Most depend only on the order type, the monochromatic ones also on " +
-        "the colours, and all need general position. Triangulations is off by default because it is slow.",
+        "the colors, and all need general position. Triangulations is off by default because it is slow.",
     "Highlight draws the structures of every property whose switch is on, for example the 5-holes as " +
         "filled polygons. It is off by default. At most 3000 structures per property are drawn. The " +
-        "colour of each property is set in Select properties... as well.",
+        "color of each property is set in Select properties... as well.",
     "Incident only counts and draws only the structures that contain the selected point.",
     "Convex hull: the number of points on the convex hull.",
     "Onion layers: how often the convex hull can be peeled off until no point is left.",
@@ -117,9 +117,9 @@ private val PROPERTIES_TEXT = listOf(
     "k-holes: empty convex k-gons, no point inside, k = 3 to 7.",
     "Convex k-gons: k points in convex position, k = 4 to 7.",
     "Triangulations: the number of triangulations. Exponential, so only up to 16 points.",
-    "Monochromatic properties need a colour for every point. Convex k-holes, k = 3 to 5, are empty convex " +
-        "k-gons with vertices of one colour; general k-holes, k = 4, 5, are the same for simple polygons " +
-        "that need not be convex. A k-island, k = 4 to 6, is k points of one colour with no other point " +
+    "Monochromatic properties need a color for every point. Convex k-holes, k = 3 to 5, are empty convex " +
+        "k-gons with vertices of one color; general k-holes, k = 4, 5, are the same for simple polygons " +
+        "that need not be convex. A k-island, k = 4 to 6, is k points of one color with no other point " +
         "in their convex hull.",
 )
 
@@ -127,7 +127,7 @@ private val OPTIMIZE_TEXT = listOf(
     "Each box of the Optimize widget has its own parameters, Reset to restore them, a run button and " +
         "Repeat, which runs again and again until you press Abort. A run is one undo step.",
     "Minimize, key M, makes the coordinates smaller and keeps the order type. Even + halve moves the " +
-        "points to even coordinates and halves them, perturb moves them towards their centre.",
+        "points to even coordinates and halves them, perturb moves them towards their center.",
     "Minimize w.r.t. property makes the coordinates smaller while the order type may change, as long as " +
         "the chosen property does not get larger. A worse result is undone.",
     "Beautify, key B, keeps the order type and avoids thin triangles and very different distances. " +
@@ -147,7 +147,7 @@ private val WIDGETS_TEXT = listOf(
     "Properties: the picked properties and their values, see Help > Properties.",
     "Optimize: the optimizers, see Help > Optimize.",
     "Data: n, the coordinate range, whether the set is in general position, and the order type hash. " +
-        "The coordinates are a text field, one x y or x y colour per line: edit them and press Apply, or " +
+        "The coordinates are a text field, one x y or x y color per line: edit them and press Apply, or " +
         "Revert. Up to 30 points it also shows the lambda matrix: row i, column j is the number of " +
         "points left of the line from point i to point j.",
     "Display: how points and lines are drawn, the selected point, Snap with grid refinement, Max. " +
@@ -161,10 +161,10 @@ private val WIDGETS_TEXT = listOf(
 private val FORMATS_TEXT = listOf(
     "JSON: {\"points\": [[x, y], [x, y, \"R\"], ...]}, one set per line. A single set may also span " +
         "several lines. Other keys are ignored. JSON files end in .json.",
-    "Text: one point per line, x y or x y colour. For several sets, each set starts with a line holding " +
+    "Text: one point per line, x y or x y color. For several sets, each set starts with a line holding " +
         "its number of points. Numbers may be separated by spaces, commas or semicolons, lines starting " +
         "with # are comments. Text files end in .txt, .asc or .psz.",
-    "A colour is one word without spaces, commas or semicolons, for example R or B. Coordinates are " +
+    "A color is one word without spaces, commas or semicolons, for example R or B. Coordinates are " +
         "integers from -2^29 to 2^29.",
     "Open file... reads JSON, text and the files of the order type database: .b08, .b16 and .b32, also " +
         "as .pb08, .pb16 and .pb32. These hold unsigned little-endian numbers x1 y1 x2 y2 ... with 1, 2 " +

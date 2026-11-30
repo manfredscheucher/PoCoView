@@ -95,7 +95,7 @@ class ExportTest {
         assertEquals(3, svg(IncidentLines.HIDE).all("line").size)
         assertEquals(6, svg(IncidentLines.NORMAL).all("line").size)
         assertEquals(6, svg(IncidentLines.HIDE, selected = null).all("line").size)
-        // highlight: the 3 others plus the 3 through it in their own colour and width
+        // highlight: the 3 others plus the 3 through it in their own color and width
         val groups = svg(IncidentLines.HIGHLIGHT).all("g")
         assertEquals(listOf(3, 3), groups.map { it.getElementsByTagName("line").length })
         assertEquals("#E53935", groups[1].getAttribute("stroke").uppercase())

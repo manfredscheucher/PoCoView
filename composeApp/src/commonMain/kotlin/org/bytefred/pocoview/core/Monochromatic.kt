@@ -1,25 +1,25 @@
 package org.bytefred.pocoview.core
 
 /*
- * Monochromatic holes and islands of coloured point sets, ported from the old pyotlib
+ * Monochromatic holes and islands of colored point sets, ported from the old pyotlib
  * (old/pyotlib/pyotlib/PolygonCount.py, GeneralHoles.py):
  *
- * - convex k-hole (countChromaticHoles): convex k-gon, all vertices of the same colour,
- *   no point of S (of any colour) inside.
+ * - convex k-hole (countChromaticHoles): convex k-gon, all vertices of the same color,
+ *   no point of S (of any color) inside.
  * - k-island (countChromaticIslands): subset I, |I| = k, with conv(I) ∩ S = I; monochromatic
- *   if all points of I (hull vertices and inner points) have the same colour.
+ *   if all points of I (hull vertices and inner points) have the same color.
  * - general k-hole, k = 4, 5 (countChromaticGeneralHoles): simple, not necessarily convex
- *   polygon with k vertices of the same colour and no point of S inside; counted as polygons
+ *   polygon with k vertices of the same color and no point of S inside; counted as polygons
  *   (a non-convex 4-point set can give up to three of them).
  *
- * Colours are compared as tokens (Pt.color); every point must have one.
+ * Colors are compared as tokens (Pt.color); every point must have one.
  */
 
 /** Why the monochromatic properties cannot be evaluated on [p], or null. */
 fun monochromaticSkipReason(p: List<Pt>): String? =
-    if (p.any { it.color == null }) "needs a coloured set" else null
+    if (p.any { it.color == null }) "needs a colored set" else null
 
-private fun requireColoured(p: List<Pt>) {
+private fun requireColored(p: List<Pt>) {
     monochromaticSkipReason(p)?.let { throw IllegalArgumentException(it) }
 }
 
@@ -30,11 +30,11 @@ private fun requireColoured(p: List<Pt>) {
  */
 private class MonoFan(p: List<Pt>, val o: Orientations, val anchor: Int, selected: Int?) {
     val cand: IntArray
-    /** indices into [cand] of the points with the anchor's colour */
+    /** indices into [cand] of the points with the anchor's color */
     val same: IntArray
     /** inner[u * m + v]: number of points inside triangle (anchor, cand[u], cand[v]) */
     val inner: IntArray
-    /** mono[u * m + v]: all those points have the anchor's colour */
+    /** mono[u * m + v]: all those points have the anchor's color */
     val mono: BooleanArray
     /** selIn[u * m + v]: the selected point lies inside that triangle */
     val selIn: BooleanArray
@@ -79,7 +79,7 @@ suspend fun countMonochromatic(
     p: List<Pt>, k: Int, holesOnly: Boolean, selected: Int?, ticker: Ticker = Ticker(),
 ): Count {
     require(k >= 3)
-    requireColoured(p)
+    requireColored(p)
     var total = 0L
     var incident = 0L
     val o = Orientations(p)
@@ -137,7 +137,7 @@ suspend fun enumerateMonochromatic(
     p: List<Pt>, k: Int, holesOnly: Boolean, selected: Int?, limit: Int, ticker: Ticker = Ticker(),
 ): List<IntArray> {
     require(k >= 3)
-    requireColoured(p)
+    requireColored(p)
     val res = ArrayList<IntArray>()
     val o = Orientations(p)
     for (anchor in p.indices) {
@@ -204,7 +204,7 @@ private fun lexmin(poly: IntArray): IntArray {
  */
 suspend fun monochromaticGeneralHoles(p: List<Pt>, k: Int, ticker: Ticker = Ticker()): List<IntArray> {
     require(k == 4 || k == 5)
-    requireColoured(p)
+    requireColored(p)
     val n = p.size
     val o = Orientations(p)
     // empty monochromatic CCW triangles, from the fan of their lowest vertex

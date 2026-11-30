@@ -8,18 +8,18 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Every property gets its own default colour; the colour chooser lists no colour twice. */
+/** Every property gets its own default color; the color chooser lists no color twice. */
 class PropertyColorTest {
     @BeforeTest
     fun clearPrefs() = clearInMemoryPrefs()
 
     @Test
-    fun defaultColoursAreDistinct() {
+    fun defaultColorsAreDistinct() {
         val s = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
-        val colours = ALL_PROPERTIES.filter { it.hasStructures }.groupBy { s.colorOf(it.id) }
-        assertEquals(emptyList(), colours.values.filter { it.size > 1 }.map { g -> g.map { it.label } })
+        val colors = ALL_PROPERTIES.filter { it.hasStructures }.groupBy { s.colorOf(it.id) }
+        assertEquals(emptyList(), colors.values.filter { it.size > 1 }.map { g -> g.map { it.label } })
     }
 
     @Test
-    fun chooserColoursAreDistinct() = assertEquals(CHOOSER_COLORS.size, CHOOSER_COLORS.toSet().size)
+    fun chooserColorsAreDistinct() = assertEquals(CHOOSER_COLORS.size, CHOOSER_COLORS.toSet().size)
 }

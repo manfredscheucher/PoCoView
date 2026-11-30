@@ -17,7 +17,7 @@ expect fun rememberFileOpener(
 
 /**
  * Saves bytes under a suggested file name: a Save dialog on desktop, a download in the
- * browser. [onSaved] gets the file name, or null if cancelled or failed (after [onError]);
+ * browser. [onSaved] gets the file name, or null if canceled or failed (after [onError]);
  * the browser cannot report whether the user kept the download.
  */
 @Composable

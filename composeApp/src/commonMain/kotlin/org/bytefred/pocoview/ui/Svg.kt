@@ -101,7 +101,7 @@ internal fun fmt(v: Double, decimals: Int = 1): String {
 
 /**
  * SVG of the point set with the given structure layers; fits into a 1000x1000 box, y up, drawn with
- * the Display settings in [style] (the canvas look; points black instead of the theme colour, on
+ * the Display settings in [style] (the canvas look; points black instead of the theme color, on
  * white). [emphasized]: indices of [layers] drawn bold and opaque.
  */
 fun pointSetSvg(

@@ -169,7 +169,7 @@ private fun DisplayWidget(state: AppState) {
     Text("Line width: ${(state.lineWidth * 10).roundToInt() / 10.0} px", style = MaterialTheme.typography.bodyMedium)
     Slider(state.lineWidth, { state.lineWidth = it }, valueRange = AppState.LINE_WIDTH_RANGE)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Line colour", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text("Line color", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         ColorChooser(state, state.lineColor) { state.lineColor = it }
     }
     Text("Line opacity: ${(state.lineAlpha * 100).roundToInt()} %", style = MaterialTheme.typography.bodyMedium)
@@ -185,7 +185,7 @@ private fun DisplayWidget(state: AppState) {
         valueRange = AppState.SELECTED_SCALE_RANGE.first.toFloat()..AppState.SELECTED_SCALE_RANGE.last.toFloat(),
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Colour", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text("Color", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         ColorChooser(state, state.selectedColor) { state.selectedColor = it }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -194,7 +194,7 @@ private fun DisplayWidget(state: AppState) {
     }
     if (state.incidentLines == IncidentLines.HIGHLIGHT) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Their colour", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("Their color", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             ColorChooser(state, state.incidentLineColor) { state.incidentLineColor = it }
         }
         Text("Their width: ${(state.incidentLineWidth * 10).roundToInt() / 10.0} px", style = MaterialTheme.typography.bodyMedium)
@@ -267,7 +267,7 @@ private fun PropertiesTab(state: AppState, onSelectProperties: () -> Unit) {
         val t = state.toggles[prop.id] ?: continue
         if (!t.count) continue
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(44.dp)) {
-            // colour dot only for properties that can be highlighted
+            // color dot only for properties that can be highlighted
             if (prop.hasStructures) Box(Modifier.size(10.dp).background(state.colorOf(prop.id), CircleShape))
             else Spacer(Modifier.size(10.dp))
             Spacer(Modifier.width(8.dp))

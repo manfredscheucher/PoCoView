@@ -23,7 +23,7 @@ class JsonTest {
     }
 
     @Test
-    fun colourMustBeOneWord() {
+    fun colorMustBeOneWord() {
         assertFailsWith<FormatException> { importPointSets("""{"points": [[0, 0, "dark red"], [1, 0], [0, 1]]}""") }
         assertFailsWith<FormatException> { importPointSets("""{"points": [[0, 0, ""], [1, 0], [0, 1]]}""") }
         assertEquals("R", importPointSets("""{"points": [[0, 0, "R"], [1, 0], [0, 1]]}""")[0][0].color)

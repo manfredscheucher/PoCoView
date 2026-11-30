@@ -99,7 +99,7 @@ off). Edits to a set are kept when you switch to another one; switching clears t
 
 If the points changed since they were loaded or saved, Load (Examples), Import, Generate (Random) and
 Open file first ask "Save changes?": Save JSON or Save text saves and goes on, Discard goes on without
-saving, Cancel stops. A cancelled or failed save stops too. On the desktop, closing the window (or
+saving, Cancel stops. A canceled or failed save stops too. On the desktop, closing the window (or
 Cmd+Q) asks the same. The browser does not ask when you close the tab. An unapplied edit in the Data
 widget is never saved: if it is the only change, the dialog offers just Discard and Cancel. Switching
 sets asks this too.
@@ -117,7 +117,7 @@ sets asks this too.
   and off. Points are numbered from 0, in the order of the coordinate list.
 - The selected point is drawn orange with a ring. By default the lines through it are hidden,
   so you see its cell (Display widget, "Lines through it": hide, normal or highlight).
-- Points with the colour `R`, `B` or `G` (also lower case) are drawn red, blue or green; all other
+- Points with the color `R`, `B` or `G` (also lower case) are drawn red, blue or green; all other
   points black.
 
 ## Edit points
@@ -171,7 +171,7 @@ and hide the widgets. The x in a widget's title closes it.
 
 The Properties widget lists the chosen properties with their values. Choose them in View → Select
 properties... (or the button at the bottom of the widget): one checkbox per property, "all" and "none"
-per group, and a colour dot that sets the highlight colour.
+per group, and a color dot that sets the highlight color.
 
 ![Select properties](img/select-properties.png)
 
@@ -185,15 +185,15 @@ per group, and a colour dot that sets the highlight colour.
 | k-holes | empty convex k-gons (no point inside), k = 3 to 7 |
 | Convex k-gons | k points in convex position, k = 4 to 7 |
 | Triangulations | number of triangulations; slow, up to n = 16; count only |
-| Monochromatic convex k-holes | empty convex k-gons with all vertices of one colour, k = 3 to 5 |
+| Monochromatic convex k-holes | empty convex k-gons with all vertices of one color, k = 3 to 5 |
 | Monochromatic general k-holes | the same for simple polygons that need not be convex, k = 4, 5 |
-| Monochromatic k-islands | k points of one colour with no other point in their convex hull, k = 4 to 6 |
+| Monochromatic k-islands | k points of one color with no other point in their convex hull, k = 4 to 6 |
 
 Shown by default: convex hull, onion layers, crossing number, 3- to 6-holes; only the 5-holes have
-their highlight switch on. The monochromatic properties need a colour for every point (two-coloured
+their highlight switch on. The monochromatic properties need a color for every point (two-colored
 sets, see Bicolored sets in the Examples) and work up to n = 200. While a value is computed it says
 "computing…"; a property that cannot be computed says why ("not in general position", "n > 16",
-"needs a coloured set").
+"needs a colored set").
 
 - **Highlight** (`H`, off by default): draws the structures of every property whose own switch is on,
   for example the 5-holes as filled polygons. The per-property switches only work while Highlight is
@@ -212,7 +212,7 @@ at least 3 points and n within the property's limit. The keys M, B and Enter use
 settings, also while it is closed.
 
 - **Minimize** (`M`): makes the coordinates smaller and keeps the order type. Method "even + halve"
-  moves the points to even coordinates and halves them; "perturb" moves them towards their centre.
+  moves the points to even coordinates and halves them; "perturb" moves them towards their center.
 - **Minimize w.r.t. property**: makes the coordinates smaller; the order type may change as long as
   the chosen property does not get worse. A result that is worse anyway, has collinear points or is
   too large is undone.
@@ -248,10 +248,10 @@ Apply deselects, fits the view and is one undo step. Text that cannot be read op
 - **Export...**: all sets as JSON or text (Format) in a text field, with Copy. This does not count as
   saving.
 - **Export SVG...** / **Export Ipe...**: a picture of the current set, fitted to the page, not the current
-  view. It is drawn with the Display settings: point size and the R/B/G point colours, the labels
-  and the line arrangement if shown (colour, opacity, width), the lines through the selected point
+  view. It is drawn with the Display settings: point size and the R/B/G point colors, the labels
+  and the line arrangement if shown (color, opacity, width), the lines through the selected point
   (hidden, normal or highlighted as set), and the highlighted structures if Highlight is on, with
-  their colours and the line width. Sizes are in canvas pixels on a 1000-wide page. Points are
+  their colors and the line width. Sizes are in canvas pixels on a 1000-wide page. Points are
   black on white (no dark theme), and the selected point itself is not marked. Ipe files open in
   the Ipe editor, one layer per part. This does not count as saving either.
 
@@ -259,17 +259,17 @@ Apply deselects, fits the view and is one undo step. Text that cannot be read op
 
 The Display widget sets:
 
-- point size, line width, line colour and line opacity, Line arrangement, Point labels;
-- the selected point: size (100 to 400 % of the point size), colour, and the lines through it (hide,
-  normal, highlight; with highlight also their colour and width);
+- point size, line width, line color and line opacity, Line arrangement, Point labels;
+- the selected point: size (100 to 400 % of the point size), color, and the lines through it (hide,
+  normal, highlight; with highlight also their color and width);
 - Snap with grid refinement;
 - Max. widgets and Layout.
 
-A colour swatch opens a palette and a field for `#RRGGBB`. "Reset to defaults" resets all of these
-and the divider positions; the property choices and colours stay.
+A color swatch opens a palette and a field for `#RRGGBB`. "Reset to defaults" resets all of these
+and the divider positions; the property choices and colors stay.
 
 Remembered for the next start (in the browser: per browser): the Display settings, the open widgets,
-the divider positions, the shown and highlighted properties and their colours, and the "Don't show
+the divider positions, the shown and highlighted properties and their colors, and the "Don't show
 again" choices. Not remembered: Highlight, Incident only, Lock order type, the mode, the optimizer
 parameters, the Random and Examples choices, and the points.
 
@@ -323,4 +323,4 @@ in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S).
 - Order type database (`.b08`, `.b16`, `.b32`, read only): unsigned little-endian `x1 y1 x2 y2 ...`
   with 1, 2 or 4 bytes per number; n comes from the file name (e.g. `otypes05.b08`, `points_n12.b08`).
 
-A colour is one word without spaces or commas, e.g. `R` or `B`.
+A color is one word without spaces or commas, e.g. `R` or `B`.

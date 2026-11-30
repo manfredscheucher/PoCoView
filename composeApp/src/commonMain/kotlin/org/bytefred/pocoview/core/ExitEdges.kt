@@ -49,7 +49,7 @@ fun rotationSystemUnsigned(o: Orientations): List<IntArray> {
 
 /**
  * Exit edges with their witnesses: (a, b) (a < b) is an exit edge with witness c iff c is
- * the neighbour of b around a and of a around b on the same side, with matching
+ * the neighbor of b around a and of a around b on the same side, with matching
  * orientation. Literal port of pyotlib2 `filter_exit_edges(ot, return_witnesses=True)`
  * (pyotlib2/algorithms/exit_edges.py). Keys in iteration order of the pairs a < b.
  */

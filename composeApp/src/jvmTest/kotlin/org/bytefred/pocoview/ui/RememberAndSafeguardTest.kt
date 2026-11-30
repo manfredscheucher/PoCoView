@@ -171,7 +171,7 @@ class RememberAndSafeguardTest {
         s.deletePoint(0)
         s.beginSave(ExportFormat.JSON)
         s.fileSaved(null)
-        assertTrue(s.unsavedChanges, "a cancelled save saves nothing")
+        assertTrue(s.unsavedChanges, "a canceled save saves nothing")
         s.beginSave(ExportFormat.TXT)
         s.fileSaved("points.txt")
         assertFalse(s.unsavedChanges)
@@ -191,7 +191,7 @@ class RememberAndSafeguardTest {
         var quits = 0
         s.deletePoint(0)
 
-        // Cancel, and a cancelled or failed save (null), cancel the action
+        // Cancel, and a canceled or failed save (null), cancel the action
         s.leave { quits++ }
         s.cancelLeave()
         s.leave { quits++ }
@@ -300,7 +300,7 @@ class RememberAndSafeguardTest {
         assertNull(loadPref(WIDE_WEIGHTS_PREF))
         assertNull(loadPref(STACKED_WEIGHTS_PREF))
         assertTrue(state().wideWeights.isEmpty())
-        // property colours are not display settings
+        // property colors are not display settings
         assertEquals(Color(0xFFABCDEF), state().colorOf("hole5"))
     }
 

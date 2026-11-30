@@ -6,7 +6,7 @@ import org.bytefred.pocoview.core.Shape
 import org.bytefred.pocoview.core.Structure
 import kotlin.math.round
 
-/** Ipe colour attribute "r g b". */
+/** Ipe color attribute "r g b". */
 private fun Color.ipe(): String = "${fmt(red.toDouble(), 3)} ${fmt(green.toDouble(), 3)} ${fmt(blue.toDouble(), 3)}"
 
 /**
@@ -14,10 +14,10 @@ private fun Color.ipe(): String = "${fmt(red.toDouble(), 3)} ${fmt(green.toDoubl
  * settings in [style] (canvas pixels become half points, like the 1000-wide SVG box). Layers: "lines"
  * (the line arrangement, clipped to the box; only if shown), "incident" (the highlighted lines through
  * the selected point), "structures" (polygons filled translucently with a separate outline, segments
- * stroked; [emphasized] layer indices bold and opaque), "points" (marks, coloured by the point colour
+ * stroked; [emphasized] layer indices bold and opaque), "points" (marks, colored by the point color
  * token) and "labels" (if shown).
  * The style sheet defines the mark and the opacities used, so the file does not depend on Ipe's
- * basic style sheet; colours, pens and mark sizes are absolute.
+ * basic style sheet; colors, pens and mark sizes are absolute.
  */
 fun pointSetIpe(
     points: List<Pt>,

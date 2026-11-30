@@ -95,7 +95,7 @@ class ViewTransform {
     /**
      * New canvas size (window resize, a widget opened or closed, a divider moved): refit to [points]
      * unless the user zoomed or panned since the last fit or a drag is running; then the view keeps
-     * its centre.
+     * its center.
      */
     fun resize(newSize: IntSize, points: List<Pt>) {
         // keep the last real size while the canvas is squeezed to nothing
@@ -129,8 +129,8 @@ class ViewTransform {
 }
 
 /**
- * Default property colours by registry position, as many as [ALL_PROPERTIES], so none repeats. No
- * red: that is the crossing families' colour ([AppState.EMPHASIZED_COLOR]), which they use instead.
+ * Default property colors by registry position, as many as [ALL_PROPERTIES], so none repeats. No
+ * red: that is the crossing families' color ([AppState.EMPHASIZED_COLOR]), which they use instead.
  */
 private val PALETTE = listOf(
     Color(0xFF1E88E5), Color(0xFF1B5E20), Color(0xFF43A047), Color(0xFFFB8C00), Color(0xFF8E24AA),
@@ -140,16 +140,16 @@ private val PALETTE = listOf(
     Color(0xFF90A4AE), Color(0xFF004D40), Color(0xFFF06292),
 )
 
-/** Default highlight colour of a property (by its position in the registry). */
+/** Default highlight color of a property (by its position in the registry). */
 fun defaultPropertyColor(index: Int): Color = PALETTE[index.coerceAtLeast(0) % PALETTE.size]
 
-/** Colours offered by the colour chooser. */
+/** Colors offered by the color chooser. */
 val CHOOSER_COLORS: List<Color> = PALETTE + listOf(
     Color(0xFF000000), Color(0xFF616161), Color(0xFF9E9E9E), Color(0xFFBDBDBD),
     Color(0xFFE53935), Color(0xFF880E4F), Color(0xFF1A237E), Color(0xFFE65100),
 )
 
-/** Colour of a point colour token (PoSeZo bicoloured sets: B / R). */
+/** Color of a point color token (PoSeZo bicolored sets: B / R). */
 fun tokenColor(token: String?): Color? = when (token?.uppercase()) {
     "R" -> Color(0xFFC62828)
     "B" -> Color(0xFF1565C0)
@@ -203,7 +203,7 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                 .background(MaterialTheme.colorScheme.surface)
                 .onSizeChanged { view.resize(it, st.points) }
                 .pointerInput(gestures) {
-                    // a gesture cancelled mid-drag (canvas re-created) must not leave the view in drag mode
+                    // a gesture canceled mid-drag (canvas re-created) must not leave the view in drag mode
                     try {
                         awaitPointerEventScope {
                             var down: Offset? = null

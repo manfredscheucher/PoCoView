@@ -7,6 +7,9 @@ Requests and decisions about the GUI. Newest first.
 Manfred clarified: parentheses are not banned. Subordinate clauses often explain better than many
 parentheses, but parentheses are often justified. The plainText test checks only ASCII and "....".
 Spelling: American everywhere ("color", "center", "-ize").
+Sweep done (Manfred: "amerikanisch passt"): color (also the GUI labels Color, Line color, Their color,
+which supersedes "colour stays" below), center, gray, neighbor, canceled, colored, modeled, -ize, in UI,
+help, error messages, comments, tests and docs. No persisted name (prefs keys, JSON, Ipe/SVG) was British.
 
 ## 2026-11-30: Help restructured like ArrView, plain texts
 
@@ -18,10 +21,10 @@ Decisions:
 - Pages: General, Properties, Optimize, Widgets, Formats, Keyboard shortcuts. The Data and Display
   paragraphs moved from General to Widgets, which has one "Name: ..." paragraph per widget; the
   widget is still called Display. The note on sets of a file moved to Formats.
-- Formats page: JSON, text with its extensions .txt/.asc/.psz, the colour word, the coordinate limit,
+- Formats page: JSON, text with its extensions .txt/.asc/.psz, the color word, the coordinate limit,
   Open file with the order type database files .b08/.b16/.b32 (also .pb08/.pb16/.pb32, n from the
   file name), Import, Save file, Export, Export SVG/Ipe, files with several sets.
-- New for first-time users: points numbered from 0 (Point labels), how to colour a point (x y R in
+- New for first-time users: points numbered from 0 (Point labels), how to color a point (x y R in
   the Data widget; R, B, G drawn red, blue, green), Snap with grid refinement in a short paragraph
   on the Widgets page, off by default and why to use it, not only behind its (i).
 - Examples sentence updated: Database with the order types of 3 to 7 points, Extremal point sets,
@@ -206,9 +209,9 @@ Problems found while writing the manual; Manfred: "ja bitte".
 - Links to the web app use https://scheucher.dev/PoCoView/ (README, manual, deploy notes).
 - Examples dialog: collapsing a node that holds the selection clears the selection, so Load is off
   and nothing out of sight can be loaded. Collapsing other nodes keeps it.
-- Every property has its own default colour: the palette has at least as many colours as there are
+- Every property has its own default color: the palette has at least as many colors as there are
   properties and no red, which belongs to the crossing families (red, bold). Onion layers were red
-  and get dark green. The colour chooser still offers red. The app has no dark theme, so there is
+  and get dark green. The color chooser still offers red. The app has no dark theme, so there is
   nothing to check there.
 - About uses the Welcome dialog's feedback question ("Interesting point configurations, ideas or
   general feedback?" + mail); the "early development" sentence is gone.
@@ -262,12 +265,12 @@ them highlighted, and crashed on structures with a stale point index (the canvas
 - Structures: pen 1.5 / 3.5 (emphasized) times the line width, polygon outline at 70 %, fill 13 %,
   segments 50 % / 100 % as on the canvas. Ipe: fill and outline are two paths (one opacity each).
 - Lines through the selected point: hide = left out of the arrangement, normal = like the others,
-  highlight = drawn in the incident colour and width (only while the arrangement is shown, as on
+  highlight = drawn in the incident color and width (only while the arrangement is shown, as on
   the canvas). Ipe puts them in their own layer "incident".
 - Structures with a vertex outside the point list are skipped.
 - Sizes: canvas pixels = SVG units on the 1000-wide page; Ipe = half (500 pt box), the mark size is
   set absolutely (radius = 0.6 x size).
-- Unchanged (Claude's reading, as the canvas look without the theme): points without a colour token
+- Unchanged (Claude's reading, as the canvas look without the theme): points without a color token
   are black on a white page, not the theme's onSurface.
 - Open file (desktop): the "All point sets" filter label is built from the accepted extensions and
   now lists .pb08/.pb16/.pb32 too.
@@ -278,7 +281,7 @@ them highlighted, and crashed on structures with a stale point index (the canvas
 Open questions:
 - Export the current view (zoom/pan crop of the canvas) instead of the whole set fitted to the page?
   (Now: fitted. Recommendation: keep fitted, a picture of the set should not depend on the window.)
-- Should the selected point be marked in the export (selected colour, size, ring)? (Now: no.
+- Should the selected point be marked in the export (selected color, size, ring)? (Now: no.
   Recommendation: no; it is an editing state, but highlighted incident lines already show it.)
 - The red rings around collinear points: not exported (a warning, not part of the drawing).
 - Point size relative to the picture: the canvas fit leaves 85 % of the canvas, the page 920 of
@@ -293,11 +296,11 @@ Request: refit the point set to the canvas when the canvas size changes (window 
 opens or closes). Manfred: "sounds reasonable, also for PoCoView". Same semantics as ArrView:
 auto-fit while the user has not zoomed or panned.
 
-Before: a size change kept the view's centre and scale (only Fit, loading and optimizer results
+Before: a size change kept the view's center and scale (only Fit, loading and optimizer results
 fitted), so opening a widget cut off points and closing one left the set small.
 
 - Every canvas size change (window, opening/closing a widget, layout switch, dragging a divider)
-  refits, unless the user zoomed or panned since the last fit; then the view keeps its centre and
+  refits, unless the user zoomed or panned since the last fit; then the view keeps its center and
   scale as before.
 - Zoom or pan = wheel, pinch, two-finger pan, dragging empty space, +/- keys, Zoom in/out in the
   View menu.
@@ -371,9 +374,9 @@ screen has no right-click, so a long press opens the same context menu as a righ
 ## 2026-11-18: Welcome text
 
 Manfred: the Welcome dialog should say briefly what PoCoView is for (you change a point set by
-dragging points; the viewer is for exploring and visualising its properties). After several drafts
+dragging points; the viewer is for exploring and visualizing its properties). After several drafts
 (one with a list of properties, dropped) the first line is now: "PoCoView is a viewer for point sets
-in the plane. Change a point set by dragging points and explore and visualise its combinatorial
+in the plane. Change a point set by dragging points and explore and visualize its combinatorial
 properties." The first paragraph of Help → General starts with the same text, followed by what an
 order type is. Feedback box and buttons unchanged.
 
@@ -396,8 +399,8 @@ toolbar shows "otypes07 · set 17/135" and set navigation (PageUp/PageDown, < >)
 
 Manfred: integer inputs were huge (Material's text field is at least 280 dp wide and 56 dp high);
 make them reasonable everywhere. Every number input (Random n/grid, family n, the Optimize widget's
-parameters) is now one shared `NumberField` modelled on ktoy's steps/sec field: "label:" in front, a
-low field with a 1 dp grey rounded border, as high as the buttons (40 dp), mono text centred
+parameters) is now one shared `NumberField` modeled on ktoy's steps/sec field: "label:" in front, a
+low field with a 1 dp gray rounded border, as high as the buttons (40 dp), mono text centered
 vertically, as wide as the longest allowed value (digits of the range's maximum, else 9 digits). The
 border turns red when the text is not a number or outside the range; the existing error texts stay
 below. Typing, validation and ranges are unchanged.
@@ -429,11 +432,11 @@ attention to help texts and click/feedback mechanisms. ktoy's GUI spec: `../ktoy
 Accepted packages (all four):
 
 **A. Look**
-- Colour scheme from ktoy (`KtoyColors`/`KtoyTheme` → `PoCoViewTheme`): teal primary, white/grey
+- Color scheme from ktoy (`KtoyColors`/`KtoyTheme` → `PoCoViewTheme`): teal primary, white/gray
   surfaces, no Material pink tint. The canvas palette stays.
 - Bundled DejaVu Sans Mono via `ProvideMonoStyle`/`MonoStyle` instead of `FontFamily.Monospace`
   (proportional on the web).
-- Grey menu bar strip; one `LinkText` (#1A4FB0, underlined) for all links.
+- Gray menu bar strip; one `LinkText` (#1A4FB0, underlined) for all links.
 - Examples tree like ktoy (▸/▾, SemiBold headers, larger rows, dividers).
 - `BigDialog` (window minus 16 dp) for Examples, Import/Export, Select properties, Help pages;
   short questions stay AlertDialogs.
@@ -443,11 +446,11 @@ Accepted packages (all four):
   title closes it, Escape closes, bar scrolls sideways on narrow screens. App shortcuts are
   ignored while a menu is open.
 - Bar shows the file name (and "set i/n") on the right instead of "PoCoView" on the left.
-- Point Set menu starts with Examples…; "Info" becomes "Help". Radio groups in menus get a grey heading.
+- Point Set menu starts with Examples…; "Info" becomes "Help". Radio groups in menus get a gray heading.
 - Draggable split between canvas and widget columns (ktoy `SplitPane`).
 - ktoy `ScrollbarBox` (vertical and horizontal thumbs).
 - Examples dialog state (expanded groups, selection, scroll) survives closing.
-- Implemented: dividers between all neighbours (canvas and each widget). Default shares: side by
+- Implemented: dividers between all neighbors (canvas and each widget). Default shares: side by
   side canvas 2 : each widget 1, stacked all equal (replaces the fixed 0.45/0.55). If a side by side
   layout is narrower than 320 dp canvas + 260 dp per widget, the canvas keeps 320 dp and the widget
   columns scroll sideways (as before, now with a ScrollbarBox).
@@ -469,16 +472,16 @@ Accepted packages (all four):
   listed; pyotlib2 (whose code is ported) has the same author and license, so no extra text.
 
 **D. Remember / safeguard**
-- Display settings (layout, max widgets, open widgets, point size, line colour/alpha, selected-point
+- Display settings (layout, max widgets, open widgets, point size, line color/alpha, selected-point
   style, shown/drawn properties) are remembered across starts. Tests use in-memory prefs.
 - Replace confirmation only when something would really be lost: the points differ from the last
   load/save. Wording like ktoy: one sentence, buttons [Replace]/[Cancel].
 - Closing the window with unsaved changes asks Save… / Discard / Cancel.
 - Save dialog: one button per format ("Save JSON", "Save text").
 - Implemented: prefs as in ktoy (`Prefs.kt`, JVM tests `-Dpocoview.prefs=memory`, plus `removePref`).
-  Remembered: layout, max. widgets, open widgets, point size, line colour and opacity, selected point
-  (size, colour, lines through it, their colour and width), line arrangement and point labels,
-  divider shares (side by side and stacked), and per property shown/drawn and highlight colour. Not
+  Remembered: layout, max. widgets, open widgets, point size, line color and opacity, selected point
+  (size, color, lines through it, their color and width), line arrangement and point labels,
+  divider shares (side by side and stacked), and per property shown/drawn and highlight color. Not
   remembered (not in the list): line width, Highlight, Incident only, Lock order type, mode.
   Display settings are written 0.3 s after the last change (one write per slider drag) and on quit.
   A property's switches are stored only when the user changes them, so a property an example switches
@@ -490,7 +493,7 @@ Accepted packages (all four):
   not count as saving. Confirm wording: "Load?" / "Import?" / "Generate?" / "Open?", text
   "<Action> discards your changes to <file name>.", buttons [<Action>] [Cancel].
 - Implemented: "Save changes?" (text "<file name> has unsaved changes.") with Save… / Discard /
-  Cancel. Save… opens the Save dialog; a successful save quits, a cancelled one (or Cancel in the
+  Cancel. Save… opens the Save dialog; a successful save quits, a canceled one (or Cancel in the
   Save dialog) cancels the quit. Window close and the macOS Quit/Cmd+Q go through it (ktoy's
   `closeRequests` + quit handler). Web: ktoy has no beforeunload prompt, so none here.
 - Implemented: the Save dialog has no file name line (ktoy has none; the name is suggested by the
@@ -514,7 +517,7 @@ Decisions on open points:
 
 Review fixes (decided with reviewer, following ktoy):
 - 12: one "Save changes?" dialog before Load/Examples/Import/Random/Open file and window close/Cmd+Q:
-  "Save JSON", "Save text", Discard, Cancel; a save goes on with the action, a failed or cancelled
+  "Save JSON", "Save text", Discard, Cancel; a save goes on with the action, a failed or canceled
   save cancels it. Replaces the [Replace]/[Cancel] confirm and the two-step close.
 - 13: an unapplied coordinates edit in the Data widget counts as an unsaved change (saving the
   points does not apply it, so the dialog stays until Discard or Cancel).
@@ -522,7 +525,7 @@ Review fixes (decided with reviewer, following ktoy):
 - 15: Help pages are plain paragraphs without bold lead-ins; only the keys on the shortcuts page are bold.
 - 16: line width is remembered like the other Display settings.
 - 17: "Reset to defaults" also resets the divider positions (and forgets them); property switches and
-  colours stay.
+  colors stay.
 - 18: "set i/n" stays in the menu bar and the toolbar.
 - Second review: a Data widget draft is never saved implicitly; "Save changes?" shows the format
   buttons only when the points are unsaved (draft alone: Discard / Cancel). Switching sets with a

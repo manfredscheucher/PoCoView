@@ -44,7 +44,7 @@ class GridRefineTest {
     }
 
     @Test
-    fun theColourOfAMovedPointIsKept() {
+    fun theColorOfAMovedPointIsKept() {
         val p = listOf(Pt(0, 0), Pt(10, 0), Pt(0, 10), Pt(20, 20, "R"))
         assertEquals(Pt(3, 3, "R"), placed(snapWithRefinement(p, 3, 3.2, 3.1)).points[3])
     }

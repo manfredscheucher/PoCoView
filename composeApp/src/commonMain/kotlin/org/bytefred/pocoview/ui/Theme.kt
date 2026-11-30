@@ -36,7 +36,7 @@ import org.bytefred.pocoview.resources.Res
 import org.bytefred.pocoview.resources.dejavu_sans_mono
 import org.jetbrains.compose.resources.Font
 
-/** Teal accents on neutral white and plain grey backgrounds (ktoy's colours). The canvas palette is separate. */
+/** Teal accents on neutral white and plain gray backgrounds (ktoy's colors). The canvas palette is separate. */
 private val PoCoViewColors = lightColorScheme(
     primary = Color(0xFF2F5D62),
     onPrimary = Color.White,
@@ -138,7 +138,7 @@ fun BigDialog(
         Surface(
             Modifier.fillMaxSize().padding(16.dp).testTag("big-dialog"),
             shape = RoundedCornerShape(16.dp),
-            // the colour of an AlertDialog
+            // the color of an AlertDialog
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 12.dp)) {

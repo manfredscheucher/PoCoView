@@ -6,8 +6,8 @@ package org.bytefred.pocoview.core
  * set of k segments spanned by points of S that pairwise cross in their interior.
  *
  * Computed exactly as a maximum clique of the crossing graph of all n(n-1)/2 segments, with the
- * bitset branch and bound of San Segundo et al. (BBMC): greedy colouring (with Re-NUMBER
- * recolouring) gives the upper bound, vertices that cannot beat the incumbent are not branched on.
+ * bitset branch and bound of San Segundo et al. (BBMC): greedy coloring (with Re-NUMBER
+ * recoloring) gives the upper bound, vertices that cannot beat the incumbent are not branched on.
  * Extra bounds from the geometry: the segments of a family have distinct endpoints (at most n/2
  * segments, and at most half the endpoints of the candidates). A greedy clique from the
  * highest-core segments gives the initial lower bound.
@@ -33,8 +33,8 @@ suspend fun crossingFamilies(p: List<Pt>, selected: Int?, ticker: Ticker = Ticke
 
 /**
  * Crossing graph of the segments; vertex v is segment (a[v], b[v]), vertices are numbered
- * high-core first (reversed degeneracy order), which makes the greedy colouring bound tight.
- * [adj] holds the neighbours of v as a bitset of [w] words at v * w.
+ * high-core first (reversed degeneracy order), which makes the greedy coloring bound tight.
+ * [adj] holds the neighbors of v as a bitset of [w] words at v * w.
  */
 private class CrossingGraph(val n: Int, val m: Int, val w: Int, val adj: IntArray, val a: IntArray, val b: IntArray) {
     fun segment(v: Int) = Pair(a[v], b[v])
@@ -134,7 +134,7 @@ private class CliqueSearch(val g: CrossingGraph, val ticker: Ticker) {
         }
     }
 
-    /** Initial lower bound: a clique from [start], always adding the candidate with most candidate neighbours. */
+    /** Initial lower bound: a clique from [start], always adding the candidate with most candidate neighbors. */
     private suspend fun greedy(start: Int) {
         val clique = arrayListOf(start)
         val p = IntArray(w) { g.adj[start * w + it] }
@@ -169,10 +169,10 @@ private class CliqueSearch(val g: CrossingGraph, val ticker: Ticker) {
 
     private suspend fun expand(p: IntArray, depth: Int) {
         if (depth + pointBound(p) <= best.size) return
-        // greedy colouring of p; only vertices with colour >= kMin can extend to a larger clique
+        // greedy coloring of p; only vertices with color >= kMin can extend to a larger clique
         val kMin = best.size - depth + 1
         val low = maxOf(kMin - 1, 0)
-        // the colour classes 1 .. kMin-1, for re-colouring
+        // the color classes 1 .. kMin-1, for re-coloring
         val cls = IntArray(low * w)
         val u = p.copyOf()
         val q = IntArray(w)
@@ -194,7 +194,7 @@ private class CliqueSearch(val g: CrossingGraph, val ticker: Ticker) {
                     q[wi] = q[wi] and mask
                     u[wi] = u[wi] and mask
                     left--
-                    if (k >= kMin && recolour(v, cls, low)) { work += low * w; continue }
+                    if (k >= kMin && recolor(v, cls, low)) { work += low * w; continue }
                     val base = v * w
                     for (x in wi until w) q[x] = q[x] and g.adj[base + x].inv()
                     work += w - wi
@@ -227,10 +227,10 @@ private class CliqueSearch(val g: CrossingGraph, val ticker: Ticker) {
 
     /**
      * Re-NUMBER (Tomita et al., MCS): put [v] into one of the [low] classes of [cls] instead of a
-     * new colour, directly or by moving its only neighbour u in class c1 into a class c2 without
-     * neighbours of u. Returns false if neither is possible.
+     * new color, directly or by moving its only neighbor u in class c1 into a class c2 without
+     * neighbors of u. Returns false if neither is possible.
      */
-    private fun recolour(v: Int, cls: IntArray, low: Int): Boolean {
+    private fun recolor(v: Int, cls: IntArray, low: Int): Boolean {
         val vb = v * w
         for (c1 in 0 until low) {
             var count = 0

@@ -63,7 +63,7 @@ enum class MinimizeMethod(val label: String) {
     /** pyotlib2 `minimize_coords`: even coordinates + halve, randomize, blow up. */
     EVEN_HALVE("even + halve"),
 
-    /** pyotlib2 `minimize_pattern_search`: perturb the points towards the centre. */
+    /** pyotlib2 `minimize_pattern_search`: perturb the points towards the center. */
     PERTURB("perturb"),
 }
 
@@ -223,18 +223,18 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var selectedScalePercent by mutableStateOf(100)
     var lineWidth by mutableStateOf(1f)
 
-    /** Line arrangement colour and opacity (Display widget). */
+    /** Line arrangement color and opacity (Display widget). */
     var lineColor by mutableStateOf(DEFAULT_LINE_COLOR)
     var lineAlpha by mutableStateOf(DEFAULT_LINE_ALPHA)
 
-    /** Highlight colour per property id (chosen in "Select properties..."); default: [defaultPropertyColor]. */
+    /** Highlight color per property id (chosen in "Select properties..."); default: [defaultPropertyColor]. */
     val propertyColors = mutableStateMapOf<String, Color>()
 
     fun colorOf(id: String): Color = propertyColors[id]
         ?: if (ALL_PROPERTIES.firstOrNull { it.id == id }?.emphasized == true) EMPHASIZED_COLOR
         else defaultPropertyColor(ALL_PROPERTIES.indexOfFirst { it.id == id })
 
-    /** Selected point: fill and marker colour. */
+    /** Selected point: fill and marker color. */
     var selectedColor by mutableStateOf(DEFAULT_SELECTED_COLOR)
 
     /** Lines through the selected point: hidden (qtvis), like the others, or highlighted. */
@@ -335,7 +335,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     /**
      * Display widget "Reset to defaults": every setting of the widget and the divider positions,
-     * also forgetting the stored ones. The property switches and colours stay.
+     * also forgetting the stored ones. The property switches and colors stay.
      */
     fun resetDisplay() {
         showLines = true; showLabels = true; layoutMode = LayoutMode.AUTO
@@ -775,9 +775,9 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     }
 
     /**
-     * A file save finished as [name], or was cancelled or failed (null). The saved sets are the new
+     * A file save finished as [name], or was canceled or failed (null). The saved sets are the new
      * clean state; a pending action goes on once nothing is unsaved (else "Save changes?" stays), a
-     * cancelled or failed save cancels it.
+     * canceled or failed save cancels it.
      */
     fun fileSaved(name: String?) {
         val saved = savingSets
@@ -800,7 +800,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         recompute()
     }
 
-    /** A user's choice of a highlight colour; remembered across starts. */
+    /** A user's choice of a highlight color; remembered across starts. */
     fun setPropertyColor(id: String, c: Color) {
         propertyColors[id] = c
         savePref(colorPrefKey(id), c.toHex())
@@ -1002,7 +1002,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
                         minimizeDiameter = cfg.minimizeDiameter, symmetric = cfg.symmetric, ensureProperty = count,
                     )
                 }
-                // the result comes back normalized: centred it fits into ±2^29 whenever possible
+                // the result comes back normalized: centered it fits into ±2^29 whenever possible
                 val rc = centeredPoints(r)?.takeIf { isGeneralPosition(it) }
                 val rCount = rc?.let { evaluate(prop, it, null, false).count }
                 if (rc == null || rCount == null) {
@@ -1087,7 +1087,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
                 val from = cur
                 coroutineScope {
                     // the search runs off the UI thread; accepted configurations are applied in
-                    // order by one consumer, a child of this operation (cancelling drops them too)
+                    // order by one consumer, a child of this operation (canceling drops them too)
                     val channel = Channel<List<Pt>>(Channel.UNLIMITED)
                     launch { for (p in channel) update(p) }
                     result = withContext(Dispatchers.Default) {
@@ -1147,7 +1147,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         )
         val DEFAULT_SELECTED_COLOR = Color(0xFFFF9800)
 
-        /** Default highlight colour of emphasized properties (crossing families: red, bold). */
+        /** Default highlight color of emphasized properties (crossing families: red, bold). */
         val EMPHASIZED_COLOR = Color(0xFFE53935)
         val DEFAULT_INCIDENT_LINE_COLOR = Color(0xFFE53935)
 

@@ -75,7 +75,7 @@ class CellHopMinimizer(
                     cur = shuffle(start, if (params.onlyLastPoint) start.size - 1 else rnd.nextInt(start.size))
                     if (countOrWorst(cur) < startCount * params.alpha + params.eps) break
                 }
-                if (maxLoop == 0) break // randomisation search failed too often for the given eps and alpha
+                if (maxLoop == 0) break // randomization search failed too often for the given eps and alpha
                 onProgress(cur)
             }
         }

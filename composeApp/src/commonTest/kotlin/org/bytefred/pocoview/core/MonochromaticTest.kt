@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MonochromaticTest {
-    private fun randomColoured(n: Int, rnd: Random): List<Pt> {
+    private fun randomColored(n: Int, rnd: Random): List<Pt> {
         while (true) {
             val p = randomPointSet(n, 60, rnd).map { it.copy(color = if (rnd.nextBoolean()) "R" else "B") }
             if (isGeneralPosition(p)) return p
@@ -19,7 +19,7 @@ class MonochromaticTest {
     private fun inside(p: List<Pt>, hull: List<Int>, q: Int) =
         hull.indices.all { i -> orient(p[hull[i]], p[hull[(i + 1) % hull.size]], p[q]) > 0 }
 
-    /** k-subsets I, all of one colour, with no other point inside conv(I) (and convex position for holes). */
+    /** k-subsets I, all of one color, with no other point inside conv(I) (and convex position for holes). */
     private fun bruteMono(p: List<Pt>, k: Int, holesOnly: Boolean, selected: Int? = null): Long =
         BruteForce.subsets(p.size, k).count { s ->
             val h = convexHull(p, s.toList())
@@ -75,7 +75,7 @@ class MonochromaticTest {
         val rnd = Random(11)
         repeat(30) { round ->
             val n = 5 + round % 7
-            val p = randomColoured(n, rnd)
+            val p = randomColored(n, rnd)
             val sel = rnd.nextInt(n)
             for (k in 3..6) for (holesOnly in listOf(true, false)) {
                 val c = countMonochromatic(p, k, holesOnly, sel)
@@ -90,7 +90,7 @@ class MonochromaticTest {
     fun generalHolesMatchBruteForce() = runTest {
         val rnd = Random(5)
         repeat(15) { round ->
-            val p = randomColoured(5 + round % 5, rnd)
+            val p = randomColored(5 + round % 5, rnd)
             for (k in 4..5) assertEquals(bruteGeneral(p, k), monochromaticGeneralHoles(p, k).size.toLong(), "k=$k $p")
         }
     }
@@ -100,7 +100,7 @@ class MonochromaticTest {
         val rnd = Random(3)
         repeat(12) { round ->
             val n = 7 + round % 5
-            val p = randomColoured(n, rnd)
+            val p = randomColored(n, rnd)
             for (sel in listOf(null, rnd.nextInt(n))) for (k in 3..6) for (holesOnly in listOf(true, false)) {
                 val c = countMonochromatic(p, k, holesOnly, sel)
                 val list = enumerateMonochromatic(p, k, holesOnly, sel, 10_000)
@@ -120,10 +120,10 @@ class MonochromaticTest {
     }
 
     @Test
-    fun uncolouredSetsAreRejected() = runTest {
+    fun uncoloredSetsAreRejected() = runTest {
         val p = listOf(Pt(0, 0, "R"), Pt(10, 0, "R"), Pt(5, 9))
         val prop = ALL_PROPERTIES.first { it.id == "monohole3" }
-        assertEquals("needs a coloured set", prop.skipReason(p))
+        assertEquals("needs a colored set", prop.skipReason(p))
         assertNull(prop.skipReason(p.map { it.copy(color = "R") }))
         assertFailsWith<IllegalArgumentException> { prop.evaluate(p, null, false, Ticker()) }
         assertEquals(1L, prop.evaluate(p.map { it.copy(color = "R") }, null, true, Ticker()).count)
@@ -134,7 +134,7 @@ class MonochromaticTest {
         val ids = ALL_PROPERTIES.map { it.id }
         for (id in listOf("monohole3", "monohole4", "monohole5", "monogenhole4", "monogenhole5", "monoisland4", "monoisland5", "monoisland6"))
             assertTrue(id in ids, id)
-        val p = randomColoured(11, Random(8))
+        val p = randomColored(11, Random(8))
         for (prop in ALL_PROPERTIES.filter { it.id.startsWith("mono") }) {
             val all = prop.evaluate(p, null, true, Ticker())
             assertEquals(all.count, all.structures!!.size.toLong(), prop.id)

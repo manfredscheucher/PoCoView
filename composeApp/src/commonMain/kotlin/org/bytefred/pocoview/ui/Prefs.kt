@@ -32,7 +32,7 @@ internal const val REFINE_GRID_PREF = "refineGrid"
 internal const val WIDE_WEIGHTS_PREF = "wideWeights"
 internal const val STACKED_WEIGHTS_PREF = "stackedWeights"
 
-/** Per property: shown / drawn ("true,false") and its highlight colour (#RRGGBB). */
+/** Per property: shown / drawn ("true,false") and its highlight color (#RRGGBB). */
 internal fun togglePrefKey(id: String) = "property.$id"
 internal fun colorPrefKey(id: String) = "propertyColor.$id"
 
