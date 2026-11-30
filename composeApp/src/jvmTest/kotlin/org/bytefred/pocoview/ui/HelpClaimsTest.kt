@@ -64,14 +64,13 @@ class HelpClaimsTest {
         for (ext in LOAD_EXTENSIONS) assertSays(formats, ".$ext")
     }
 
-    /** Help, Welcome and About: ASCII only, no parentheses. */
+    /** Help, Welcome and About: ASCII only. Parentheses are fine where justified (Manfred, 2026-11-30). */
     @Test
     fun plainText() {
         val texts = HelpPage.entries.associate { it.title to helpText(it).joinToString(" ") } +
             mapOf("Welcome" to WELCOME_TEXT, "About" to ABOUT, "Snap info" to REFINE_GRID_INFO)
         for ((name, text) in texts) {
             assertEquals("", text.filter { it.code !in 32..126 }, "non-ASCII characters in $name")
-            assertEquals("", text.filter { it in "()" }, "parentheses in $name")
             assertTrue("...." !in text, "four dots in $name")
         }
     }

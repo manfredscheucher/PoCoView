@@ -2,6 +2,12 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-11-30: Parentheses and spelling
+
+Manfred clarified: parentheses are not banned. Subordinate clauses often explain better than many
+parentheses, but parentheses are often justified. The plainText test checks only ASCII and "....".
+Spelling: American everywhere ("color", "center", "-ize").
+
 ## 2026-11-30: Help restructured like ArrView, plain texts
 
 Request (Manfred, approved from a help review): fix the clear errors; give PoCoView and ArrView the
