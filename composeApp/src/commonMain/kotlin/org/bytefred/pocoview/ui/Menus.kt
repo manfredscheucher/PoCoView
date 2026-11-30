@@ -783,7 +783,7 @@ const val WELCOME_PREF = "welcome"
 
 /** What PoCoView is for, at the top of the Welcome dialog and the General help page. */
 const val WELCOME_TEXT = "PoCoView is a viewer for point sets in the plane. Change a point set by dragging points and " +
-    "explore and visualise its combinatorial properties."
+    "explore and visualize its combinatorial properties."
 private const val SETS_NOTICE_PREF = "setsNotice"
 
 /** After loading content with several sets. */
@@ -868,13 +868,13 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
     },
 )
 
-/** One About line "[name] (license): note" (no bracket without a license); only the name is a link. */
+/** One About line "[name], license: note" (just "[name]: note" without a license); only the name is a link. */
 @Composable
 private fun ProjectLine(name: String, url: String, note: String, license: String? = "MIT") {
     Row {
         LinkText(name, url, MaterialTheme.typography.bodyMedium)
         Text(
-            (license?.let { " ($it)" } ?: "") + ": $note",
+            (license?.let { ", $it license" } ?: "") + ": $note",
             Modifier.padding(vertical = 2.dp),
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -973,9 +973,9 @@ private fun PickerRow(state: AppState, p: PropertyDef) {
     }
 }
 
-private const val ABOUT = "PoCoView (Point Configuration Viewer) is a Kotlin editor and viewer for point sets in the plane " +
-    "and their order types. It counts and visualizes convex hulls, onion layers, crossings, k-holes, k-gons and " +
-    "triangulations, and can minimize or beautify coordinates while keeping the order type."
+internal const val ABOUT = "PoCoView, the Point Configuration Viewer, is a Kotlin editor and viewer for point sets in the " +
+    "plane and their order types. It counts and draws convex hulls, onion layers, crossings, k-holes, k-gons and " +
+    "more, and can minimize or beautify coordinates while keeping the order type."
 
 /** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */
 private fun versionLines(): List<String> = buildList {

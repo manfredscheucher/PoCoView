@@ -2,6 +2,40 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-11-30: Help restructured like ArrView, plain texts
+
+Request (Manfred, approved from a help review): fix the clear errors; give PoCoView and ArrView the
+same help structure: General, the domain pages, Widgets, Formats, Keyboard shortcuts; no parentheses
+in help, Welcome and About texts; short and plain.
+
+Decisions:
+- Pages: General, Properties, Optimize, Widgets, Formats, Keyboard shortcuts. The Data and Display
+  paragraphs moved from General to Widgets, which has one "Name: ..." paragraph per widget; the
+  widget is still called Display. The note on sets of a file moved to Formats.
+- Formats page: JSON, text with its extensions .txt/.asc/.psz, the colour word, the coordinate limit,
+  Open file with the order type database files .b08/.b16/.b32 (also .pb08/.pb16/.pb32, n from the
+  file name), Import, Save file, Export, Export SVG/Ipe, files with several sets.
+- New for first-time users: points numbered from 0 (Point labels), how to colour a point (x y R in
+  the Data widget; R, B, G drawn red, blue, green), Snap with grid refinement in a short paragraph
+  on the Widgets page, off by default and why to use it, not only behind its (i).
+- Examples sentence updated: Database with the order types of 3 to 7 points, Extremal point sets,
+  Families generated for the chosen n, Links; a selected entry shows its description, then its
+  sources.
+- Line arrangement defined before "its cell" is used; Lock order type now follows the definition.
+- Digits for counts: "at most 2" as in ArrView. Menu paths in ASCII: "View > Select properties...",
+  "Help > Formats". American "-ize": Welcome says "visualize". "colour" stays as in the GUI labels.
+- Help texts are ASCII only, so the help says "lambda matrix" while the widget title is "λ matrix".
+- About: "PoCoView, the Point Configuration Viewer, is a Kotlin editor and viewer for point sets in
+  the plane and their order types. It counts and draws convex hulls, onion layers, crossings,
+  k-holes, k-gons and more, and can minimize or beautify coordinates while keeping the order type."
+  Triangulations are only counted, so "visualizes" was wrong. The source line is now "The code is
+  open source, MIT license: github.com/...", related links "pyotlib2, MIT license: ..." (this
+  replaces "(MIT)" from the About layout entry below). The (i) text of Snap with grid refinement
+  has no parentheses either.
+- Tests: HelpClaimsTest checks ASCII only, no parentheses and no "...." in all help pages, Welcome,
+  About and the snap info; every widget has its paragraph; every loadable extension is on the
+  Formats page; the numbers and k ranges as before.
+
 ## 2026-11-30: About layout, same in all apps
 
 Request (Manfred): a more general description that says it is written in Kotlin; "the code is

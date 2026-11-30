@@ -229,8 +229,8 @@ private fun DisplayWidget(state: AppState) {
 const val REFINE_GRID_LABEL = "Snap with grid refinement"
 const val REFINE_GRID_INFO =
     "When you drop or add a point, it goes to the nearest of the 4 grid points around the pointer " +
-        "that lies in the same cell of the line arrangement. If none does, all coordinates are doubled " +
-        "(the picture stays the same) and the 4 grid points are tried again, until one fits. " +
+        "that lies in the same cell of the line arrangement. If none does, all coordinates are doubled, " +
+        "the picture stays the same, and the 4 grid points are tried again, until one fits. " +
         "All coordinates stay exact integers and every orientation is computed exactly, so there are " +
         "no floating point rounding errors."
 

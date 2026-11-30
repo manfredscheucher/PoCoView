@@ -275,8 +275,10 @@ parameters, the Random and Examples choices, and the points.
 
 ## Help
 
-The Help menu has short pages (General, Properties, Optimize, Keyboard shortcuts) and About
-PoCoView (build, links, license texts).
+The Help menu has short pages, the same structure as in ArrView: General, Properties, Optimize,
+Widgets, Formats and Keyboard shortcuts. About PoCoView has a short description, the source code
+link, related links, Terms & privacy on the web, Version information, License texts and the feedback
+box.
 
 ## Keyboard and mouse
 

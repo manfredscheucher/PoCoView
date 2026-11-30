@@ -72,7 +72,7 @@ class HeaderUiTest {
         setContent { App(state(), DialogKind.WELCOME) }
         onNodeWithText(
             "PoCoView is a viewer for point sets in the plane. Change a point set by dragging points and " +
-                "explore and visualise its combinatorial properties.",
+                "explore and visualize its combinatorial properties.",
         ).assertIsDisplayed()
         onNodeWithText("Examples").assertIsDisplayed()
         onNodeWithText("Start").assertIsDisplayed()
