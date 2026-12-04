@@ -77,12 +77,6 @@ class SafeguardUiTest {
         waitForIdle()
         val p1 = view.toScreen(s.points[1])
 
-        // empty space: no menu, nothing selected or added
-        onNodeWithTag("canvas").performMouseInput { rightClick(Offset(5f, 5f)) }
-        waitForIdle()
-        onNodeWithText("Delete").assertDoesNotExist()
-        assertEquals(4, s.points.size)
-
         // on a point: the menu, and the right-click itself does not select
         onNodeWithTag("canvas").performMouseInput { rightClick(p1) }
         waitForIdle()
@@ -104,6 +98,14 @@ class SafeguardUiTest {
         // a left click still selects
         onNodeWithTag("canvas").performMouseInput { click(view.toScreen(s.points[2])) }
         waitForIdle()
+        assertEquals(2, s.selected)
+
+        // empty space: only "Add point here", the right-click itself adds nothing
+        onNodeWithTag("canvas").performMouseInput { rightClick(Offset(5f, 5f)) }
+        waitForIdle()
+        onNodeWithText("Add point here").assertExists()
+        onNodeWithText("Delete").assertDoesNotExist()
+        assertEquals(before, s.points)
         assertEquals(2, s.selected)
     }
 
@@ -277,9 +279,9 @@ class SafeguardUiTest {
     @Test
     fun aCanvasClickWhileAMenuIsOpenOnlyClosesIt() = runComposeUiTest {
         val s = state()
-        s.tool = Tool.ADD
         setContent { App(s, DialogKind.NONE) }
         val n = s.points.size
+        s.select(0)
         onNodeWithTag("menu-Point Set").performClick()
         waitForIdle()
         assertEquals("Point Set", s.openMenu)
@@ -288,11 +290,12 @@ class SafeguardUiTest {
         onNodeWithTag("canvas").performMouseInput { click(empty) }
         waitForIdle()
         assertNull(s.openMenu)
-        assertEquals(n, s.points.size)
-        // only the closing click is swallowed: the next one adds right away
+        assertEquals(0, s.selected)
+        // only the closing click is swallowed: the next one deselects right away, a click never adds
         onNodeWithTag("canvas").performMouseInput { click(empty) }
         waitForIdle()
-        assertEquals(n + 1, s.points.size, s.status?.text)
+        assertNull(s.selected)
+        assertEquals(n, s.points.size)
     }
 
     @Test

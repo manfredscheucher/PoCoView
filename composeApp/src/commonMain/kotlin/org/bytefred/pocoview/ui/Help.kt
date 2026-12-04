@@ -78,10 +78,11 @@ private val GENERAL_TEXT = listOf(
     "Points have integer coordinates, the y axis points up. They are numbered from 0 in the order of the " +
         "coordinate list; View > Point labels hides or shows the numbers. Three points on a line get a red ring: the " +
         "set is not in general position, and the properties and optimizers wait until that is fixed.",
-    "The mode in the toolbar sets what a click does: Move drags a point or selects it, Add adds a point " +
-        "where you click, Delete removes the point you click. Drag empty space to pan, zoom with the wheel " +
-        "or by pinching. Right-click a point or long press it on a touch screen to select or delete it. " +
-        "Undo and Redo are in the Edit menu.",
+    "Click a point to select it, drag it to move it; a click on empty space deselects. Drag empty space " +
+        "to pan, zoom with the wheel or by pinching. Right-click a point or long press it on a touch screen " +
+        "to select or delete it. Right-click empty space, or long press it on a touch screen, for Add point " +
+        "here: the new point goes into exactly that cell of the line arrangement. Undo and Redo are in the " +
+        "Edit menu.",
     "The line arrangement is the line through every pair of points. Its cells are the regions in which a " +
         "point can move without changing the order type. Lock order type keeps a dragged point inside its " +
         "cell, so the order type stays the same. The lines through the selected point are hidden by " +
@@ -152,10 +153,10 @@ private val WIDGETS_TEXT = listOf(
         "points left of the line from point i to point j.",
     "Display: how points and lines are drawn, the selected point, Snap with grid refinement, Max. " +
         "widgets and Layout. Reset to defaults resets all of them and the divider positions.",
-    "Snap with grid refinement is off by default. Without it, a dropped or added point goes to the " +
-        "nearest grid point, which may lie outside the cell you aimed at. With it, the point goes to a " +
-        "grid point next to the pointer inside that cell. If there is none, all coordinates are doubled " +
-        "until there is one; the picture stays the same.",
+    "Snap with grid refinement is off by default. Without it, a dropped point goes to the nearest grid " +
+        "point, which may lie outside the cell you aimed at. With it, the point goes to a grid point next " +
+        "to the pointer inside that cell. If there is none, all coordinates are doubled until there is " +
+        "one; the picture stays the same. Add point here always works like this.",
 )
 
 private val FORMATS_TEXT = listOf(
@@ -191,7 +192,6 @@ private val SHORTCUTS = listOf(
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
     "+ / -" to "zoom in / out",
     "Home or 0" to "fit",
-    "V / A / D" to "mode Move / Add / Delete",
     "F" to "lock order type",
     "L" to "line arrangement",
     "H" to "highlight",
@@ -202,8 +202,8 @@ private val SHORTCUTS = listOf(
     "Enter" to "qtvis minimizer",
     "PageUp or ," to "previous set of the file",
     "PageDown or ." to "next set of the file",
-    "Mouse" to "drag a point to move it, drag empty space to pan, wheel or pinch to zoom, right-click a " +
-        "point or long press it on a touch screen for its menu",
+    "Mouse" to "click a point to select it, drag it to move it, drag empty space to pan, wheel or pinch to " +
+        "zoom, right-click or long press a point for its menu, empty space for Add point here",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys " +

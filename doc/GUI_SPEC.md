@@ -2,6 +2,32 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-04: No tool modes, "Add point here" in the context menu
+
+Manfred's decisions:
+- The tool modes are gone: no `Tool` enum, no "Mode" chips in the toolbar, no V / A / D keys. A
+  left click or tap does what Move did: select the point under it, drag it, or deselect on empty
+  space. A left click never adds a point.
+- Right-click (desktop and web), Ctrl+click on a Mac, long press (web): on a point unchanged ("Point
+  i": Select, Delete). On empty space a menu with one item, "Add point here". This supersedes "a long
+  press on empty space opens nothing" (2026-11-18) and "Right-click on empty space does nothing"
+  (2026-11-17, ktoy look and usability).
+- After a long press opened the menu (on a point or on empty space) the release does nothing: no
+  tap, no deselect.
+- "Add point here" always puts the point into exactly the clicked cell of the line arrangement:
+  `snapWithRefinement` whatever the Snap with grid refinement switch says (the switch now only
+  affects dropping a dragged point). Coordinates may double; the view zooms out by as much, as for
+  a refined drop. No room within ±2^29: the status message, nothing changes. One undo step. The new
+  point is selected.
+- Kept: Del / Backspace and Edit > Delete selected point.
+- Interpretation: the world position of "Add point here" is taken when the menu opens, so zooming
+  or panning while the menu is open does not move the target.
+- Tests: `AddPointHereUiTest` (lands in the clicked cell, same orientation sign as the click with
+  every pair, switch off and on, doubling, no room, undo, left click never adds, drag still moves,
+  Delete via menu, no tool-mode references left in the sources), `LongPressUiTest` (long press on
+  empty space opens the menu, the release adds and deselects nothing), `GridRefineUiTest`,
+  `RefitOnResizeUiTest`, `SafeguardUiTest` rewritten without modes.
+
 ## 2026-11-30: Parentheses and spelling
 
 Manfred clarified: parentheses are not banned. Subordinate clauses often explain better than many

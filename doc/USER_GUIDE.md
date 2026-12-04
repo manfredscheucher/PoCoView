@@ -39,7 +39,7 @@ where this manual says otherwise.
 ## The screen
 
 - Menu bar: Point Set, Edit, View, Help. On narrow screens it scrolls sideways.
-- Toolbar: the mode (Move, Add, Delete), Lock order type, the widget buttons, the set arrows `<` `>`
+- Toolbar: Lock order type, the widget buttons, the set arrows `<` `>`
   for files with several sets, and the status: file name (with "set i/n"), n, the general position
   warning and the last message. Messages like "Loaded …" or "Saved …" fade after 3 s; optimizer
   results stay until the next message or edit. When the row is full, the status moves to a line of
@@ -122,20 +122,15 @@ sets asks this too.
 
 ## Edit points
 
-The mode in the toolbar sets what a click on the canvas does:
-
-| Mode | Key | Click | Drag a point |
-|---|---|---|---|
-| Move | V | select a point, or deselect on empty space | move it |
-| Add | A | add a point on empty space, select an existing point | move it |
-| Delete | D | delete the point | pans the view |
-
-- A new point goes to the nearest grid point and is selected. It is refused (with a message) if it
-  would be on a line with two other points or on top of another point. A point cannot be dragged
-  onto another one.
+- Click a point to select it, drag it to move it. A click on empty space deselects, dragging empty
+  space pans. A point cannot be dragged onto another one.
 - Right-click a point (long press on touch screens, Ctrl+click on a Mac) for a small menu headed
-  "Point i": Select, Delete. Right-click on empty space does nothing. The desktop app has no long
-  press.
+  "Point i": Select, Delete. The desktop app has no long press.
+- Right-click (long press, Ctrl+click) on empty space for "Add point here". The new point goes into
+  exactly the cell of the line arrangement you clicked, as with Snap with grid refinement (below),
+  whether that switch is on or off; if needed all coordinates are doubled and the view zooms out. The
+  new point is selected. If there is no room within ±2^29, the status says so. The long press itself
+  adds or deselects nothing.
 - Del or Backspace (or Edit → Delete selected point) deletes the selected point. Esc deselects.
 - Undo and Redo are in the Edit menu (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y). A whole drag, and a whole
   optimizer run, is one undo step. Loading a set clears the history.
@@ -145,12 +140,12 @@ arrangement, so the order type stays the same. While points are collinear it has
 status says so.
 
 **Snap with grid refinement** (Display widget, under Editing, off by default): sometimes a cell is
-visible but contains no grid point. With this switch on, when you drop or add a point it goes to the
+visible but contains no grid point. With this switch on, when you drop a point it goes to the
 nearest of the 4 grid points around the pointer that lies in the cell you aimed at. If none does,
 all coordinates are doubled (the view zooms out by as much, so the picture stays) and the 4 grid
 points are tried again, until one fits. With Lock order type, a drop outside the point's cell changes
 nothing. Undo takes back the doubling but not the zoom. Coordinates stay exact integers within
-±2^29; if there is no room, the status says so.
+±2^29; if there is no room, the status says so. "Add point here" always works like this.
 
 To edit the coordinates as text, see [Data](#data).
 
@@ -270,7 +265,7 @@ and the divider positions; the property choices and colors stay.
 
 Remembered for the next start (in the browser: per browser): the Display settings, the open widgets,
 the divider positions, the shown and highlighted properties and their colors, and the "Don't show
-again" choices. Not remembered: Highlight, Incident only, Lock order type, the mode, the optimizer
+again" choices. Not remembered: Highlight, Incident only, Lock order type, the optimizer
 parameters, the Random and Examples choices, and the points.
 
 ## Help
@@ -292,7 +287,6 @@ box.
 | Ctrl+Shift+Z or Ctrl+Y | redo |
 | + / - | zoom in / out |
 | Home or 0 | fit |
-| V / A / D | mode Move / Add / Delete |
 | F | lock order type |
 | L | line arrangement |
 | H | highlight |
@@ -303,12 +297,13 @@ box.
 | Enter | qtvis minimizer |
 | PageUp or , | previous set of the file |
 | PageDown or . | next set of the file |
-| Click | depends on the mode (select, add, delete) |
-| Drag a point | move it (not in Delete mode) |
+| Click | select a point, or deselect on empty space |
+| Drag a point | move it |
 | Drag empty space | pan |
 | Wheel or pinch | zoom |
 | Two fingers | pan and zoom |
 | Right-click or long press on a point | its menu: Select, Delete |
+| Right-click or long press on empty space | Add point here |
 
 On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys do nothing while you type
 in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S).

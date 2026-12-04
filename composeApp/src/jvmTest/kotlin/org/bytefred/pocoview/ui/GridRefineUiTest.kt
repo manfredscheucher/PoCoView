@@ -7,11 +7,12 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
@@ -98,24 +99,27 @@ class GridRefineUiTest {
         assertEquals(scale, view.scale)
     }
 
-    @Test
-    fun addOffRefusesAndAddOnRefines() = runComposeUiTest {
+    /** "Add point here" always refines, whatever the switch says. */
+    private fun addPointHereRefines(refine: Boolean) = runComposeUiTest {
         val s = state(triangle)
-        s.tool = Tool.ADD
+        s.refineGrid = refine
         val view = ViewTransform()
         show(s, view)
-        onNodeWithTag("canvas").performTouchInput { click(screen(view, 0.6, 0.6)) }
-        waitForIdle()
-        assertEquals(triangle, s.points)
-
-        s.refineGrid = true
         val scale = view.scale
-        onNodeWithTag("canvas").performTouchInput { click(screen(view, 0.6, 0.6)) }
+        onNodeWithTag("canvas").performMouseInput { rightClick(screen(view, 0.6, 0.6)) }
+        waitForIdle()
+        onNodeWithText("Add point here").performClick()
         waitForIdle()
         assertEquals(listOf(Pt(0, 0), Pt(4, 0), Pt(0, 4), Pt(1, 1)), s.points)
         assertEquals(scale / 2, view.scale)
         assertEquals(3, s.selected)
     }
+
+    @Test
+    fun addPointHereRefinesWithTheSwitchOff() = addPointHereRefines(false)
+
+    @Test
+    fun addPointHereRefinesWithTheSwitchOn() = addPointHereRefines(true)
 
     @Test
     fun noRoomKeepsThePositionAndSaysSo() {

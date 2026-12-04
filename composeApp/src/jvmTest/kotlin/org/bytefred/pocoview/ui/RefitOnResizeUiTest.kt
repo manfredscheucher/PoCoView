@@ -7,12 +7,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -149,8 +151,9 @@ class RefitOnResizeUiTest {
         assertFalse(view.dragging)
         assertNotEquals(Pt(30, 30), s.points[3])
         assertFalse(view.userAdjusted)
-        s.tool = Tool.ADD
-        onNodeWithTag("canvas").performMouseInput { click(Offset(view.size.width / 2f, 10f)) }
+        onNodeWithTag("canvas").performMouseInput { rightClick(Offset(view.size.width / 2f, 10f)) }
+        waitForIdle()
+        onNodeWithText("Add point here").performClick()
         waitForIdle()
         assertEquals(5, s.points.size)
         assertFalse(view.userAdjusted)

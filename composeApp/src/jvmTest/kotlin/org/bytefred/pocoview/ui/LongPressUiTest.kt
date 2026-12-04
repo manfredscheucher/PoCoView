@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
-/** A long press on a touch screen opens the point menu like a right-click (web gestures). */
+/** A long press on a touch screen opens the canvas context menu like a right-click (web gestures). */
 @OptIn(ExperimentalTestApi::class)
 class LongPressUiTest {
     private val web = MenuGestures(rightClick = true, longPress = true)
@@ -60,19 +60,6 @@ class LongPressUiTest {
     }
 
     @Test
-    fun longPressInAddModeDoesNotAddOrSelect() = runComposeUiTest {
-        val s = state()
-        s.tool = Tool.ADD
-        val view = ViewTransform()
-        show(s, view)
-        onNodeWithTag("canvas").performTouchInput { longClick(view.toScreen(s.points[2])) }
-        waitForIdle()
-        onNodeWithText("Point 2").assertExists()
-        assertNull(s.selected)
-        assertEquals(4, s.points.size)
-    }
-
-    @Test
     fun pressThenMoveDragsThePointAndHoldingAfterwardsOpensNoMenu() = runComposeUiTest {
         val s = state()
         val view = ViewTransform()
@@ -92,27 +79,24 @@ class LongPressUiTest {
     }
 
     @Test
-    fun longPressOnEmptySpaceOpensNoMenuAndTapsAsBefore() = runComposeUiTest {
+    fun longPressOnEmptySpaceOffersAddPointHereAndTheReleaseAddsNothing() = runComposeUiTest {
         val s = state()
-        s.tool = Tool.ADD
+        s.select(1)
         val view = ViewTransform()
         show(s, view)
-        onNodeWithTag("canvas").performTouchInput { longClick(Offset(390f, 10f)) }
+        val before = s.points
+        val at = Offset(390f, 10f)
+        val x = view.worldX(at)
+        val y = view.worldY(at)
+        onNodeWithTag("canvas").performTouchInput { longClick(at) }
         waitForIdle()
+        // the release neither adds nor deselects (no tap)
+        assertEquals(before, s.points)
+        assertEquals(1, s.selected)
         onNodeWithText("Delete").assertDoesNotExist()
-        assertEquals(5, s.points.size)
-    }
-
-    @Test
-    fun longPressInDeleteModeOpensTheMenuAndDoesNotDelete() = runComposeUiTest {
-        val s = state()
-        s.tool = Tool.DELETE
-        val view = ViewTransform()
-        show(s, view)
-        onNodeWithTag("canvas").performTouchInput { longClick(view.toScreen(s.points[1])) }
+        onNodeWithText("Add point here").performClick()
         waitForIdle()
-        onNodeWithText("Point 1").assertExists()
-        assertEquals(4, s.points.size)
+        assertAddedInClickedCell(before, s.points, x, y)
     }
 
     @Test
@@ -151,5 +135,11 @@ class LongPressUiTest {
         waitForIdle()
         onNodeWithText("Point 1").assertDoesNotExist()
         assertEquals(1, s.selected)
+        // on empty space too: no menu, the release deselects and adds nothing
+        onNodeWithTag("canvas").performTouchInput { longClick(Offset(390f, 10f)) }
+        waitForIdle()
+        onNodeWithText("Add point here").assertDoesNotExist()
+        assertNull(s.selected)
+        assertEquals(4, s.points.size)
     }
 }

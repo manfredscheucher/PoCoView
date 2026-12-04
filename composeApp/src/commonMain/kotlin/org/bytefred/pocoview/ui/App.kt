@@ -190,9 +190,6 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
         e.key == Key.Minus || e.key == Key.NumPadSubtract -> view.zoomCenter(1 / 1.2)
         e.key == Key.MoveHome || e.key == Key.Zero -> state.requestFit()
         e.key == Key.Enter || e.key == Key.NumPadEnter -> state.cellHop(state.optimizeProperty, state.cellHopParams)
-        e.key == Key.V -> state.tool = Tool.MOVE
-        e.key == Key.A -> state.tool = Tool.ADD
-        e.key == Key.D -> state.tool = Tool.DELETE
         e.key == Key.F -> state.fixOrderType = !state.fixOrderType
         e.key == Key.L -> state.showLines = !state.showLines
         e.key == Key.M -> state.minimize()

@@ -163,6 +163,9 @@ expect val ctrlClickIsRightClick: Boolean
 private const val HIT_RADIUS = 16f
 private const val TOUCH_SLOP = 4f
 
+/** An open canvas context menu at screen position [at]: on point [point], or (null) on empty space at world ([x], [y]). */
+private class CanvasMenu(val point: Int?, val at: Offset, val x: Double, val y: Double)
+
 @Composable
 fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modifier, onInteract: () -> Unit = {}) {
     val st by rememberUpdatedState(state)
@@ -180,9 +183,9 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
         }
     }
 
-    // the point whose context menu is open (right-click or long press on it) and where it opens
+    // the open context menu (right-click or long press), on a point or on empty space
     val gestures = LocalMenuGestures.current
-    var pointMenu by remember { mutableStateOf<Pair<Int, Offset>?>(null) }
+    var menu by remember { mutableStateOf<CanvasMenu?>(null) }
 
     fun hit(pos: Offset): Int? {
         var best: Int? = null
@@ -192,6 +195,11 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
             if (d <= bestD) { bestD = d; best = i }
         }
         return best
+    }
+
+    // the world position is taken at the press: zooming while the menu is open does not move it
+    fun showMenu(pos: Offset) {
+        menu = CanvasMenu(hit(pos), pos, view.worldX(pos), view.worldY(pos))
     }
 
     Box(modifier.fillMaxSize()) {
@@ -222,12 +230,10 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                                 val ev = if (deadline == null) awaitPointerEvent()
                                 else withTimeoutOrNull((deadline - lastTime).coerceAtLeast(0L)) { awaitPointerEvent() }
                                 if (ev == null) {
-                                    // long press: a point's context menu like a right-click, the release then does
-                                    // nothing; on empty space no menu, the release is a tap as before
+                                    // long press: the context menu like a right-click (on a point or on empty
+                                    // space), the release then does nothing
                                     longPressAt = null
-                                    val at = down
-                                    val i = if (at != null) hit(at) else null
-                                    if (at != null && i != null) { pointMenu = i to at; down = null; dragPoint = null }
+                                    down?.let { showMenu(it); down = null; dragPoint = null }
                                     continue
                                 }
                                 lastTime = ev.changes.first().uptimeMillis
@@ -249,15 +255,15 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                                         } else {
                                             onInteract()
                                             if (gestures.rightClick && (ev.buttons.isSecondaryPressed || ctrlClickIsRightClick && ev.keyboardModifiers.isCtrlPressed)) {
-                                                // right-click: the context menu of the point under it, nothing on empty space
+                                                // right-click: the context menu of the point under it, or "Add point here"
                                                 down = null; dragPoint = null
-                                                if (pressed.size == 1) hit(pressed[0].position)?.let { pointMenu = it to pressed[0].position }
+                                                if (pressed.size == 1) showMenu(pressed[0].position)
                                             } else if (pressed.size == 1) {
                                                 val pos = pressed[0].position
                                                 down = pos; last = pos; moved = false; dragStarted = false
                                                 view.dragging = false
                                                 hitAtDown = hit(pos)
-                                                dragPoint = if (st.tool != Tool.DELETE) hitAtDown else null
+                                                dragPoint = hitAtDown
                                                 longPressAt = if (gestures.longPress) lastTime + viewConfiguration.longPressTimeoutMillis else null
                                             } else if (pressed.size == 2) {
                                                 // second finger: switch to pinch zoom + two-finger pan
@@ -295,15 +301,8 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                                     PointerEventType.Release -> {
                                         if (pressed.isEmpty()) {
                                             val start = down
-                                            if (start != null && !moved) {
-                                                val h = hitAtDown
-                                                when (st.tool) {
-                                                    Tool.MOVE -> st.select(h)
-                                                    Tool.ADD -> if (h != null) st.select(h)
-                                                    else view.coordinatesDoubled(st.addPointAt(view.worldX(start), view.worldY(start)))
-                                                    Tool.DELETE -> if (h != null) st.deletePoint(h)
-                                                }
-                                            }
+                                            // a tap selects the point under it, on empty space it deselects
+                                            if (start != null && !moved) st.select(hitAtDown)
                                             val dp = dragPoint
                                             if (start != null && dragStarted && dp != null) {
                                                 val pos = ev.changes.first().position
@@ -353,18 +352,26 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                 }
             }
         }
-        pointMenu?.let { (i, at) ->
+        menu?.let { m ->
             // a zero-size anchor at the pointer: the menu opens right there
-            Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }) {
-                DropdownMenu(expanded = true, onDismissRequest = { pointMenu = null }) {
-                    // numbered like the point labels
-                    MenuHeading("Point $i")
-                    // the points may have changed meanwhile (an operation): only a valid index
-                    DropdownMenuItem(text = { Text("Select") }, onClick = {
-                        pointMenu = null
-                        if (i in st.points.indices) st.select(i)
-                    })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { pointMenu = null; st.deletePoint(i) })
+            Box(Modifier.offset { IntOffset(m.at.x.roundToInt(), m.at.y.roundToInt()) }) {
+                DropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
+                    val i = m.point
+                    if (i != null) {
+                        // numbered like the point labels
+                        MenuHeading("Point $i")
+                        // the points may have changed meanwhile (an operation): only a valid index
+                        DropdownMenuItem(text = { Text("Select") }, onClick = {
+                            menu = null
+                            if (i in st.points.indices) st.select(i)
+                        })
+                        DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
+                    } else {
+                        DropdownMenuItem(text = { Text("Add point here") }, onClick = {
+                            menu = null
+                            view.coordinatesDoubled(st.addPointAt(m.x, m.y))
+                        })
+                    }
                 }
             }
         }

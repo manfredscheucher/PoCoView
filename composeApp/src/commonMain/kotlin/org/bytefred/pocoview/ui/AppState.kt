@@ -97,8 +97,6 @@ data class BeautifySettings(
 fun rangeText(p: List<Pt>): String =
     if (p.isEmpty()) "-" else "x ${p.minOf { it.x }}…${p.maxOf { it.x }}, y ${p.minOf { it.y }}…${p.maxOf { it.y }}"
 
-enum class Tool { MOVE, ADD, DELETE }
-
 /** The panels next to the canvas; each one is a column that can be shown or hidden. */
 enum class Widget(val label: String) {
     PROPERTIES("Properties"), OPTIMIZE("Optimize"), DATA("Data"), DISPLAY("Display"),
@@ -144,7 +142,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     /** Count and draw only the structures containing the selected point. */
     var incidentOnly by mutableStateOf(false)
         private set
-    var tool by mutableStateOf(Tool.MOVE)
     var layoutMode by mutableStateOf(LayoutMode.AUTO)
 
     /** Implementations and parameters chosen in the Optimize widget (also used by the M / B keys). */
@@ -245,7 +242,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var showLines by mutableStateOf(true)
     var showLabels by mutableStateOf(true)
     var fixOrderType by mutableStateOf(false)
-    /** Display widget "Snap with grid refinement": release/add snaps into the aimed cell, doubling coordinates if needed. */
+    /** Display widget "Snap with grid refinement": a dropped point snaps into the aimed cell, doubling coordinates if needed ("Add point here" always does). */
     var refineGrid by mutableStateOf(false)
 
     /** All sets of the loaded file (multi order type files) and the shown one. */
@@ -593,11 +590,11 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     }
 
     /**
-     * Add at the world position ([x], [y]): without [refineGrid] the nearest grid point
-     * ([addPoint]), with it see [endDrag]. Returns the number of coordinate doublings.
+     * "Add point here": a new point in the cell of the line arrangement that contains the world
+     * position ([x], [y]), via [snapWithRefinement] whatever [refineGrid] says (one undo step).
+     * Returns the number of coordinate doublings (the canvas zooms out by 2^k).
      */
     fun addPointAt(x: Double, y: Double): Int {
-        if (!refineGrid) { addPoint(Pt(x.roundToLong(), y.roundToLong())); return 0 }
         if (!Pt(x.roundToLong(), y.roundToLong()).inRange()) return 0
         return when (val r = snapWithRefinement(points, null, x, y)) {
             is Snap.Placed -> {

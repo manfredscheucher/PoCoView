@@ -69,18 +69,13 @@ import org.bytefred.pocoview.core.bitsOf
 import org.bytefred.pocoview.core.smallLambda
 import kotlin.math.roundToInt
 
-/** Second row below the menu bar: editing tools, order type lock, navigation in multi-set files, status. */
+/** Second row below the menu bar: order type lock, navigation in multi-set files, status. */
 @Composable
 fun ToolBar(state: AppState) {
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ToolbarLabel("Mode")
-        for (t in Tool.entries) FilterChip(
-            selected = state.tool == t, onClick = { state.tool = t },
-            label = { Text(t.name.lowercase().replaceFirstChar { it.uppercase() }) },
-        )
         // qtvis "fix current OT": points cannot be dragged out of their cell
         FilterChip(
             selected = state.fixOrderType, onClick = { state.fixOrderType = !state.fixOrderType },
@@ -228,9 +223,10 @@ private fun DisplayWidget(state: AppState) {
 
 const val REFINE_GRID_LABEL = "Snap with grid refinement"
 const val REFINE_GRID_INFO =
-    "When you drop or add a point, it goes to the nearest of the 4 grid points around the pointer " +
+    "When you drop a point, it goes to the nearest of the 4 grid points around the pointer " +
         "that lies in the same cell of the line arrangement. If none does, all coordinates are doubled, " +
         "the picture stays the same, and the 4 grid points are tried again, until one fits. " +
+        "Add point here always works like this. " +
         "All coordinates stay exact integers and every orientation is computed exactly, so there are " +
         "no floating point rounding errors."
 
