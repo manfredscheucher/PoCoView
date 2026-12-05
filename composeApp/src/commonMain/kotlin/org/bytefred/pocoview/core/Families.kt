@@ -43,14 +43,18 @@ object HortonFamily : PointSetFamily {
         ),
     )
 
-    /** H(1), H(2), H(4), ... as long as the coordinates fit into [COORD_LIMIT]. */
-    private val levels: List<List<Pt>> by lazy {
-        val res = arrayListOf(listOf(Pt(0, 0)))
-        while (true) res.add(double(res.last()) ?: break)
-        res
-    }
+    /**
+     * Largest power of 2 whose Horton set fits into [COORD_LIMIT] (H(512) does not, FamiliesTest checks
+     * both). A constant: choosing the family in Examples must not compute the sets.
+     */
+    override val maxN: Int = 256
 
-    override val maxN: Int get() = levels.last().size
+    /** H(1), H(2), H(4), ..., built on demand by [generate] only. */
+    private val levels = arrayListOf(listOf(Pt(0, 0)))
+
+    /** How often [double] ran: a test checks that choosing the family computes nothing. */
+    internal var doublings = 0
+        private set
 
     override fun size(n: Int): Int {
         require(n >= 1) { "n must be at least 1" }
@@ -62,11 +66,13 @@ object HortonFamily : PointSetFamily {
     override fun generate(n: Int): List<Pt> {
         val s = size(n)
         require(s <= maxN) { "Horton sets are available up to n = $maxN (coordinates within ±$COORD_LIMIT); $s requested" }
+        while (levels.last().size < s) levels.add(double(levels.last()) ?: error("H(${2 * levels.last().size}) does not fit"))
         return levels.first { it.size == s }
     }
 
     /** H(2m) from H(m), or null if the coordinates would exceed [COORD_LIMIT]. */
-    private fun double(h: List<Pt>): List<Pt>? {
+    internal fun double(h: List<Pt>): List<Pt>? {
+        doublings++
         val even = h.map { Pt(2 * it.x, it.y) }
         val maxY = h.maxOf { it.y }
         var d = 1L

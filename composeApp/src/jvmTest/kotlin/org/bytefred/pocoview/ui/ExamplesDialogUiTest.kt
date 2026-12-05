@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.bytefred.pocoview.core.EXAMPLES
 import org.bytefred.pocoview.core.FAMILIES
+import org.bytefred.pocoview.core.HortonFamily
 import org.bytefred.pocoview.core.SquaredHortonFamily
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -146,6 +147,22 @@ class ExamplesDialogUiTest {
         onNodeWithText(f.name).performClick()
         assertAbove(onNodeWithText(f.description), onNodeWithTag("number-n"))
         assertAbove(onNodeWithTag("number-n"), onNodeWithText(f.references.first().text, substring = true))
+    }
+
+    /** Choosing a family or changing its n computes nothing (Horton was slow to select); only Load generates. */
+    @Test
+    fun choosingAFamilyComputesNothing() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, DialogKind.EXAMPLES) }
+        onNodeWithText("Families").performClick()
+        val before = HortonFamily.doublings
+        for (f in FAMILIES) {
+            onNodeWithText(f.name).performScrollTo().performClick()
+            onNodeWithTag("number-n-plus").performScrollTo().performClick()
+            onNodeWithTag("number-n-minus").performClick()
+            waitForIdle()
+        }
+        assertEquals(before, HortonFamily.doublings)
     }
 
     /** [a] is drawn above [b]. */

@@ -25,6 +25,8 @@ class FamiliesTest {
         assertTrue(h.all { it.inRange() })
         assertEquals(h.size, h.toSet().size)
         assertFailsWith<IllegalArgumentException> { HortonFamily.generate(HORTON_MAX + 1) }
+        // the constant maxN is the largest that fits
+        assertEquals(null, HortonFamily.double(h))
     }
 
     @Test

@@ -2,6 +2,13 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-05: Owner feedback round (less text, Examples, notices, number fields)
+
+- Selecting a family in Examples was slow (Horton): `HortonFamily.maxN` built every Horton set up
+  to the coordinate limit. Now `maxN` is the constant 256 (FamiliesTest checks it is the largest
+  that fits) and the sets are built only by `generate`, i.e. on Load. Selecting a family or
+  changing its n computes nothing (`ExamplesDialogUiTest.choosingAFamilyComputesNothing`).
+
 ## 2026-12-05: Exit edges only
 
 Manfred's request: a display toggle that shows only the exit edges instead of the full drawing of
