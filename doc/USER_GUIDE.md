@@ -117,8 +117,29 @@ sets asks this too.
   and off. Points are numbered from 0, in the order of the coordinate list.
 - The selected point is drawn orange with a ring. By default the lines through it are hidden,
   so you see its cell (Display widget, "Lines through it": hide, normal or highlight).
+- View → Exit edges only (also in the Display widget, off by default) draws only the exit edges, as
+  segments, instead of the line arrangement. See below.
 - Points with the color `R`, `B` or `G` (also lower case) are drawn red, blue or green; all other
   points black.
+
+### Exit edges
+
+The edge ab is an *exit edge* with *witness* c if no other point p makes the line ap separate b from
+c or the line bp separate a from c. Then c can move onto ab and flip the orientation of abc alone,
+without changing any other triple. A continuous motion of the points can only change the order type
+by first moving some point across an exit edge, so the *exit graph* (all exit edges) shows the order
+type unambiguously. It has at most n(n−1)/3 edges, at most two thirds of all pairs, but it is not
+always the smallest graph with this property. Source: O. Aichholzer et al., *Minimal representations
+of order types by geometric graphs*, https://arxiv.org/abs/1908.05124 (the exit edges are computed
+as in pyotlib2's `filter_exit_edges`; the Properties widget counts them as "Exit edges").
+
+- The exit edges follow every change of the order type: while you drag a point, during undo/redo
+  and while an optimizer runs. For more than 60 points they are computed once a drag rests.
+- The lines-through-the-selected-point setting does not apply here.
+- No cells are shown, so points cannot be added in this view: "Add point here" opens a dialog
+  that says so (OK, "Don't show again"); after "Don't show again" the entry is shown disabled. The
+  point menu (Select, Delete) works as usual.
+- SVG and Ipe exports draw the exit edges instead of the line arrangement while the view is on.
 
 ## Edit points
 
@@ -259,7 +280,8 @@ Apply deselects, fits the view and is one undo step. Text that cannot be read op
 
 The Display widget sets:
 
-- point size, line width, line color and line opacity, Line arrangement, Point labels;
+- point size, line width, line color and line opacity, Line arrangement, Exit edges only, Point
+  labels;
 - the selected point: size (100 to 400 % of the point size), color, and the lines through it (hide,
   normal, highlight; with highlight also their color and width);
 - Snap with grid refinement;

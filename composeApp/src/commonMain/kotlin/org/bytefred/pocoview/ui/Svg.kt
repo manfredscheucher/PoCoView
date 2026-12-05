@@ -14,7 +14,8 @@ data class LineStyle(val color: Color = Color(0xFF1C1B1F), val alpha: Float = 0.
  * The Display settings an export draws with, as on the canvas (sizes in canvas pixels = SVG units).
  * [lines]: the line arrangement, null = not shown. [selected]: the selected point; its lines are left
  * out of the arrangement unless [incident] is NORMAL, and with HIGHLIGHT drawn in [incidentStyle].
- * [structureWidth]: factor on the structure pen widths (the canvas line width).
+ * [structureWidth]: factor on the structure pen widths (the canvas line width). [exitEdges]: the exit
+ * edges view, these segments instead of the arrangement (then nothing is drawn for the selected point).
  */
 data class ExportStyle(
     val labels: Boolean = true,
@@ -24,12 +25,19 @@ data class ExportStyle(
     val selected: Int? = null,
     val incident: IncidentLines = IncidentLines.HIDE,
     val incidentStyle: LineStyle = LineStyle(Color(0xFFE53935), 1f, 2f),
+    val exitEdges: List<Pair<Int, Int>>? = null,
 ) {
     /** The point whose lines are left out of the arrangement (hide or highlight). */
-    val separate: Int? get() = selected.takeIf { incident != IncidentLines.NORMAL }
+    val separate: Int? get() = selected.takeIf { incident != IncidentLines.NORMAL && exitEdges == null }
 
     /** The style of the lines through the selected point if they are highlighted. */
-    val highlighted: LineStyle? get() = incidentStyle.takeIf { lines != null && selected != null && incident == IncidentLines.HIGHLIGHT }
+    val highlighted: LineStyle? get() = incidentStyle.takeIf {
+        lines != null && exitEdges == null && selected != null && incident == IncidentLines.HIGHLIGHT
+    }
+
+    /** What the "lines" layer draws: the arrangement, or the exit edges in their view. */
+    internal fun lineSegments(fr: ExportFrame, points: List<Pt>): List<DoubleArray> =
+        exitEdges?.let { fr.segments(points, it) } ?: fr.arrangement(points, separate)
 
     /** Structure pen width, as on the canvas: 1.5 or (emphasized) 3.5 times the line width. */
     fun structurePen(bold: Boolean) = (if (bold) 3.5 else 1.5) * structureWidth
@@ -84,6 +92,11 @@ internal class ExportFrame(
             for (j in i + 1 until points.size) if (j != hidden) clippedLine(points[i], points[j])?.let(::add)
     }
 
+    /** The segments between the points of [edges] (pairs with an index out of range are skipped). */
+    fun segments(points: List<Pt>, edges: List<Pair<Int, Int>>): List<DoubleArray> =
+        edges.filter { (a, b) -> a in points.indices && b in points.indices }
+            .map { (a, b) -> doubleArrayOf(x(points[a]), y(points[a]), x(points[b]), y(points[b])) }
+
     /** The lines through point [sel] and every other point, clipped to the box. */
     fun incident(points: List<Pt>, sel: Int): List<DoubleArray> =
         points.indices.filter { it != sel }.mapNotNull { clippedLine(points[sel], points[it]) }
@@ -122,7 +135,7 @@ fun pointSetSvg(
     return buildString {
         append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 1000\" width=\"1000\" height=\"1000\">\n")
         append("<rect width=\"1000\" height=\"1000\" fill=\"white\"/>\n")
-        style.lines?.let { lineGroup(this, it, fr.arrangement(points, style.separate)) }
+        style.lines?.let { lineGroup(this, it, style.lineSegments(fr, points)) }
         val sel = style.selected?.takeIf { it in points.indices }
         style.highlighted?.let { ls -> if (sel != null) lineGroup(this, ls, fr.incident(points, sel)) }
         layers.forEachIndexed { li, (color, list) ->

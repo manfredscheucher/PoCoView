@@ -68,7 +68,10 @@ class HelpClaimsTest {
     @Test
     fun plainText() {
         val texts = HelpPage.entries.associate { it.title to helpText(it).joinToString(" ") } +
-            mapOf("Welcome" to WELCOME_TEXT, "About" to ABOUT, "Snap info" to REFINE_GRID_INFO)
+            mapOf(
+                "Welcome" to WELCOME_TEXT, "About" to ABOUT, "Snap info" to REFINE_GRID_INFO,
+                "Exit edges info" to EXIT_EDGES_INFO, "Exit edges dialog" to EXIT_ADD_TEXT,
+            )
         for ((name, text) in texts) {
             assertEquals("", text.filter { it.code !in 32..126 }, "non-ASCII characters in $name")
             assertTrue("...." !in text, "four dots in $name")

@@ -46,6 +46,8 @@ import org.bytefred.pocoview.core.minimizeCoords
 import org.bytefred.pocoview.core.minimizeIntegerCoordinates
 import org.bytefred.pocoview.core.minimizePatternSearch
 import org.bytefred.pocoview.core.orderTypeSignature
+import org.bytefred.pocoview.core.exitEdgeWitnesses
+import org.bytefred.pocoview.core.Orientations
 import org.bytefred.pocoview.core.randomPointSet
 import org.bytefred.pocoview.core.readPointSets
 import org.bytefred.pocoview.core.readText
@@ -246,6 +248,25 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var incidentLineWidth by mutableStateOf(2f)
 
     var showLines by mutableStateOf(true)
+    /**
+     * Display "Exit edges only": the canvas draws the exit edges (segments, see [exitEdges]) instead
+     * of the whole line arrangement. Change it with [changeExitEdgesOnly].
+     */
+    var exitEdgesOnly by mutableStateOf(false)
+        private set
+    /** The exit edges view is shown: no cells, so "Add point here" is not offered. */
+    val exitEdgesView: Boolean get() = showLines && exitEdgesOnly
+    /**
+     * The exit edges (a, b), a < b, of the current order type while [exitEdgesOnly] is on (empty
+     * otherwise, and while points are collinear). Computed in the background whenever the order
+     * type changes; drags and optimizer steps that keep the order type reuse them.
+     */
+    var exitEdges by mutableStateOf<List<Pair<Int, Int>>>(emptyList())
+        private set
+    /** "Add point here" in the exit edges view: the dialog that explains why not is open. */
+    var exitAddNotice by mutableStateOf(false)
+    /** "Don't show again" of that dialog: the entry is then just disabled. */
+    var exitAddNoticeOff by mutableStateOf(loadPref(EXIT_ADD_NOTICE_PREF) == "off")
     var showLabels by mutableStateOf(true)
     var fixOrderType by mutableStateOf(false)
     /** Display widget "Snap with grid refinement": a dropped point snaps into the aimed cell, doubling coordinates if needed ("Add point here" always does). */
@@ -348,6 +369,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         selectedColor = DEFAULT_SELECTED_COLOR
         incidentLines = IncidentLines.HIDE; incidentLineColor = DEFAULT_INCIDENT_LINE_COLOR; incidentLineWidth = 2f
         refineGrid = false
+        changeExitEdgesOnly(false)
         wideWeights = emptyMap(); stackedWeights = emptyMap()
         for (key in RESET_PREFS) removePref(key)
         // other settings the reset changed (open widgets) are stored as usual
@@ -371,6 +393,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         INCIDENT_COLOR_PREF to incidentLineColor.toHex(),
         INCIDENT_WIDTH_PREF to incidentLineWidth.toString(),
         LINES_PREF to showLines.toString(),
+        EXIT_EDGES_PREF to exitEdgesOnly.toString(),
         LABELS_PREF to showLabels.toString(),
         REFINE_GRID_PREF to refineGrid.toString(),
         WIDE_WEIGHTS_PREF to encodeWeights(wideWeights),
@@ -418,6 +441,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         colorPref(INCIDENT_COLOR_PREF)?.let { incidentLineColor = it }
         floatPref(INCIDENT_WIDTH_PREF, INCIDENT_WIDTH_RANGE)?.let { incidentLineWidth = it }
         booleanPref(LINES_PREF)?.let { showLines = it }
+        booleanPref(EXIT_EDGES_PREF)?.let { exitEdgesOnly = it }
         booleanPref(LABELS_PREF)?.let { showLabels = it }
         booleanPref(REFINE_GRID_PREF)?.let { refineGrid = it }
         loadPref(WIDE_WEIGHTS_PREF)?.let { wideWeights = decodeWeights(it) }
@@ -455,6 +479,10 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     private val cache = HashMap<String, PropertyResult>()
     private var signature = ""
     private var computeJob: Job? = null
+    private var exitJob: Job? = null
+    /** The order type signature [exitEdges] belong to (null: none computed), and the [pointsEdits] then. */
+    private var exitSignature: String? = null
+    private var exitEdits = 0
     private var opJob: Job? = null
     private var dragUndoPending = false
 
@@ -824,6 +852,38 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
             signature = sig
             orderTypeHash = fnv64(sig)
             recompute()
+            updateExitEdges()
+        }
+    }
+
+    fun changeExitEdgesOnly(on: Boolean) {
+        exitEdgesOnly = on
+        updateExitEdges()
+    }
+
+    /** Computes [exitEdges] for the current order type if they are shown and not known yet. */
+    private fun updateExitEdges() {
+        if (!exitEdgesOnly || collinear.isNotEmpty() || points.size < 3) {
+            exitJob?.cancel()
+            exitSignature = null
+            exitEdges = emptyList()
+            return
+        }
+        if (exitSignature == signature) return
+        exitJob?.cancel()
+        val p = points
+        val sig = signature
+        val edits = pointsEdits
+        // renumbered points (an edit): the old edges would join the wrong ones until the new ones are there
+        if (edits != exitEdits) exitEdges = emptyList()
+        exitJob = scope.launch {
+            // large sets (about 0.2 s for 200 points on the JVM, the browser computes on its UI thread):
+            // only once a drag rests, not at every order type change on the way
+            if (p.size > EXIT_EDGES_QUICK_N) delay(EXIT_EDGES_DELAY_MS)
+            val edges = withContext(Dispatchers.Default) { exitEdgeWitnesses(Orientations(p)).keys.toList() }
+            exitEdges = edges
+            exitSignature = sig
+            exitEdits = edits
         }
     }
 
@@ -1119,10 +1179,14 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         private const val PREF_SAVE_DELAY_MS = 300L
 
         /** The stored settings "Reset to defaults" (Display widget) forgets. */
+        /** Up to this many points the exit edges are computed at once, above after [EXIT_EDGES_DELAY_MS]. */
+        private const val EXIT_EDGES_QUICK_N = 60
+        private const val EXIT_EDGES_DELAY_MS = 150L
+
         private val RESET_PREFS = setOf(
             LAYOUT_PREF, MAX_WIDGETS_PREF, POINT_SIZE_PREF, LINE_WIDTH_PREF, LINE_COLOR_PREF, LINE_ALPHA_PREF,
             SELECTED_SIZE_PREF, SELECTED_COLOR_PREF, INCIDENT_LINES_PREF, INCIDENT_COLOR_PREF, INCIDENT_WIDTH_PREF,
-            LINES_PREF, LABELS_PREF, REFINE_GRID_PREF, WIDE_WEIGHTS_PREF, STACKED_WEIGHTS_PREF,
+            LINES_PREF, EXIT_EDGES_PREF, LABELS_PREF, REFINE_GRID_PREF, WIDE_WEIGHTS_PREF, STACKED_WEIGHTS_PREF,
         )
 
         /** Slider ranges of the Display widget (stored values are clamped to them). */

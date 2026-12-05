@@ -233,6 +233,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 Item(state, "Zoom out", shortcut = "−") { view.zoomCenter(1 / 1.2) }
                 HorizontalDivider()
                 CheckItem("Line arrangement", state.showLines) { state.showLines = !state.showLines }
+                CheckItem(EXIT_EDGES_LABEL, state.exitEdgesOnly) { state.changeExitEdgesOnly(!state.exitEdgesOnly) }
                 CheckItem("Point labels", state.showLabels) { state.showLabels = !state.showLabels }
                 HorizontalDivider()
                 for ((i, w) in Widget.entries.withIndex()) CheckItem("${w.label} (${i + 1})", w in state.openWidgets) {
@@ -288,6 +289,7 @@ fun exportStyle(state: AppState) = ExportStyle(
     selected = state.selected,
     incident = state.incidentLines,
     incidentStyle = LineStyle(state.incidentLineColor, 1f, state.incidentLineWidth),
+    exitEdges = state.exitEdges.takeIf { state.exitEdgesView },
 )
 
 fun exportSvg(state: AppState): String {
@@ -306,6 +308,7 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
     fun save(format: ExportFormat) = saver(state.saveName(format), state.beginSave(format))
     state.busy?.let { OperationDialog(state, it) }
     state.loadedSetsNotice?.let { count -> if (loadPref(SETS_NOTICE_PREF) != "off") SetsLoadedDialog(state, count) else state.loadedSetsNotice = null }
+    if (state.exitAddNotice) ExitEdgesAddDialog(state)
     when (kind) {
         DialogKind.NONE -> {}
         DialogKind.PROPERTIES -> PropertyPicker(state, close)
@@ -810,6 +813,33 @@ private fun SetsLoadedDialog(state: AppState, count: Int) {
     )
 }
 private const val EMAIL = "manfred.scheucher@proton.me"
+
+/** "Add point here" in the exit edges view: why it does not add a point. */
+@Composable
+private fun ExitEdgesAddDialog(state: AppState) {
+    var dontShow by remember { mutableStateOf(false) }
+    fun done() {
+        if (dontShow) { savePref(EXIT_ADD_NOTICE_PREF, "off"); state.exitAddNoticeOff = true }
+        state.exitAddNotice = false
+    }
+    AlertDialog(
+        onDismissRequest = ::done,
+        confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
+        title = { Text("No adding in the exit edges view") },
+        text = {
+            Column {
+                Text(EXIT_ADD_TEXT, style = MaterialTheme.typography.bodyMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(dontShow, { dontShow = it })
+                    Text("Don't show again", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+    )
+}
+
+const val EXIT_ADD_TEXT = "A new point goes into a cell of the line arrangement, and the exit edges view does not " +
+    "show the cells. Turn off $EXIT_EDGES_LABEL (Display widget or View menu) to add points."
 
 /** Shown while an optimization runs: progress and Abort. */
 @Composable

@@ -349,7 +349,10 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
             val scr = pts.map { view.toScreen(it) }
             val sel = state.selected
 
-            if (state.showLines) {
+            if (state.exitEdgesView) {
+                // only the exit edges, as segments; the lines through the selected point setting does not apply
+                drawExitEdges(scr, state.exitEdges, state.lineColor.copy(alpha = state.lineAlpha), state.lineWidth)
+            } else if (state.showLines) {
                 val separate = sel.takeIf { state.incidentLines != IncidentLines.NORMAL }
                 drawArrangement(scr, separate, state.lineColor.copy(alpha = state.lineAlpha), state.lineWidth)
                 if (sel != null && sel in scr.indices && state.incidentLines == IncidentLines.HIGHLIGHT)
@@ -394,6 +397,15 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                             MenuHeading("Point $i")
                             DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
                             DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
+                        } else if (st.exitEdgesView) {
+                            // no cells in the exit edges view: a dialog says why, or (once it is
+                            // turned off) the entry is disabled
+                            val off = st.exitAddNoticeOff
+                            DropdownMenuItem(
+                                text = { Text(if (off) "Add point here (not in the exit edges view)" else "Add point here") },
+                                onClick = { menu = null; st.exitAddNotice = true },
+                                enabled = !off,
+                            )
                         } else {
                             // the position under the menu when the entry is chosen: the points may
                             // have moved meanwhile (a running operation), the cell is taken from now
@@ -407,6 +419,11 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
             }
         }
     }
+}
+
+/** The exit edges as segments (edges with an index out of range are skipped). */
+private fun DrawScope.drawExitEdges(scr: List<Offset>, edges: List<Pair<Int, Int>>, color: Color, width: Float) {
+    for ((a, b) in edges) if (a in scr.indices && b in scr.indices) drawLine(color, scr[a], scr[b], strokeWidth = width)
 }
 
 /** The full line through every pair of points; lines through [hidden] are left out (qtvis). */

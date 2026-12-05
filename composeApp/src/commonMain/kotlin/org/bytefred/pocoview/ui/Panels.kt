@@ -170,6 +170,13 @@ private fun DisplayWidget(state: AppState) {
     Text("Line opacity: ${(state.lineAlpha * 100).roundToInt()} %", style = MaterialTheme.typography.bodyMedium)
     Slider(state.lineAlpha, { state.lineAlpha = it }, valueRange = AppState.LINE_ALPHA_RANGE)
     SwitchRow("Line arrangement", state.showLines) { state.showLines = it }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(44.dp)) {
+        Text(EXIT_EDGES_LABEL, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.width(6.dp))
+        InfoButton(EXIT_EDGES_INFO, "exitEdgesInfo")
+        Spacer(Modifier.weight(1f))
+        Switch(state.exitEdgesOnly, state::changeExitEdgesOnly)
+    }
     SwitchRow("Point labels", state.showLabels) { state.showLabels = it }
 
     Spacer(Modifier.height(12.dp))
@@ -201,7 +208,7 @@ private fun DisplayWidget(state: AppState) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(44.dp)) {
         Text(REFINE_GRID_LABEL, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.width(6.dp))
-        InfoButton(REFINE_GRID_INFO)
+        InfoButton(REFINE_GRID_INFO, "info")
         Spacer(Modifier.weight(1f))
         Switch(state.refineGrid, { state.refineGrid = it }, Modifier.testTag("refineGrid"))
     }
@@ -221,6 +228,15 @@ private fun DisplayWidget(state: AppState) {
     OutlinedButton(onClick = state::resetDisplay) { Text("Reset to defaults") }
 }
 
+const val EXIT_EDGES_LABEL = "Exit edges only"
+const val EXIT_EDGES_INFO =
+    "Draws only the exit edges instead of the whole line arrangement. The edge ab is an exit edge if a " +
+        "third point c, its witness, can move onto it without crossing another line through a or b: c " +
+        "flips the orientation of abc alone. Every continuous motion that changes the order type first " +
+        "moves a point across an exit edge, so the exit edges show the order type unambiguously with " +
+        "far fewer edges. The view shows no cells, so points cannot be added in it. " +
+        "See arxiv.org/abs/1908.05124."
+
 const val REFINE_GRID_LABEL = "Snap with grid refinement"
 const val REFINE_GRID_INFO =
     "When you drop a point, it goes to the nearest of the 4 grid points around the pointer " +
@@ -230,14 +246,14 @@ const val REFINE_GRID_INFO =
         "All coordinates stay exact integers and every orientation is computed exactly, so there are " +
         "no floating point rounding errors."
 
-/** A small round (i) that shows [text] in a popover when clicked. */
+/** A small round (i) that shows [text] in a popover when clicked; [tag] for tests. */
 @Composable
-private fun InfoButton(text: String) {
+private fun InfoButton(text: String, tag: String) {
     var open by remember { mutableStateOf(false) }
     Box {
         Box(
             Modifier.size(20.dp).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                .clickable { open = !open }.testTag("info"),
+                .clickable { open = !open }.testTag(tag),
             contentAlignment = Alignment.Center,
         ) { Text("i", style = MaterialTheme.typography.labelMedium) }
         DropdownMenu(open, onDismissRequest = { open = false }) {

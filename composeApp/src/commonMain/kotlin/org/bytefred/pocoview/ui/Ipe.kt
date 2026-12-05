@@ -12,7 +12,7 @@ private fun Color.ipe(): String = "${fmt(red.toDouble(), 3)} ${fmt(green.toDoubl
 /**
  * Ipe 7 document of the point set: a 500 x 500 pt box on an A4 page, y up, drawn with the Display
  * settings in [style] (canvas pixels become half points, like the 1000-wide SVG box). Layers: "lines"
- * (the line arrangement, clipped to the box; only if shown), "incident" (the highlighted lines through
+ * (the line arrangement clipped to the box, or the exit edges in their view; only if shown), "incident" (the highlighted lines through
  * the selected point), "structures" (polygons filled translucently with a separate outline, segments
  * stroked; [emphasized] layer indices bold and opaque), "points" (marks, colored by the point color
  * token) and "labels" (if shown).
@@ -47,7 +47,7 @@ fun pointSetIpe(
         )
     }
 
-    if (lines != null) lineLayer("lines", lines, fr.arrangement(points, style.separate))
+    if (lines != null) lineLayer("lines", lines, style.lineSegments(fr, points))
     if (highlighted != null && sel != null) lineLayer("incident", highlighted, fr.incident(points, sel))
     layers.forEachIndexed { li, (color, list) ->
         val bold = li in emphasized
