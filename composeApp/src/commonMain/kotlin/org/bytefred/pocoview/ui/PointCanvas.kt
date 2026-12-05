@@ -163,8 +163,11 @@ expect val ctrlClickIsRightClick: Boolean
 private const val HIT_RADIUS = 16f
 private const val TOUCH_SLOP = 4f
 
-/** An open canvas context menu at screen position [at]: on point [point], or (null) on empty space at world ([x], [y]). */
-private class CanvasMenu(val point: Int?, val at: Offset, val x: Double, val y: Double)
+/**
+ * An open canvas context menu at screen position [at]: on point [point], or (null) on empty space at
+ * world ([x], [y]); opened on the point set [points].
+ */
+private class CanvasMenu(val point: Int?, val at: Offset, val x: Double, val y: Double, val points: List<Pt>)
 
 @Composable
 fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modifier, onInteract: () -> Unit = {}) {
@@ -186,6 +189,9 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
     // the open context menu (right-click or long press), on a point or on empty space
     val gestures = LocalMenuGestures.current
     var menu by remember { mutableStateOf<CanvasMenu?>(null) }
+    // the menu closes when the points change while it is open (undo, redo, an edit, an operation):
+    // its point index or position would then refer to another point or cell
+    LaunchedEffect(state.points) { if (menu?.points !== state.points) menu = null }
 
     fun hit(pos: Offset): Int? {
         var best: Int? = null
@@ -199,7 +205,7 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
 
     // the world position is taken at the press: zooming while the menu is open does not move it
     fun showMenu(pos: Offset) {
-        menu = CanvasMenu(hit(pos), pos, view.worldX(pos), view.worldY(pos))
+        menu = CanvasMenu(hit(pos), pos, view.worldX(pos), view.worldY(pos), st.points)
     }
 
     Box(modifier.fillMaxSize()) {
@@ -352,7 +358,8 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                 }
             }
         }
-        menu?.let { m ->
+        // (not shown for changed points even before the effect above has closed it)
+        menu?.takeIf { it.points === state.points }?.let { m ->
             // a zero-size anchor at the pointer: the menu opens right there
             Box(Modifier.offset { IntOffset(m.at.x.roundToInt(), m.at.y.roundToInt()) }) {
                 DropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
@@ -360,7 +367,6 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                     if (i != null) {
                         // numbered like the point labels
                         MenuHeading("Point $i")
-                        // the points may have changed meanwhile (an operation): only a valid index
                         DropdownMenuItem(text = { Text("Select") }, onClick = {
                             menu = null
                             if (i in st.points.indices) st.select(i)
