@@ -186,6 +186,18 @@ class NumberFieldUiTest {
         assertEquals(0.2, v)
     }
 
+    /** More decimals than the step has can be typed (acceleration 0.25 with step 0.1). */
+    @Test
+    fun decimalFieldTakesMoreDecimalsThanTheStep() = runComposeUiTest {
+        val s = state()
+        var v by mutableStateOf(0.0)
+        setContent { DecimalField(s, "acceleration", v, 0.1, 0.0..1.0, { v = it }) }
+        onNodeWithTag("number-acceleration").performTextReplacement("0.25")
+        waitForIdle()
+        assertEquals(0.25, v)
+        onNodeWithTag("number-acceleration").assertTextEquals("0.25")
+    }
+
     @Test
     fun decimalFieldClampsAtTheEnds() = runComposeUiTest {
         val s = state()

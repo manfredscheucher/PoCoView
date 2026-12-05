@@ -330,10 +330,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var busy by mutableStateOf<String?>(null)
         private set
 
-    /** Title of the operation dialog. */
-    var busyTitle by mutableStateOf("")
-        private set
-
     /** Progress line of the running operation (shown in the operation dialog). */
     var progress by mutableStateOf<String?>(null)
 
@@ -547,6 +543,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     /** Pure info ("Saved …", "Loaded …"): disappears after [INFO_DURATION_MS]. */
     fun showInfo(text: String) {
         val m = StatusMessage(text, transient = true)
+        stoppedNote = null
         status = m
         scope.launch {
             delay(INFO_DURATION_MS)
@@ -556,6 +553,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     /** A result or warning: stays until the next message. */
     fun showNote(text: String?) {
+        stoppedNote = null
         status = text?.let { StatusMessage(it, transient = false) }
     }
 
@@ -599,6 +597,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         pointsEdits++
         if (selected != null && selected!! >= prev.size) selected = null
         updateUndoFlags()
+        stoppedNote = null
         onPointsChanged()
     }
 
@@ -610,6 +609,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         pointsEdits++
         if (selected != null && selected!! >= next.size) selected = null
         updateUndoFlags()
+        stoppedNote = null
         onPointsChanged()
     }
 
@@ -648,6 +648,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
      * step. Returns the number of coordinate doublings (the canvas zooms out by 2^k).
      */
     fun endDrag(i: Int, x: Double, y: Double): Int {
+        stoppedNote = null
         if (!refineGrid || i !in points.indices || !Pt(x.roundToLong(), y.roundToLong()).inRange()) return 0
         return when (val r = snapWithRefinement(points, i, x, y, lock = fixOrderType && collinear.isEmpty())) {
             is Snap.Placed -> {
@@ -999,26 +1000,29 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
      * Stops a running operation. Called by every edit (the progress bar is not modal): then the note
      * "<operation>: stopped by an edit" says so, and the edit's own [pushUndo] keeps it.
      */
-    fun cancelOperation() {
+    fun cancelOperation(byEdit: Boolean = true) {
         val label = busy
         opJob?.cancel()
         opJob = null
         busy = null
         progress = null
-        if (label != null) {
+        if (label != null && byEdit) {
             val m = StatusMessage("${label.removeSuffix("…")}: stopped by an edit", transient = false)
             status = m
             stoppedNote = m
         }
     }
 
-    /** The note of an operation stopped by an edit ([cancelOperation]); the edit's [pushUndo] does not clear it. */
+    /**
+     * The note of an operation stopped by an edit ([cancelOperation]); the edit's own [pushUndo] keeps it
+     * (once), any other message, undo, redo and the end of a drag forget it.
+     */
     private var stoppedNote: StatusMessage? = null
 
     /** Abort in the progress bar (or Escape): stops the operation, the result so far stays. */
     fun abortOperation() {
         val label = busy
-        cancelOperation()
+        cancelOperation(byEdit = false)
         if (label != null) showNote("${label.removeSuffix("…")}: aborted")
     }
 
@@ -1034,7 +1038,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
      */
     private fun runOperation(
         label: String,
-        title: String = "Running",
         block: suspend (start: List<Pt>, update: (List<Pt>) -> Unit) -> Unit,
     ) {
         if (!requireGeneralPosition()) return
@@ -1042,7 +1045,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val start = points
         var changed = false
         busy = label
-        busyTitle = title
         opJob = scope.launch {
             try {
                 block(start) { p ->
@@ -1088,7 +1090,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     /** Runs a coordinate optimizer once, or (Repeat) again and again on its result until aborted. */
     private fun runCoordOptimizer(label: String, run: suspend (List<Pt>) -> List<Pt>) =
-        runOperation("$label…", if (label.startsWith("Minimize")) "Minimizing coordinates" else "Beautifying") { start, update ->
+        runOperation("$label…") { start, update ->
             val bitsBefore = bitsOf(start)
             var cur = start
             var round = 0
@@ -1115,7 +1117,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val cfg = wrtSettings
         loop = repeat
         val label = "Minimize w.r.t. ${prop.label}"
-        runOperation("$label…", "Minimizing coordinates") { start, update ->
+        runOperation("$label…") { start, update ->
             // the minimizer's ticker, so a long run of rejected moves still yields (web) and can be aborted
             val count: suspend (List<Pt>, Ticker) -> Long = { p, t -> prop.evaluate(p, null, false, t).count }
             val bitsBefore = bitsOf(start)
@@ -1170,7 +1172,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         if (points.size < 3) { showNote("Need at least 3 points"); return }
         val values = flow.params.associate { it.name to searchValue(flow, it) }
         loop = repeat
-        runOperation("${flow.label}, ${prop.label}…", SEARCH_TITLE) { start, update ->
+        runOperation("${flow.label}, ${prop.label}…") { start, update ->
             val first = evaluate(prop, start, null, false).count
             var current = first
             var reports = 0
@@ -1209,7 +1211,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         loop = repeat
         if (points.size > prop.maxN) { showNote("${prop.label}: n > ${prop.maxN}"); return }
         if (points.size < 3) { showNote("Need at least 3 points"); return }
-        runOperation("qtvis minimizer (${prop.label})…", SEARCH_TITLE) { start, update ->
+        runOperation("qtvis minimizer (${prop.label})…") { start, update ->
             val before = evaluate(prop, start, null, false).count
             var cur = start
             var round = 0
@@ -1273,7 +1275,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val LINE_ALPHA_RANGE = 0.02f..1f
         val SELECTED_SCALE_RANGE = 100..400
         val INCIDENT_WIDTH_RANGE = 0.5f..8f
-        const val SEARCH_TITLE = "Searching for a better configuration"
         val DEFAULT_LINE_COLOR = Color(0xFF1C1B1F)
         const val DEFAULT_LINE_ALPHA = 0.18f
         /** The set shown at start: the example n13-c1-min-convex-3-4-5-holes (its name is the initial file name). */

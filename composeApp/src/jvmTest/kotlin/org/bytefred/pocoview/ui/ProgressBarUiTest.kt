@@ -84,6 +84,31 @@ class ProgressBarUiTest {
         assertEquals(start, s.points)
     }
 
+    /** M, B and Enter start no second run while one runs (the run goes on, no "stopped" note). */
+    @Test
+    fun keysStartNothingDuringARun() = runComposeUiTest {
+        val s = state()
+        startRepeat(s)
+        val label = s.busy
+        for (k in listOf(Key.M, Key.B, Key.Enter)) onNodeWithTag("canvas").performKeyInput { pressKey(k) }
+        waitForIdle()
+        assertEquals(label, s.busy)
+        assertTrue(s.status?.text?.contains("stopped") != true)
+        onNodeWithTag("progress-abort").performClick()
+    }
+
+    /** After undo the note stays shown, but the next edit clears it as any message. */
+    @Test
+    fun theStopNoteDoesNotOutliveTheNextEdit() = runComposeUiTest {
+        val s = state()
+        startRepeat(s)
+        waitUntil(timeoutMillis = 10_000) { s.canUndo }
+        runOnIdle { s.undo() }
+        assertEquals("Beautify: stopped by an edit", s.status?.text)
+        runOnIdle { s.deletePoint(0) }
+        assertNull(s.status)
+    }
+
     @Test
     fun undoDuringARunRestoresTheStart() = runComposeUiTest {
         val s = state()

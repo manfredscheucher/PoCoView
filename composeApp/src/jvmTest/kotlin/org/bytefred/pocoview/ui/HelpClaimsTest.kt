@@ -35,7 +35,7 @@ class HelpClaimsTest {
         assertSays(properties, "Up to $CROSSING_FAMILY_MAX_N points")
         assertSays(properties, "only up to ${TriangulationProperty().maxN} points")
         assertSays(widgets, "Up to $LAMBDA_MATRIX_MAX_N points it also shows the lambda matrix")
-        assertSays(widgets, "The projective class is computed up to $PROJECTIVE_CLASS_MAX_N points")
+        assertSays(widgets, "The order type is computed up to $ORDER_TYPE_MAX_N points, the projective class up to $PROJECTIVE_CLASS_MAX_N.")
     }
 
     @Test

@@ -113,8 +113,8 @@ class LambdaMatrix(val n: Int, val l: IntArray) : Comparable<LambdaMatrix> {
      */
     fun chirotope(): String {
         val lab = naturalLabeling(extremalPoints[0]) ?: throw IllegalStateException("degenerate order type")
-        val o = ByteArray(n * n * n)
-        fun set(a: Int, b: Int, c: Int, v: Int) { o[(a * n + b) * n + c] = v.toByte() }
+        // one sign per triple a < b < c (C(n,3) bytes, not n^3): pyotlib2 fills all six permutations
+        val o = ByteArray(choose3(n))
         val tmp = l.copyOf()
         for (kIdx in 0 until n) {
             val pk = lab[kIdx]
@@ -124,13 +124,12 @@ class LambdaMatrix(val n: Int, val l: IntArray) : Comparable<LambdaMatrix> {
                     val pj = lab[jIdx]
                     val v = orientationFromMatrix(pi, pj, pk, tmp)
                     if (v == 1) tmp[pi * n + pj]-- else if (v == -1) tmp[pj * n + pi]--
-                    set(pi, pj, pk, v); set(pj, pk, pi, v); set(pk, pi, pj, v)
-                    set(pi, pk, pj, -v); set(pj, pi, pk, -v); set(pk, pj, pi, -v)
+                    storeSorted(o, pi, pj, pk, v)
                 }
             }
         }
-        val sb = StringBuilder()
-        for (a in 0 until n) for (b in a + 1 until n) for (c in b + 1 until n) sb.append(if (o[(a * n + b) * n + c] > 0) '+' else '-')
+        val sb = StringBuilder(o.size)
+        for (a in 0 until n) for (b in a + 1 until n) for (c in b + 1 until n) sb.append(if (o[tripleIndex(a, b, c)] > 0) '+' else '-')
         return sb.toString()
     }
 
@@ -144,8 +143,7 @@ class LambdaMatrix(val n: Int, val l: IntArray) : Comparable<LambdaMatrix> {
  * The projective class of an order type (pyotlib2 `ProjectiveClass`, algorithms/projective_class.py):
  * all order types reached by moving extremal points through the line at infinity, found by a
  * breadth-first search over these flips, each order type kept as its lex-min form. A class has at
- * most C(n,2) + 1 members (the cells of the dual line arrangement). [ticker] lets a long search be
- * canceled.
+ * most C(n,2) + 1 members (the cells of the dual line arrangement).
  */
 class ProjectiveClass private constructor(val members: List<LambdaMatrix>) {
     /** The lexicographically minimal order type of the class (pyotlib2 `representer`). */
@@ -154,6 +152,7 @@ class ProjectiveClass private constructor(val members: List<LambdaMatrix>) {
     val size: Int get() = members.size
 
     companion object {
+        /** The class of [start]; [ticker] lets a long search be canceled. */
         suspend fun of(start: LambdaMatrix, ticker: Ticker = Ticker()): ProjectiveClass {
             val first = start.lexMin().matrix
             val seen = LinkedHashSet<LambdaMatrix>()
@@ -184,11 +183,29 @@ fun canonicalLabeling(p: List<Pt>): List<Pt> {
     return m.labeling.map { i -> if (m.mirrored) p[i].copy(x = p[i].y, y = p[i].x) else p[i] }
 }
 
-/** The projective classes of a list of order types: one representer each, in order of first appearance (pyotlib2 `unify_pc`). */
+/**
+ * The projective classes of a list of order types: one representer each, in order of first appearance
+ * (pyotlib2 `unify_pc`). Used by the tests that check the classes bundled in index.json.
+ */
 suspend fun projectiveClassRepresenters(ots: List<LambdaMatrix>): List<LambdaMatrix> {
     val seen = LinkedHashSet<LambdaMatrix>()
     for (ot in ots) seen.add(ProjectiveClass.of(ot).representer)
     return seen.toList()
+}
+
+/** C(n, 3). */
+private fun choose3(n: Int): Int = (n.toLong() * (n - 1) * (n - 2) / 6).toInt()
+
+/** The index of the triple a < b < c among all triples: C(c, 3) + C(b, 2) + a (combinatorial number system). */
+private fun tripleIndex(a: Int, b: Int, c: Int): Int = choose3(c) + b * (b - 1) / 2 + a
+
+/** Stores o(i, j, k) = [v] as the sign of the sorted triple (an odd permutation negates it). */
+private fun storeSorted(o: ByteArray, i: Int, j: Int, k: Int, v: Int) {
+    var a = i; var b = j; var c = k; var s = v
+    if (a > b) { val t = a; a = b; b = t; s = -s }
+    if (b > c) { val t = b; b = c; c = t; s = -s }
+    if (a > b) { val t = a; a = b; b = t; s = -s }
+    o[tripleIndex(a, b, c)] = s.toByte()
 }
 
 /** The three encodings of a point set in general position, each a chirotope string (see [LambdaMatrix.chirotope]). */

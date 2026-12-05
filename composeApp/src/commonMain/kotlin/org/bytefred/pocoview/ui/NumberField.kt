@@ -117,7 +117,8 @@ fun DecimalField(
         NumberBox(
             state, text,
             { v ->
-                text = v.filter { it.isDigit() || it == '.' }.take(chars)
+                // more decimals than the step may be typed (the field scrolls)
+                text = v.filter { it.isDigit() || it == '.' }.take(DECIMAL_MAX_CHARS)
                 text.toDoubleOrNull()?.takeIf { it in range }?.let(onValue)
             },
             chars, KeyboardType.Decimal, invalid = !valid, tag = "number-$label",
@@ -125,6 +126,9 @@ fun DecimalField(
         StepButton("+", current < range.endInclusive, "number-$label-plus") { step(step) }
     }
 }
+
+/** At most this many characters can be typed into a [DecimalField]. */
+private const val DECIMAL_MAX_CHARS = 12
 
 /** The number of decimals of [step] (0.05: 2). */
 private fun decimalsOf(step: Double): Int {

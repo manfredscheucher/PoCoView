@@ -248,8 +248,9 @@ The Optimize widget shows the coordinate range and the number of bits, and one b
 Each box has its own parameters (Reset restores them), a run button and Repeat. While a run goes
 on, a bar above the canvas shows the progress and Abort; the canvas stays visible, so you can watch
 a Repeat run. Repeat runs again and again until you press Abort (or Esc). Abort keeps the result so
-far. Any edit (drag, delete, undo, load, ...) stops the run, and the status says "stopped by an
-edit"; selecting a point or opening its menu does not. A run is one undo step. The optimizers need general position; the property-based ones also
+far. Any edit (drag, delete, undo, ...) stops the run, and the status says "stopped by an edit"
+(loading another set stops it too); selecting a point or opening its menu does not. M, B and Enter
+start nothing while a run goes on. A run is one undo step. The optimizers need general position; the property-based ones also
 at least 3 points and n within the property's limit. The keys M, B and Enter use the widget's
 settings, also while it is closed.
 
@@ -281,7 +282,8 @@ which points are not), and the order type hash.
 per triple of points i < j < k (left or right turn), as in pyotlib2's chirotope text:
 
 - Chirotope: the set as labeled.
-- Order type: the same for every relabeling and mirror image (pyotlib2's lex-min form).
+- Order type: the same for every relabeling and mirror image (pyotlib2's lex-min form), up to 300
+  points.
 - Projective class: the same for all order types reached by Move to infinity (the smallest order
   type of the class), up to 100 points.
 

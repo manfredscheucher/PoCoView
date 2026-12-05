@@ -126,6 +126,20 @@ class ProjectiveClassTest {
         }
     }
 
+    /** Three points: the others' hull is a segment; the triangle turns the other way. */
+    @Test
+    fun moveToInfinityOfATriangle() {
+        val t = pts(0, 0, 10, 0, 3, 7)
+        for (k in 0..2) assertEquals(-orient(t[0], t[1], t[2]), moveToInfinity(t, k)!!.let { orient(it[0], it[1], it[2]) })
+    }
+
+    /** The compact chirotope reconstruction also for larger sets. */
+    @Test
+    fun chirotopeOfALargerSet() {
+        val p = randomPointSet(60, 1L shl 20, Random(11))
+        assertEquals(chirotopeOf(p), LambdaMatrix.of(p).chirotope())
+    }
+
     @Test
     fun moveToInfinityKeepsColorsAndRefusesDegenerateSets() {
         val colored = seven.mapIndexed { i, q -> q.copy(color = if (i % 2 == 0) "red" else null) }

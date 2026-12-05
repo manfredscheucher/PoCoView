@@ -243,7 +243,7 @@ private val WIDGETS_TEXT = listOf(
     HelpPara(
         "Encodings (in Data, Show): the chirotope as labeled, the order type and the projective class, each as " +
             "a string of + and -; Copy copies it.",
-        "$ENCODINGS_INFO The projective class is computed up to $PROJECTIVE_CLASS_MAX_N points.",
+        "$ENCODINGS_INFO The order type is computed up to $ORDER_TYPE_MAX_N points, the projective class up to $PROJECTIVE_CLASS_MAX_N.",
     ),
     HelpPara("Display: how points and lines are drawn, the selected point, editing and the layout; Reset to defaults resets all."),
     HelpPara(

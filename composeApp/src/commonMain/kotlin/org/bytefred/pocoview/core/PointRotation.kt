@@ -66,7 +66,7 @@ fun moveToInfinity(p: List<Pt>, k: Int): List<Pt>? {
     // 6. integer coordinates with exactly the flipped orientations
     val target = Orientations(p)
     val extent = (0 until n).maxOf { max(abs(fx[it]), abs(fy[it])) }
-    for (bits in 10..29) {
+    for (bits in 10..COORD_LIMIT.countTrailingZeroBits()) {
         val f = (1L shl bits) / extent
         val r = List(n) { Pt((fx[it] * f).roundToLong(), (fy[it] * f).roundToLong(), p[it].color) }
         if (r.all { it.inRange() } && hasFlippedOrientations(r, target, k)) return r

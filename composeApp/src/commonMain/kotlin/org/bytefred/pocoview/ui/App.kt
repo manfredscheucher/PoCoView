@@ -217,6 +217,8 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
         e.key == Key.Plus || e.key == Key.Equals || e.key == Key.NumPadAdd -> view.zoomCenter(1.2)
         e.key == Key.Minus || e.key == Key.NumPadSubtract -> view.zoomCenter(1 / 1.2)
         e.key == Key.MoveHome || e.key == Key.Zero -> state.requestFit()
+        // no second run from a key while one runs (Run and Repeat are disabled too)
+        (e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.M || e.key == Key.B) && state.busy != null -> {}
         e.key == Key.Enter || e.key == Key.NumPadEnter -> state.cellHop(state.optimizeProperty, state.cellHopParams)
         e.key == Key.F -> state.fixOrderType = !state.fixOrderType
         e.key == Key.L -> state.showLines = !state.showLines

@@ -34,6 +34,9 @@ import org.bytefred.pocoview.core.encode
 /** The projective class encoding is computed up to this many points (1.3 s at 100 points on the JVM). */
 const val PROJECTIVE_CLASS_MAX_N = 100
 
+/** The order type encoding (lex-min form and its chirotope, O(n^3) memory) is computed up to this many points. */
+const val ORDER_TYPE_MAX_N = 300
+
 /** The encoding box shows at most this many characters; Copy copies all. */
 private const val ENCODING_SHOWN_CHARS = 3000
 
@@ -47,6 +50,7 @@ internal fun encodingBlocked(state: AppState, encoding: Encoding): String? = whe
     state.points.size < 3 -> "needs 3 points"
     state.collinear.isNotEmpty() -> "needs general position"
     encoding == Encoding.PROJECTIVE_CLASS && state.points.size > PROJECTIVE_CLASS_MAX_N -> "up to $PROJECTIVE_CLASS_MAX_N points"
+    encoding == Encoding.ORDER_TYPE && state.points.size > ORDER_TYPE_MAX_N -> "up to $ORDER_TYPE_MAX_N points"
     else -> null
 }
 
@@ -80,8 +84,12 @@ internal fun EncodingsSection(state: AppState) {
         for (e in Encoding.entries) FilterChip(
             selected = state.encoding == e,
             onClick = { state.encoding = e },
-            // the projective class has a size limit; the other two never are off alone
-            enabled = e != Encoding.PROJECTIVE_CLASS || state.points.size <= PROJECTIVE_CLASS_MAX_N,
+            // the order type and the projective class have a size limit
+            enabled = when (e) {
+                Encoding.CHIROTOPE -> true
+                Encoding.ORDER_TYPE -> state.points.size <= ORDER_TYPE_MAX_N
+                Encoding.PROJECTIVE_CLASS -> state.points.size <= PROJECTIVE_CLASS_MAX_N
+            },
             label = { Text(e.label, style = MaterialTheme.typography.labelMedium) },
             modifier = Modifier.testTag("encoding-${e.name}"),
         )

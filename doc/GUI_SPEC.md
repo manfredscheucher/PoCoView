@@ -22,8 +22,13 @@ large, bug-prone sweep (drag, menus, shortcuts, the coordinates editor).
   step does not clear it); Abort still says "aborted". Escape on the canvas (no menu open) aborts
   a run, otherwise it deselects as before. Run and Repeat stay disabled while busy. Selecting a
   point or opening the context menu does not stop the run (a drag starts only on movement).
+- M, B and Enter start nothing while a run goes on (before, the modal dialog swallowed them; now
+  they would have stopped the run and started another). The note lives until the next message,
+  undo/redo, the end of the drag or the edit after the stopping one. The bar takes room above the
+  canvas, so the canvas is about 40 dp lower while a run goes on (accepted; an overlay would hide
+  the top of the drawing).
 - Tests: `ProgressBarUiTest` (bar instead of a dialog, canvas visible, Abort, Escape, a drag during
-  a Repeat run stops it with the note and one undo step back to the start).
+  a Repeat run stops it with the note and one undo step back to the start, keys during a run).
 
 ### Number fields (open points 4a, 4b)
 
@@ -53,7 +58,10 @@ large, bug-prone sweep (drag, menus, shortcuts, the coordinates editor).
 - Computed only while shown, for the chosen encoding, off the UI thread (`produceState` keyed on
   the order type hash and the encoding: a new order type cancels a running computation),
   "computing…" meanwhile. Reasons instead of a string: "needs 3 points", "needs general position";
-  the projective class up to 100 points (`PROJECTIVE_CLASS_MAX_N`, its chip disabled above).
+  the order type up to 300 points (`ORDER_TYPE_MAX_N`: the chirotope reconstruction needs C(n,3)
+  bytes), the projective class up to 100 points (`PROJECTIVE_CLASS_MAX_N`); their chips are
+  disabled above. "Order type" identifies mirror images too (pyotlib2's `get_lex_min` takes the
+  mirror images; the owner wrote "lexmin over all relabelings").
   Measured on the JVM: a class has exactly C(n,2)+1 order types for these random sets, n = 64 takes
   0.19 s, n = 100 1.3 s (the browser is slower, but the computation yields and is canceled by an edit).
 - Tests: `ProjectiveClassTest.encodingsMatchPyotlib2` (three sets, pyotlib2 strings and class
@@ -109,7 +117,8 @@ groups plus the tags; revisit filtering if the number of sets grows a lot (more 
      flat, squashed pictures, which got worse with every further move.
   6. Integer coordinates (pyotlib2 returns floats): scale to |c| <= 2^b and round, b = 10 .. 29,
      the first b whose rounded set has exactly the flipped orientations. If none, the status says
-     so and nothing changes.
+     so and nothing changes (possible when k lies almost on the hull of the others: the double
+     chart is then too imprecise; not seen in tests).
 - Result: every triple containing k turns the other way, all others stay (lambda matrix equal to
   pyotlib2 `flip_point(k)`); same projective class; colors kept. One undo step; the view refits.
 - Tests: `ProjectiveClassTest.moveToInfinityFlipsExactlyTheTriplesOfThePoint` (40 random sets,
