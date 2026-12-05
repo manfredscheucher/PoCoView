@@ -20,7 +20,10 @@ class MinimizeTerminationTest {
         for (seed in 1..10) {
             // the loop does not suspend: a daemon thread, so a hang fails the test instead of blocking it
             val result = CompletableFuture<List<Pt>>()
-            thread(isDaemon = true) { result.complete(runBlocking { minimizeCoords(start, rnd = Random(seed)) }) }
+            thread(isDaemon = true) {
+                runCatching { runBlocking { minimizeCoords(start, rnd = Random(seed)) } }
+                    .fold(result::complete, result::completeExceptionally)
+            }
             val r = result.get(5, TimeUnit.SECONDS)
             assertEquals(orderTypeSignature(start), orderTypeSignature(r), "seed $seed")
             assertTrue(bitsOf(r) <= 1, "seed $seed, bits ${bitsOf(r)}: $r")
