@@ -40,6 +40,19 @@ class ProjectiveClassTest {
         }
     }
 
+    /** The representatives bundled in index.json are the ones computed here, and Load labels them canonically. */
+    @Test
+    fun bundledProjectiveClassesAreCorrect() = runTest {
+        for (f in loadExamples().projectiveClasses) {
+            val ots = f.sets.map { LambdaMatrix.of(it) }
+            val reps = projectiveClassRepresenters(ots)
+            val lexMins = ots.map { it.lexMin().matrix }
+            assertEquals(reps.map { lexMins.indexOf(it) + 1 }, f.representatives, "n = ${f.n}")
+            assertEquals(reps, f.classSets().map { LambdaMatrix.of(it) })
+            for (p in f.classSets()) assertEquals(1, Encoding.entries.map { encode(p, it) }.distinct().size)
+        }
+    }
+
     @Test
     fun representersOfSixPointsMatchPyotlib2() = runTest {
         val six = loadExamples().orderTypes.first { it.n == 6 }

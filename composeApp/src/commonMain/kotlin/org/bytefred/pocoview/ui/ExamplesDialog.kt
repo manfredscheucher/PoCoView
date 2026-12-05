@@ -2,7 +2,10 @@ package org.bytefred.pocoview.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -39,12 +43,14 @@ import org.bytefred.pocoview.core.ExampleSupergroup
 import org.bytefred.pocoview.core.FAMILIES
 import org.bytefred.pocoview.core.OrderTypeFile
 import org.bytefred.pocoview.core.PointSetFamily
+import org.bytefred.pocoview.core.ProjectiveClassFile
 
 /** What is selected in the Examples dialog: a family (generated with n) or a bundled set. */
 sealed interface ExampleChoice {
     data class Family(val family: PointSetFamily) : ExampleChoice
     data class Single(val example: Example) : ExampleChoice
     data class OrderTypes(val file: OrderTypeFile) : ExampleChoice
+    data class ProjectiveClasses(val file: ProjectiveClassFile) : ExampleChoice
 }
 
 /**
@@ -58,6 +64,8 @@ class ExamplesState {
     val familyN = mutableStateMapOf<String, Int>()
     /** The chosen order type (1-based) per n. */
     val orderType = mutableStateMapOf<Int, Int>()
+    /** The chosen projective class (1-based) per n. */
+    val projectiveClass = mutableStateMapOf<Int, Int>()
     /** The leaves whose info is open. */
     val info = mutableStateListOf<String>()
     val scroll = ScrollState(0)
@@ -90,7 +98,8 @@ private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
     else -> EXAMPLES.supergroups.flatMap { sg ->
         sg.groups.filter { g ->
             (choice is ExampleChoice.Single && choice.example in g.examples) ||
-                (choice is ExampleChoice.OrderTypes && choice.file in g.orderTypes)
+                (choice is ExampleChoice.OrderTypes && choice.file in g.orderTypes) ||
+                (choice is ExampleChoice.ProjectiveClasses && choice.file in g.projectiveClasses)
         }.flatMap { g -> listOfNotNull(supergroupKey(sg).takeIf { !sg.flat }, groupKey(sg, g)) }
     }
 }
@@ -135,6 +144,12 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 val i = ex.orderType[f.n] ?: 1
                 state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
             }
+            is ExampleChoice.ProjectiveClasses -> {
+                val f = choice.file
+                // all classes of this n, so "set i/n" steps through them
+                val i = ex.projectiveClass[f.n] ?: 1
+                state.leave { state.loadSets("projective-classes-n${f.n}", f.classSets(), start = i - 1); close() }
+            }
         }
     }
     BigDialog(
@@ -159,10 +174,10 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                     TreeHeader(g.title, key in open, depth = level) { ex.toggle(key) }
                     HorizontalDivider(Modifier.padding(start = INDENT * level))
                     if (key !in open) continue
-                    for (e in g.examples) {
+                    for (e in g.examples.sortedBy { it.points.size }) {
                         val choice = ExampleChoice.Single(e)
                         val infoKey = "E/" + e.name
-                        TreeLeaf(e.name, e.description, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                        TreeLeaf(e.name, e.description, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }, tags(e, g)) { select(choice) }
                         if (infoKey in ex.info) LeafInfo(level + 1, listOfNotNull(e.note, e.reference).joinToString("\n").ifEmpty { null }, e.links)
                     }
                     for (f in g.orderTypes) {
@@ -170,8 +185,18 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         val infoKey = "O/" + f.file
                         TreeLeaf("n = ${f.n} (${f.sets.size})", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
                         if (infoKey in ex.info) LeafInfo(level + 1, "All ${f.sets.size} order types of ${f.n} points (Graz order type database).", f.links)
-                        if (selected == choice) OrderTypeChooser(state, f, level + 1, ex.orderType[f.n] ?: 1, { numberOk = it }) {
+                        if (selected == choice) SetChooser(state, "order type", f.sets.size, level + 1, ex.orderType[f.n] ?: 1, { numberOk = it }) {
                             ex.orderType[f.n] = it
+                        }
+                    }
+                    for (f in g.projectiveClasses) {
+                        val choice = ExampleChoice.ProjectiveClasses(f)
+                        val infoKey = "P/" + f.n
+                        val count = f.representatives.size
+                        TreeLeaf("n = ${f.n} ($count)", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                        if (infoKey in ex.info) LeafInfo(level + 1, projectiveClassesInfo(f), f.links)
+                        if (selected == choice) SetChooser(state, "class", count, level + 1, ex.projectiveClass[f.n] ?: 1, { numberOk = it }) {
+                            ex.projectiveClass[f.n] = it
                         }
                     }
                 }
@@ -245,12 +270,13 @@ private fun TreeArrow(open: Boolean) {
 }
 
 /**
- * A leaf: a radio button (a click selects it), the name, its one-line [summary] below, and the info
- * element at the right end.
+ * A leaf: a radio button (a click selects it), the name with its small [tags], its one-line [summary]
+ * below, and the info element at the right end.
  */
 @Composable
 private fun TreeLeaf(
-    name: String, summary: String?, depth: Int, selected: Boolean, infoOpen: Boolean, onInfo: () -> Unit, onSelect: () -> Unit,
+    name: String, summary: String?, depth: Int, selected: Boolean, infoOpen: Boolean, onInfo: () -> Unit,
+    tags: List<String> = emptyList(), onSelect: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth()
@@ -261,7 +287,10 @@ private fun TreeLeaf(
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(name, style = MaterialTheme.typography.bodyLarge)
+                for (t in tags) Tag(t)
+            }
             summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Spacer(Modifier.width(8.dp))
@@ -280,14 +309,37 @@ private fun LeafInfo(depth: Int, text: String?, links: List<ExampleLink>) {
     }
 }
 
-/** Which order type of the selected file to load: "order type: − [17] + of 135". */
+/**
+ * The (i) of a projective classes leaf. The classes are precomputed; Load relabels each representative
+ * to its lex-min form, so the labels differ from the order type files.
+ */
+internal fun projectiveClassesInfo(f: ProjectiveClassFile) =
+    "The ${f.representatives.size} projective classes of ${f.n} points: order types that turn into each other " +
+        "by moving convex hull points to infinity. Each is shown by its smallest order type (pyotlib2's " +
+        "lex-min), with the points labeled as in that canonical form."
+
+/** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored sets"). */
+internal fun tags(e: Example, g: ExampleGroup): List<String> {
+    val colors = e.points.mapNotNull { it.color }.distinct().size
+    return listOfNotNull("n = ${e.points.size}", "$colors colors".takeIf { colors > 1 && g.id != "bicolored" })
+}
+
+/** Which set of the selected file to load: "order type: − [17] + of 135", "class: − [3] + of 11". */
 @Composable
-private fun OrderTypeChooser(
-    state: AppState, f: OrderTypeFile, depth: Int, index: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
+private fun SetChooser(
+    state: AppState, label: String, count: Int, depth: Int, index: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
 ) {
-    val count = f.sets.size
     Row(Modifier.padding(start = INDENT * depth + LEAF_TEXT_START, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        NumberField(state, "order type", index, 1..count, onIndex, onValid = onValid)
+        NumberField(state, label, index, 1..count, onIndex, onValid = onValid)
         Text(" of $count", style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** A small property tag of a leaf ("n = 22", "2 colors"). */
+@Composable
+private fun Tag(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.labelSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp)).padding(horizontal = 4.dp),
+)

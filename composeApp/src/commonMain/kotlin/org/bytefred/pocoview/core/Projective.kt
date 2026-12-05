@@ -174,6 +174,16 @@ class ProjectiveClass private constructor(val members: List<LambdaMatrix>) {
     }
 }
 
+/**
+ * [p] (general position, at least 3 points) relabeled, and mirrored (x and y swapped) if needed, so
+ * that its lambda matrix is the lex-min one ([LambdaMatrix.lexMin]): point i is the old point
+ * labeling[i]. Its three encodings are then the same string.
+ */
+fun canonicalLabeling(p: List<Pt>): List<Pt> {
+    val m = LambdaMatrix.of(p).lexMin()
+    return m.labeling.map { i -> if (m.mirrored) p[i].copy(x = p[i].y, y = p[i].x) else p[i] }
+}
+
 /** The projective classes of a list of order types: one representer each, in order of first appearance (pyotlib2 `unify_pc`). */
 suspend fun projectiveClassRepresenters(ots: List<LambdaMatrix>): List<LambdaMatrix> {
     val seen = LinkedHashSet<LambdaMatrix>()

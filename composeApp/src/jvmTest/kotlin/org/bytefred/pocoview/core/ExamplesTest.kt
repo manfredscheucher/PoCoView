@@ -9,8 +9,12 @@ class ExamplesTest {
     @Test
     fun groupsAndCounts() {
         val catalog = loadExamples()
-        assertEquals(listOf("database" to "Database", "extremal" to "Extremal point sets"), catalog.supergroups.map { it.id to it.title })
-        val (database, extremal) = catalog.supergroups
+        assertEquals(
+            listOf("database" to "Database", "projective" to "Projective classes", "extremal" to "Extremal point sets"),
+            catalog.supergroups.map { it.id to it.title },
+        )
+        val (database, projective, extremal) = catalog.supergroups
+        assertEquals(listOf(1, 1, 1, 4, 11), projective.groups.single().projectiveClasses.map { it.representatives.size })
         assertEquals(listOf("Order types" to 157), database.groups.map { g -> g.title to g.orderTypes.sumOf { it.sets.size } })
         assertEquals(
             listOf(

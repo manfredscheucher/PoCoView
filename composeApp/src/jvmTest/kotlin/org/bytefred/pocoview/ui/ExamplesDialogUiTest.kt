@@ -18,6 +18,9 @@ import kotlinx.coroutines.SupervisorJob
 import org.bytefred.pocoview.core.EXAMPLES
 import org.bytefred.pocoview.core.FAMILIES
 import org.bytefred.pocoview.core.HortonFamily
+import org.bytefred.pocoview.core.ExampleGroup
+import org.bytefred.pocoview.core.LambdaMatrix
+import org.bytefred.pocoview.core.classSetsBuilt
 import org.bytefred.pocoview.core.familyGenerations
 import org.bytefred.pocoview.core.SquaredHortonFamily
 import kotlin.test.BeforeTest
@@ -55,7 +58,7 @@ class ExamplesDialogUiTest {
     @Test
     fun collapsingAnOuterNodeClearsANestedSelection() {
         val ex = ExamplesState()
-        val choice = ExampleChoice.Single(EXAMPLES.supergroups[1].groups.first().examples.first())
+        val choice = ExampleChoice.Single(EXAMPLES.supergroups.first { it.id == "extremal" }.groups.first().examples.first())
         ex.toggle("SG/extremal")
         ex.toggle("G/extremal/holes")
         ex.selected = choice
@@ -168,6 +171,43 @@ class ExamplesDialogUiTest {
         onNodeWithText("Load").performClick()
         waitForIdle()
         assertEquals(before + 1, familyGenerations)
+    }
+
+    /** The projective classes: listed and selected without computing; Load brings all classes of n, canonically labeled. */
+    @Test
+    fun projectiveClassesComputeNothingUntilLoad() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, DialogKind.EXAMPLES) }
+        assertAbove(onNodeWithText("Order types"), onNodeWithText("Projective classes"))
+        assertAbove(onNodeWithText("Projective classes"), onNodeWithText("Extremal point sets"))
+        onNodeWithText("Projective classes").performClick()
+        val before = classSetsBuilt
+        onNodeWithText("n = 7 (11)").performScrollTo().performClick()
+        onNodeWithTag("number-class-plus").performScrollTo().performClick()
+        onNodeWithTag("number-class-plus").performClick()
+        onNodeWithTag("info-n = 7 (11)").performClick()
+        onNodeWithText("The 11 projective classes of 7 points", substring = true).performScrollTo().assertExists()
+        waitForIdle()
+        assertEquals(before, classSetsBuilt)
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals(before + 1, classSetsBuilt)
+        val f = EXAMPLES.projectiveClasses.first { it.n == 7 }
+        assertEquals(11, s.sets.size)
+        assertEquals(f.classSets()[2], s.points)
+        assertEquals(LambdaMatrix.of(f.sets[f.representatives[2] - 1]).lexMin().matrix, LambdaMatrix.of(s.points))
+    }
+
+    /** Each single set shows its size as a tag, and its colors where the group is not about them. */
+    @Test
+    fun setsShowTheirTags() = runComposeUiTest {
+        setContent { App(state(), DialogKind.EXAMPLES) }
+        onNodeWithText("Extremal point sets").performClick()
+        onNodeWithText("Bicolored sets").performScrollTo().performClick()
+        onNodeWithText("n = 22").performScrollTo().assertExists()
+        onNodeWithText("2 colors").assertDoesNotExist()
+        val e = EXAMPLES.examples.first { it.name == "n22-c2-no-monochromatic-4-hole" }
+        assertEquals(listOf("n = 22", "2 colors"), tags(e, ExampleGroup("other", "Other")))
     }
 
     @Test

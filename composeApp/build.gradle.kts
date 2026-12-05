@@ -255,6 +255,7 @@ abstract class GenerateExamples : DefaultTask() {
         // an entry is a path or {"file": path, "links": [...]}
         val files = (index["supergroups"] as List<*>).flatMap { (it as Map<*, *>)["groups"] as List<*> }
             .flatMap { (it as Map<*, *>)["files"] as List<*> }.map { if (it is Map<*, *>) it["file"] as String else it as String }
+            .distinct() // an order type file is listed again for its projective classes
         fun embed(file: String, content: (File) -> String): String {
             val f = dir.resolve(file)
             require(f.isFile) { "index.json lists $file, which does not exist in $dir" }

@@ -27,14 +27,16 @@ data class ExampleSupergroup(
 )
 
 /**
- * A group inside a supergroup: its bundled single sets ([examples], the .json files) and order type files
- * ([orderTypes], the other files). [id] is unique within its supergroup. No links: they belong to the sets.
+ * A group inside a supergroup: its bundled single sets ([examples], the .json files), order type files
+ * ([orderTypes], the other files) and projective classes ([projectiveClasses], entries with
+ * "projectiveClasses"). [id] is unique within its supergroup. No links: they belong to the sets.
  */
 data class ExampleGroup(
     val id: String,
     val title: String,
     val examples: List<Example> = emptyList(),
     val orderTypes: List<OrderTypeFile> = emptyList(),
+    val projectiveClasses: List<ProjectiveClassFile> = emptyList(),
 )
 
 /** A source of a set, shown behind its info element. */
@@ -46,6 +48,19 @@ data class ExampleLink(val title: String, val url: String, val description: Stri
  */
 data class OrderTypeFile(val n: Int, val file: String, val sets: List<List<Pt>>, val links: List<ExampleLink> = emptyList())
 
+/**
+ * The projective classes of [n] points: [representatives] are the numbers (1-based) of the sets of the
+ * order type file [file] whose order types are the lex-min ones of their classes, in pyotlib2's order
+ * (`unify --projective`). Precomputed (index.json, checked by ProjectiveClassTest), so listing and
+ * selecting them computes nothing.
+ */
+data class ProjectiveClassFile(
+    val n: Int, val file: String, val sets: List<List<Pt>>, val representatives: List<Int>, val links: List<ExampleLink> = emptyList(),
+) {
+    /** The representatives, each relabeled (and mirrored) to its lex-min form ([canonicalLabeling]); computed on Load. */
+    fun classSets(): List<List<Pt>> = representatives.map { canonicalLabeling(sets[it - 1]) }.also { classSetsBuilt++ }
+}
+
 /** Everything bundled: the supergroups with their groups (general links are in Help > Further reading). */
 data class ExampleCatalog(val supergroups: List<ExampleSupergroup>) {
     val groups: List<ExampleGroup> get() = supergroups.flatMap { it.groups }
@@ -53,6 +68,8 @@ data class ExampleCatalog(val supergroups: List<ExampleSupergroup>) {
     val examples: List<Example> get() = groups.flatMap { it.examples }
     /** All bundled order type files, in index order. */
     val orderTypes: List<OrderTypeFile> get() = groups.flatMap { it.orderTypes }
+    /** All bundled projective class lists, in index order. */
+    val projectiveClasses: List<ProjectiveClassFile> get() = groups.flatMap { it.projectiveClasses }
 }
 
 /** All bundled examples, parsed at first use. */
@@ -69,6 +86,12 @@ fun loadExamples(): ExampleCatalog = parseIndex(GeneratedExamples.INDEX, Generat
  */
 fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<String, String>): ExampleCatalog {
     val o = parseJson(index).asObject("index.json").noLinks("index.json")
+    // an order type file is listed twice (order types, projective classes): parsed once
+    val parsed = HashMap<String, List<List<Pt>>>()
+    fun binarySets(file: String): List<List<Pt>> = parsed.getOrPut(file) {
+        val hex = binaryFiles[file] ?: throw FormatException("index.json: $file is not bundled")
+        readPointSets(file.substringAfterLast('/'), ByteArray(hex.length / 2) { hex.substring(2 * it, 2 * it + 2).toInt(16).toByte() })
+    }
     val supergroups = o.list("supergroups", "index.json").map { s ->
         val sg = s.asObject("index.json supergroup").noLinks("index.json supergroup")
         val groups = sg.list("groups", "index.json supergroup").map { g ->
@@ -76,12 +99,16 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
             // path to the links of its entry (only order type files have any)
             val entries = gr.list("files", "index.json group").map { f ->
                 when (f) {
-                    is String -> f to emptyList()
+                    is String -> Entry(f, emptyList(), null)
                     is Map<*, *> -> {
                         val fo = f.asObject("index.json file")
                         val file = fo.string("file", "index.json file")
-                        if (file.endsWith(".json") && "links" in fo) throw FormatException("index.json: the links of $file belong in the file")
-                        file to links(fo, "index.json $file")
+                        if (file.endsWith(".json") && ("links" in fo || "projectiveClasses" in fo))
+                            throw FormatException("index.json: the links of $file belong in the file")
+                        val pc = (fo["projectiveClasses"] as? List<*>)?.map {
+                            (it as? Long)?.toInt() ?: throw FormatException("index.json: projectiveClasses of $file must be set numbers")
+                        }
+                        Entry(file, links(fo, "index.json $file"), pc)
                     }
                     else -> throw FormatException("index.json: a file entry must be a path or {\"file\": path, \"links\": [...]}")
                 }
@@ -89,14 +116,18 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
             ExampleGroup(
                 id = gr.string("id", "index.json group"),
                 title = gr.string("title", "index.json group"),
-                examples = entries.filter { it.first.endsWith(".json") }.map { (file, _) ->
-                    parseExample(files[file] ?: throw FormatException("index.json: $file is not bundled"), file)
+                examples = entries.filter { it.file.endsWith(".json") }.map { e ->
+                    parseExample(files[e.file] ?: throw FormatException("index.json: ${e.file} is not bundled"), e.file)
                 },
-                orderTypes = entries.filterNot { it.first.endsWith(".json") }.map { (file, links) ->
-                    val hex = binaryFiles[file] ?: throw FormatException("index.json: $file is not bundled")
-                    val name = file.substringAfterLast('/')
-                    val sets = readPointSets(name, ByteArray(hex.length / 2) { hex.substring(2 * it, 2 * it + 2).toInt(16).toByte() })
-                    OrderTypeFile(sets.first().size, name, sets, links)
+                orderTypes = entries.filter { !it.file.endsWith(".json") && it.projectiveClasses == null }.map { e ->
+                    val sets = binarySets(e.file)
+                    OrderTypeFile(sets.first().size, e.file.substringAfterLast('/'), sets, e.links)
+                },
+                projectiveClasses = entries.filter { it.projectiveClasses != null }.map { e ->
+                    val sets = binarySets(e.file)
+                    val reps = e.projectiveClasses!!
+                    if (reps.isEmpty() || reps.any { it !in 1..sets.size }) throw FormatException("index.json: projectiveClasses of ${e.file} out of range")
+                    ProjectiveClassFile(sets.first().size, e.file.substringAfterLast('/'), sets, reps, e.links)
                 },
             )
         }
@@ -107,6 +138,12 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
     supergroups.groupBy { it.id }.forEach { (id, l) -> if (l.size > 1) throw FormatException("index.json: supergroup id '$id' twice") }
     return ExampleCatalog(supergroups)
 }
+
+/** How often [ProjectiveClassFile.classSets] ran (a test checks that selecting does not). */
+internal var classSetsBuilt = 0
+
+/** One file entry of a group in index.json: its path, its links, and for projective classes the representatives. */
+private class Entry(val file: String, val links: List<ExampleLink>, val projectiveClasses: List<Int>?)
 
 /** [this], if it has no "links" (sources belong to the sets) and no "description" (groups are named only). */
 private fun Map<String, Any?>.noLinks(file: String): Map<String, Any?> = when {

@@ -8,6 +8,32 @@ UX details were delegated by Manfred and decided with a fresh reviewer; the algo
 ports of pyotlib2 (`core/Projective.kt`, `core/PointRotation.kt`), checked against reference values
 of pyotlib2 itself (`scripts/probe/projective_reference.py`, `ProjectiveClassTest`).
 
+### Projective classes in Examples
+
+- A top-level node "Projective classes" right after "Order types" (a flat supergroup like Order
+  types; "most basic first"), leaves "n = 3 (1)" to "n = 7 (11)" in the pattern of the order type
+  leaves, chooser "class: − [k] + of 11", (i): one short line on what a class is, that each is shown
+  by its lex-min order type with canonical labels, and the database link.
+- Precomputed, not computed in the dialog: index.json lists for each order type file the numbers of
+  the sets that are the lex-min order types of their classes (`"projectiveClasses": [...]`, in
+  pyotlib2's `unify --projective` order). `ProjectiveClassTest` recomputes them with the Kotlin port
+  (BFS over extremal point flips) and compares with pyotlib2's output (n = 3..7: 1, 1, 1, 4, 11).
+- Load brings all classes of that n as one multi-set file ("set i/n" steps through them), each
+  representative relabeled (and mirrored, x and y swapped, if the lex-min form is the mirror image)
+  to its lex-min labeling, so chirotope, order type and projective class encodings coincide.
+  Reviewer: say so in the (i), so the different labels are not taken for an error.
+- Selecting or changing the class number computes nothing (`ExamplesDialogUiTest.
+  projectiveClassesComputeNothingUntilLoad`, counter `classSetsBuilt` as `familyGenerations`).
+
+### Examples: browse by property (open point 4c)
+
+Decided with the reviewer: tags only, no filter chips. The ~30 single sets are already grouped by
+their property (Holes and convex gons, Crossing number, Bicolored sets, ...); chips such as
+"n <= 10" would be arbitrary thresholds and cost room. Each single set shows small tags next to its
+name: "n = 22" always, "2 colors" only outside "Bicolored sets" (there it is the group's property).
+Within a group the sets are sorted by n. Browse/filter by property is thus met by the property
+groups plus the tags; revisit filtering if the number of sets grows a lot (more than about 60).
+
 ### Move to infinity (point context menu)
 
 - Offered only for convex hull vertices of a set in general position with at least 3 points.
