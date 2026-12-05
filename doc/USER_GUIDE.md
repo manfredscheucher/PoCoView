@@ -133,8 +133,9 @@ sets asks this too.
   refinement (below), whether that switch is on or off; if needed all coordinates are doubled and the
   view zooms out. The new point is selected. If there is no room within ±2^29, the status says so.
   The long press itself adds or deselects nothing.
-- The menu closes by itself when the points change while it is open (undo, redo, a running
-  optimizer), so Delete always hits the point it names.
+- Esc closes the menu. It also closes by itself on an edit while it is open (undo, redo, add,
+  delete), so Delete always hits the point it names. A running optimizer only moves the points and
+  keeps the menu open.
 - Del or Backspace (or Edit → Delete selected point) deletes the selected point. Esc deselects.
 - Undo and Redo are in the Edit menu (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y). A whole drag, and a whole
   optimizer run, is one undo step. Loading a set clears the history.

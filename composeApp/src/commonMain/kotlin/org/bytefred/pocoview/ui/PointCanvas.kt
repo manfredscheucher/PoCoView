@@ -2,9 +2,13 @@ package org.bytefred.pocoview.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -19,11 +23,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isCtrlPressed
@@ -165,10 +176,10 @@ private const val HIT_RADIUS = 16f
 private const val TOUCH_SLOP = 4f
 
 /**
- * An open canvas context menu at screen position [at]: on point [point], or (null) on empty space at
- * world ([x], [y]); opened on the point set [points].
+ * An open canvas context menu at screen position [at]: on point [point], or (null) on empty space;
+ * opened at the point edit [edit] (see [AppState.pointsEdits]).
  */
-private class CanvasMenu(val point: Int?, val at: Offset, val x: Double, val y: Double, val points: List<Pt>)
+private class CanvasMenu(val point: Int?, val at: Offset, val edit: Int)
 
 @Composable
 fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modifier, onInteract: () -> Unit = {}) {
@@ -190,9 +201,9 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
     // the open context menu (right-click or long press), on a point or on empty space
     val gestures = LocalMenuGestures.current
     var menu by remember { mutableStateOf<CanvasMenu?>(null) }
-    // the menu closes when the points change while it is open (undo, redo, an edit, an operation):
-    // its point index or position would then refer to another point or cell
-    LaunchedEffect(state.points) { if (menu?.points != state.points) menu = null }
+    // the menu closes on an edit while it is open (add, delete, undo, redo, load): its point index
+    // could then refer to another point; the steps of a running operation keep the numbers and the menu
+    LaunchedEffect(state.pointsEdits) { if (menu?.edit != state.pointsEdits) menu = null }
 
     fun hit(pos: Offset): Int? {
         var best: Int? = null
@@ -204,9 +215,8 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
         return best
     }
 
-    // the world position is taken at the press: zooming while the menu is open does not move it
     fun showMenu(pos: Offset) {
-        menu = CanvasMenu(hit(pos), pos, view.worldX(pos), view.worldY(pos), st.points)
+        menu = CanvasMenu(hit(pos), pos, st.pointsEdits)
     }
 
     Box(modifier.fillMaxSize()) {
@@ -362,22 +372,36 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                 }
             }
         }
-        // (not shown for changed points even before the effect above has closed it)
-        menu?.takeIf { it.points == state.points }?.let { m ->
+        // (not shown after an edit even before the effect above has closed it)
+        menu?.takeIf { it.edit == state.pointsEdits }?.let { m ->
             // a zero-size anchor at the pointer: the menu opens right there
             Box(Modifier.offset { IntOffset(m.at.x.roundToInt(), m.at.y.roundToInt()) }) {
                 DropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
-                    val i = m.point
-                    if (i != null) {
-                        // numbered like the point labels
-                        MenuHeading("Point $i")
-                        DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
-                        DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
-                    } else {
-                        DropdownMenuItem(text = { Text("Add point here") }, onClick = {
-                            menu = null
-                            view.coordinatesDoubled(st.addPointAt(m.x, m.y))
-                        })
+                    // the menu takes the focus, so that Escape closes it (as in ArrView's ActionMenu)
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focus.requestFocus() }
+                    Column(
+                        Modifier.width(IntrinsicSize.Max).testTag("canvas-menu").focusRequester(focus).focusable().onKeyEvent {
+                            if (it.key == Key.Escape && it.type == KeyEventType.KeyDown) {
+                                menu = null
+                                true
+                            } else false
+                        },
+                    ) {
+                        val i = m.point
+                        if (i != null) {
+                            // numbered like the point labels
+                            MenuHeading("Point $i")
+                            DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
+                            DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
+                        } else {
+                            // the position under the menu when the entry is chosen: the points may
+                            // have moved meanwhile (a running operation), the cell is taken from now
+                            DropdownMenuItem(text = { Text("Add point here") }, onClick = {
+                                menu = null
+                                view.coordinatesDoubled(st.addPointAt(view.worldX(m.at), view.worldY(m.at)))
+                            })
+                        }
                     }
                 }
             }

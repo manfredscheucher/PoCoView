@@ -132,6 +132,13 @@ class StatusMessage(val text: String, val transient: Boolean)
 class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)) {
     var points by mutableStateOf<List<Pt>>(emptyList())
         private set
+    /**
+     * Counts the edits that may renumber the points or change their count (add, delete, undo, redo,
+     * load, apply coordinates). Drags and the steps of a running operation only move points and
+     * keep their numbers: they do not count (the canvas context menu stays open for them).
+     */
+    var pointsEdits by mutableIntStateOf(0)
+        private set
     var selected by mutableStateOf<Int?>(null)
         private set
     /** Draw the structures of the properties whose visualize toggle is on; off = numbers only. */
@@ -495,6 +502,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         if (p == points) return
         if (recordUndo) pushUndo()
         points = p
+        pointsEdits++
         if (selected != null && selected!! >= p.size) selected = null
         onPointsChanged()
     }
@@ -523,6 +531,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val prev = undoStack.removeLastOrNull() ?: return
         redoStack.addLast(points)
         points = prev
+        pointsEdits++
         if (selected != null && selected!! >= prev.size) selected = null
         updateUndoFlags()
         onPointsChanged()
@@ -533,6 +542,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val next = redoStack.removeLastOrNull() ?: return
         undoStack.addLast(points)
         points = next
+        pointsEdits++
         if (selected != null && selected!! >= next.size) selected = null
         updateUndoFlags()
         onPointsChanged()
