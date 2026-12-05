@@ -238,6 +238,11 @@ private val WIDGETS_TEXT = listOf(
         "One x y or x y color per line. Up to $LAMBDA_MATRIX_MAX_N points it also shows the lambda matrix: " +
             "row i, column j is the number of points left of the line from point i to point j.",
     ),
+    HelpPara(
+        "Encodings (in Data, Show): the chirotope as labeled, the order type and the projective class, each as " +
+            "a string of + and -; Copy copies it.",
+        "$ENCODINGS_INFO The projective class is computed up to $PROJECTIVE_CLASS_MAX_N points.",
+    ),
     HelpPara("Display: how points and lines are drawn, the selected point, editing and the layout; Reset to defaults resets all."),
     HelpPara(
         "$EXIT_EDGES_LABEL: draws only the exit edges instead of all lines (with Line arrangement on).",

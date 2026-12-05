@@ -271,6 +271,18 @@ Minimize w.r.t. property, Search and the qtvis minimizer share one property choi
 The Data widget shows n, the coordinate range and bits, whether the set is in general position (and
 which points are not), and the order type hash.
 
+**Encodings** (below the hash, collapsed until you press Show) are three strings with one `+` or `-`
+per triple of points i < j < k (left or right turn), as in pyotlib2's chirotope text:
+
+- Chirotope: the set as labeled.
+- Order type: the same for every relabeling and mirror image (pyotlib2's lex-min form).
+- Projective class: the same for all order types reached by Move to infinity (the smallest order
+  type of the class), up to 100 points.
+
+They need general position and at least 3 points; otherwise the reason is shown. They are computed
+only while shown, in the background ("computing…"). The box shows up to 3000 characters; Copy copies
+the whole string.
+
 The coordinates are a text field, one `x y` or `x y color` per line (a first line with n is
 allowed). Edit them and press Apply, or Revert to go back. The line of the selected point is
 highlighted. An unapplied edit survives closing the widget.

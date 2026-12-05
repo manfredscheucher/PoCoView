@@ -484,6 +484,7 @@ private fun DataTab(state: AppState) {
         style = MaterialTheme.typography.bodyMedium,
     )
     Text("Hash: ${state.orderTypeHash}", style = MonoStyle)
+    EncodingsSection(state)
     Spacer(Modifier.height(8.dp))
     Text("Coordinates", style = MaterialTheme.typography.titleSmall)
     val current = state.coordinatesText()

@@ -28,6 +28,7 @@ import org.bytefred.pocoview.core.ALL_PROPERTIES
 import org.bytefred.pocoview.core.COORD_LIMIT
 import org.bytefred.pocoview.core.CellHopMinimizer
 import org.bytefred.pocoview.core.CellHopParams
+import org.bytefred.pocoview.core.Encoding
 import org.bytefred.pocoview.core.ExportFormat
 import org.bytefred.pocoview.core.FormatException
 import org.bytefred.pocoview.core.Orientations
@@ -175,6 +176,11 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     /** Unapplied edit of the coordinate list (Data widget); null = shows the current points. */
     var coordinatesDraft by mutableStateOf<String?>(null)
+
+    /** The Encodings part of the Data widget is expanded (computed only then), its (i) is open, the chosen encoding. */
+    var showEncodings by mutableStateOf(false)
+    var encodingsInfo by mutableStateOf(false)
+    var encoding by mutableStateOf(Encoding.CHIROTOPE)
 
     /** The points as the Data widget's coordinate text, one `x y` or `x y color` per line. */
     fun coordinatesText(): String = points.joinToString("\n") { "${it.x} ${it.y}" + (it.color?.let { c -> " $c" } ?: "") }

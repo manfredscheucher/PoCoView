@@ -8,6 +8,30 @@ UX details were delegated by Manfred and decided with a fresh reviewer; the algo
 ports of pyotlib2 (`core/Projective.kt`, `core/PointRotation.kt`), checked against reference values
 of pyotlib2 itself (`scripts/probe/projective_reference.py`, `ProjectiveClassTest`).
 
+### Encodings (Data widget)
+
+- Owner: show (a) the current chirotope, (b) the order type = lex-min over relabelings, (c) the
+  projective class = lex-min over the class (pyotlib2 `lexmin`, `lexmin --projective`,
+  `enum-projective`). Format: pyotlib2's chirotope text (blt), one `+`/`-` per triple i < j < k in
+  lexicographic order (`+` = counter-clockwise); (b) and (c) are the chirotopes of pyotlib2's
+  lex-min lambda matrices (`get_lex_min` over natural labelings and mirror images; class
+  representer = smallest lex-min matrix of the class).
+- Place, decided with the reviewer: a part of the Data widget below the hash, not a fifth widget
+  (Data already holds the identity of the order type: hash, lambda matrix; a fifth chip/key would
+  add UI). Collapsed by default (Show / Hide), so nothing is computed on every edit; an (i) with one
+  line per encoding. A 3-way choice of FilterChips "Chirotope | Order type | Projective class", the
+  string in a selectable monospace box (at most 3000 characters shown, scrolling), its length and
+  Copy (copies all).
+- Computed only while shown, for the chosen encoding, off the UI thread (`produceState` keyed on
+  the order type hash and the encoding: a new order type cancels a running computation),
+  "computing…" meanwhile. Reasons instead of a string: "needs 3 points", "needs general position";
+  the projective class up to 100 points (`PROJECTIVE_CLASS_MAX_N`, its chip disabled above).
+  Measured on the JVM: a class has exactly C(n,2)+1 order types for these random sets, n = 64 takes
+  0.19 s, n = 100 1.3 s (the browser is slower, but the computation yields and is canceled by an edit).
+- Tests: `ProjectiveClassTest.encodingsMatchPyotlib2` (three sets, pyotlib2 strings and class
+  sizes), `differentOrderTypesOfOneClassShareTheEncoding`, `EncodingsUiTest` (collapsed until
+  shown, the three strings, Move to infinity keeps (c) and changes (b), the reasons, the limit).
+
 ### Projective classes in Examples
 
 - A top-level node "Projective classes" right after "Order types" (a flat supergroup like Order
