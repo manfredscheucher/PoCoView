@@ -129,6 +129,13 @@ private val GENERAL_TEXT = listOf(
             "into exactly the cell of the line arrangement under the pointer.",
     ),
     HelpPara(
+        "Move to infinity (point menu, convex hull points only): the point leaves through infinity and comes " +
+            "back on the other side; the whole set is transformed.",
+        "A projective transformation: every triple with this point turns the other way, all others stay. " +
+            "The result is another order type of the same projective class (Data widget, Encodings). Undo " +
+            "takes it back.",
+    ),
+    HelpPara(
         "Three points on a line get a red ring; the properties wait until that is fixed.",
         "Points have integer coordinates, the y axis points up. They are numbered from 0 in the order of " +
             "the coordinate list; View > Point labels hides or shows the numbers.",

@@ -2,6 +2,39 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-05: Projective classes, Move to infinity, encodings (owner's spec, UX delegated)
+
+UX details were delegated by Manfred and decided with a fresh reviewer; the algorithms are literal
+ports of pyotlib2 (`core/Projective.kt`, `core/PointRotation.kt`), checked against reference values
+of pyotlib2 itself (`scripts/probe/projective_reference.py`, `ProjectiveClassTest`).
+
+### Move to infinity (point context menu)
+
+- Offered only for convex hull vertices of a set in general position with at least 3 points.
+  Otherwise the entry is shown disabled with the reason, like "Add point here (not in the exit
+  edges view)": "(needs 3 points)", "(not in general position)" (wins over the next),
+  "(not on the convex hull)".
+- The transformation (pyotlib2 `rotate_by_flip` with the flip vector F = e_k):
+  1. Center the points and scale them into the unit disk (similarity, det > 0; not in pyotlib2,
+     only makes the picture independent of the coordinate size).
+  2. Homogeneous vectors w_i = G_i (x_i, y_i, 1), G_k = -1, G_i = +1 otherwise.
+  3. A strict separator c with c . w_i > 0 for all i, i.e. a line with k strictly on one side and
+     all other points on the other. pyotlib2 takes any feasible point of a linear program (scipy
+     HiGHS); here: the max-margin line (perpendicular bisector between k and the nearest point of
+     the convex hull of the others), so no point goes needlessly far out. Any strict separator
+     gives the same order type.
+  4. The chart T = [e1; e2; c/|c|] with det T > 0, c completed to a right-handed orthonormal basis
+     exactly as in pyotlib2 (e1 = c x e_m normalized, m = argmin |c_m|; e2 = c x e1). Point i
+     becomes ((T w_i)_1 / (T w_i)_3, (T w_i)_2 / (T w_i)_3).
+  5. Integer coordinates (pyotlib2 returns floats): scale to |c| <= 2^b and round, b = 10 .. 29,
+     the first b whose rounded set has exactly the flipped orientations. If none, the status says
+     so and nothing changes.
+- Result: every triple containing k turns the other way, all others stay (lambda matrix equal to
+  pyotlib2 `flip_point(k)`); same projective class; colors kept. One undo step; the view refits.
+- Tests: `ProjectiveClassTest.moveToInfinityFlipsExactlyTheTriplesOfThePoint` (40 random sets,
+  every hull vertex, also moving back), `MoveToInfinityUiTest` (entry, disabled reasons, undo/redo,
+  refit).
+
 ## 2026-12-05: Owner feedback round (less text, Examples, notices, number fields)
 
 - Selecting a family in Examples was slow (Horton): `HortonFamily.maxN` built every Horton set up

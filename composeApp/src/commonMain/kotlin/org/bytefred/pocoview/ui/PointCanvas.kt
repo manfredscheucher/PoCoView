@@ -397,6 +397,13 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                             MenuHeading("Point $i")
                             DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
                             DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
+                            // only hull vertices; otherwise disabled with the reason
+                            val blocked = st.moveToInfinityBlocked(i)
+                            DropdownMenuItem(
+                                text = { Text(if (blocked == null) "Move to infinity" else "Move to infinity ($blocked)") },
+                                onClick = { menu = null; st.movePointToInfinity(i) },
+                                enabled = blocked == null,
+                            )
                         } else if (st.exitEdgesView) {
                             // no cells in the exit edges view: a notice says why, or (once it is
                             // turned off) the entry is disabled

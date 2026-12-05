@@ -43,6 +43,7 @@ import org.bytefred.pocoview.core.beautify2Coords
 import org.bytefred.pocoview.core.bitsOf
 import org.bytefred.pocoview.core.centeredPoints
 import org.bytefred.pocoview.core.collinearPoints
+import org.bytefred.pocoview.core.convexHull
 import org.bytefred.pocoview.core.exitEdgeWitnesses
 import org.bytefred.pocoview.core.exportPointSets
 import org.bytefred.pocoview.core.importPointSets
@@ -51,6 +52,7 @@ import org.bytefred.pocoview.core.isGeneralPosition
 import org.bytefred.pocoview.core.minimizeCoords
 import org.bytefred.pocoview.core.minimizeIntegerCoordinates
 import org.bytefred.pocoview.core.minimizePatternSearch
+import org.bytefred.pocoview.core.moveToInfinity
 import org.bytefred.pocoview.core.orderTypeSignature
 import org.bytefred.pocoview.core.randomPointSet
 import org.bytefred.pocoview.core.readPointSets
@@ -679,6 +681,29 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     }
 
     fun deleteSelected() = selected?.let(::deletePoint)
+
+    /**
+     * Why "Move to infinity" is not offered for point [i] (the menu shows it disabled with this
+     * reason), or null if it is: only convex hull vertices of a set in general position.
+     */
+    fun moveToInfinityBlocked(i: Int): String? = when {
+        points.size < 3 -> "needs 3 points"
+        collinear.isNotEmpty() -> "not in general position"
+        i !in convexHull(points) -> "not on the convex hull"
+        else -> null
+    }
+
+    /**
+     * "Move to infinity" of hull vertex [i] ([moveToInfinity]): the whole set is transformed, every
+     * triple with i changes its orientation. One undo step; the view refits.
+     */
+    fun movePointToInfinity(i: Int) {
+        if (i !in points.indices || moveToInfinityBlocked(i) != null) return
+        val r = moveToInfinity(points, i) ?: run { showNote("Move to infinity: no integer coordinates within ±$COORD_LIMIT found"); return }
+        cancelOperation()
+        setPoints(r)
+        requestFit()
+    }
 
     /** Random set error for these parameters, or null if they are fine. */
     fun randomSetError(n: Int, size: Long): String? =

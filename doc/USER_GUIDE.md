@@ -153,14 +153,19 @@ as in pyotlib2's `filter_exit_edges`; the Properties widget counts them as "Exit
 - Click a point to select it, drag it to move it. A click on empty space deselects, dragging empty
   space pans. A point cannot be dragged onto another one.
 - Right-click a point (long press on touch screens, Ctrl+click on a Mac) for a small menu headed
-  "Point i": Select, Delete. A long press works with a finger or a pen in the browser, not with a
-  mouse (holding the mouse button still on a point just selects it); the desktop app has no long
-  press.
+  "Point i": Select, Delete, Move to infinity. A long press works with a finger or a pen in the
+  browser, not with a mouse (holding the mouse button still on a point just selects it); the
+  desktop app has no long press.
 - Right-click (long press on touch screens, Ctrl+click) on empty space for "Add point here". The new
   point goes into exactly the cell of the line arrangement you clicked, as with Snap with grid
   refinement (below), whether that switch is on or off; if needed all coordinates are doubled and the
   view zooms out. The new point is selected. If there is no room within ±2^29, the status says so.
   The long press itself adds or deselects nothing.
+- "Move to infinity" in the point menu (convex hull points only; otherwise the entry is disabled
+  with the reason): the point leaves through the line at infinity and comes back on the other side.
+  The whole set is transformed by one projective map, so every triple containing the point turns
+  the other way and all other triples stay. The result is another order type of the same
+  projective class (see Encodings in [Data](#data)). It is one undo step, and the view refits.
 - Esc closes the menu. It also closes by itself on an edit while it is open (undo, redo, add,
   delete), so Delete always hits the point it names. A running optimizer only moves the points and
   keeps the menu open.
