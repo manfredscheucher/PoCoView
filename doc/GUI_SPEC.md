@@ -2,6 +2,29 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-05: Context menu follow-ups (decided by Claude, delegated by Manfred)
+
+Manfred left these usability decisions to Claude after the tool modes were removed:
+- Long press only with a finger or a pen (`PointerType.Touch` / `Stylus`), never with a mouse, also
+  on the web. Reason: a mouse has the right-click (and Ctrl+click on a Mac), and with left click =
+  select/drag a mouse user often holds the button still on a point before dragging it; a menu
+  popping up there would be in the way. A mouse held still and released is a plain click (select or
+  deselect), held and then moved it drags. The desktop app keeps no long press at all
+  (`MenuGestures.longPress = false`). Pen counts as touch: a pen on a touch screen has no handy
+  right-click either. Test: `LongPressUiTest.aMouseHeldStillOpensNoMenuEvenWithTheWebGestures`.
+- The canvas context menu closes when the point set changes while it is open (undo, redo, another
+  edit, a running optimizer): the menu remembers the point list it was opened on and is closed (and
+  not shown any more) as soon as `state.points` is another list. So "Delete" never hits a shifted
+  index and "Add point here" never uses a position from before a coordinate doubling. Selecting
+  does not change the points and keeps the menu. Test: `CanvasMenuClosesOnEditUiTest` (failed before).
+- `AppState.addPoint` (nearest grid point, rejected if collinear) is removed; only `addPointAt`
+  ("Add point here") remains. Unit tests use `addPointAt` now.
+- Crash fix: a window resize that switches the panel layout (portrait, landscape, scrolled columns)
+  while the canvas context menu was open threw "RootNodeOwner is already disposed". Ported from
+  ArrView (commit e7449e7): the layout switch is applied one recomposition later via
+  `PanelArrangement` + `LaunchedEffect`, not in the measure pass, so the menu's popup closes
+  cleanly. Test: `MenuLayoutSwitchUiTest` (port of ArrView's, failed before the fix).
+
 ## 2026-12-04: No tool modes, "Add point here" in the context menu
 
 Manfred's decisions:

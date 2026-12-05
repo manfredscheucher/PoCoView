@@ -203,7 +203,7 @@ private val SHORTCUTS = listOf(
     "PageUp or ," to "previous set of the file",
     "PageDown or ." to "next set of the file",
     "Mouse" to "click a point to select it, drag it to move it, drag empty space to pan, wheel or pinch to " +
-        "zoom, right-click or long press a point for its menu, empty space for Add point here",
+        "zoom, right-click a point for its menu, empty space for Add point here (on a touch screen: long press)",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys " +

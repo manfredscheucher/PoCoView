@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -270,7 +271,10 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                                                 view.dragging = false
                                                 hitAtDown = hit(pos)
                                                 dragPoint = hitAtDown
-                                                longPressAt = if (gestures.longPress) lastTime + viewConfiguration.longPressTimeoutMillis else null
+                                                // only a finger or a pen: a mouse has the right-click, and a mouse
+                                                // held still on a point before dragging it must not open the menu
+                                                val touch = pressed[0].type == PointerType.Touch || pressed[0].type == PointerType.Stylus
+                                                longPressAt = if (gestures.longPress && touch) lastTime + viewConfiguration.longPressTimeoutMillis else null
                                             } else if (pressed.size == 2) {
                                                 // second finger: switch to pinch zoom + two-finger pan
                                                 dragPoint = null; moved = true

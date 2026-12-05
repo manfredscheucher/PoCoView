@@ -11,6 +11,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -24,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
-/** A long press on a touch screen opens the canvas context menu like a right-click (web gestures). */
+/** A long press on a touch screen opens the canvas context menu like a right-click (web gestures); a mouse never does. */
 @OptIn(ExperimentalTestApi::class)
 class LongPressUiTest {
     private val web = MenuGestures(rightClick = true, longPress = true)
@@ -123,6 +124,36 @@ class LongPressUiTest {
         waitForIdle()
         onNodeWithText("Point 3").assertDoesNotExist()
         assertEquals(3, s.selected)
+    }
+
+    @Test
+    fun aMouseHeldStillOpensNoMenuEvenWithTheWebGestures() = runComposeUiTest {
+        val s = state()
+        val view = ViewTransform()
+        show(s, view)
+        // held on a point: no menu, the release selects it
+        onNodeWithTag("canvas").performMouseInput {
+            moveTo(view.toScreen(s.points[1])); press(); advanceEventTime(2 * viewConfiguration.longPressTimeoutMillis); release()
+        }
+        waitForIdle()
+        onNodeWithText("Point 1").assertDoesNotExist()
+        assertEquals(1, s.selected)
+        // held on a point, then dragged: it moves, still no menu
+        val p2 = view.toScreen(s.points[2])
+        onNodeWithTag("canvas").performMouseInput {
+            moveTo(p2); press(); advanceEventTime(2 * viewConfiguration.longPressTimeoutMillis); moveBy(Offset(30f, 0f)); release()
+        }
+        waitForIdle()
+        onNodeWithText("Point 2").assertDoesNotExist()
+        assertEquals(view.toWorld(p2 + Offset(30f, 0f)), s.points[2])
+        // held on empty space: no menu, the release deselects and adds nothing
+        onNodeWithTag("canvas").performMouseInput {
+            moveTo(Offset(390f, 10f)); press(); advanceEventTime(2 * viewConfiguration.longPressTimeoutMillis); release()
+        }
+        waitForIdle()
+        onNodeWithText("Add point here").assertDoesNotExist()
+        assertNull(s.selected)
+        assertEquals(4, s.points.size)
     }
 
     @Test

@@ -125,12 +125,15 @@ sets asks this too.
 - Click a point to select it, drag it to move it. A click on empty space deselects, dragging empty
   space pans. A point cannot be dragged onto another one.
 - Right-click a point (long press on touch screens, Ctrl+click on a Mac) for a small menu headed
-  "Point i": Select, Delete. The desktop app has no long press.
-- Right-click (long press, Ctrl+click) on empty space for "Add point here". The new point goes into
+  "Point i": Select, Delete. A long press works with a finger or a pen in the browser, not with a
+  mouse (holding the mouse button still on a point just selects it); the desktop app has no long press.
+- Right-click (long press on touch screens, Ctrl+click) on empty space for "Add point here". The new point goes into
   exactly the cell of the line arrangement you clicked, as with Snap with grid refinement (below),
   whether that switch is on or off; if needed all coordinates are doubled and the view zooms out. The
   new point is selected. If there is no room within ±2^29, the status says so. The long press itself
   adds or deselects nothing.
+- The menu closes by itself when the points change while it is open (undo, redo, a running
+  optimizer), so Delete always hits the point it names.
 - Del or Backspace (or Edit → Delete selected point) deletes the selected point. Esc deselects.
 - Undo and Redo are in the Edit menu (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y). A whole drag, and a whole
   optimizer run, is one undo step. Loading a set clears the history.
@@ -302,8 +305,8 @@ box.
 | Drag empty space | pan |
 | Wheel or pinch | zoom |
 | Two fingers | pan and zoom |
-| Right-click or long press on a point | its menu: Select, Delete |
-| Right-click or long press on empty space | Add point here |
+| Right-click a point (long press on a touch screen) | its menu: Select, Delete |
+| Right-click empty space (long press on a touch screen) | Add point here |
 
 On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys do nothing while you type
 in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S).
