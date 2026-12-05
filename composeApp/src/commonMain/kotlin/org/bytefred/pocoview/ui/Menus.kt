@@ -448,10 +448,12 @@ lines: x y [color]  (one set)"""
 @Composable
 private fun RandomDialog(state: AppState, close: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
+    var nOk by remember { mutableStateOf(true) }
+    var gridOk by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = close,
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = nOk && gridOk, onClick = {
                 error = state.randomSetError(state.randomN, state.randomGrid)
                 if (error == null) state.leave { state.randomSet(state.randomN, state.randomGrid); close() }
             }) { Text("Generate") }
@@ -461,8 +463,8 @@ private fun RandomDialog(state: AppState, close: () -> Unit) {
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    NumberField(state, "n", state.randomN.toString(), { state.randomN = it.toInt(); error = null }, range = 1L..200, stepper = true)
-                    NumberField(state, "grid", state.randomGrid.toString(), { state.randomGrid = it.toLong(); error = null }, range = 2L..COORD_LIMIT)
+                    NumberField(state, "n", state.randomN, 1..200, { state.randomN = it; error = null }, onValid = { nOk = it })
+                    NumberField(state, "grid", state.randomGrid.toInt(), 2..COORD_LIMIT.toInt(), { state.randomGrid = it.toLong(); error = null }, onValid = { gridOk = it })
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
@@ -525,21 +527,15 @@ private fun ExamplesDialog(state: AppState, close: () -> Unit) {
     val open = ex.expanded
     var selected by ex::selected
     val familyN = ex.familyN
-    var nError by remember { mutableStateOf<String?>(null) }
-    // the order type number as typed; Load is off while it is not in 1..M
-    var orderTypeText by remember { mutableStateOf<String?>(null) }
-    val orderTypeOk = when (val c = selected) {
-        is ExampleChoice.OrderTypes -> orderTypeText.let { it == null || it.toIntOrNull() in 1..c.file.sets.size }
-        else -> true
-    }
+    // Load is off while the typed n or order type number is not valid
+    var numberOk by remember { mutableStateOf(true) }
     fun load() {
         when (val choice = selected) {
             null -> {}
             is ExampleChoice.Family -> {
                 val f = choice.family
                 val n = familyN[f.id] ?: DEFAULT_FAMILY_N
-                if (n !in 1..f.maxN) nError = "n must be 1..${f.maxN}"
-                else state.leave { state.loadPoints("${f.id}_n${f.size(n)}", f.generate(n)); close() }
+                state.leave { state.loadPoints("${f.id}_n${f.size(n)}", f.generate(n)); close() }
             }
             is ExampleChoice.Single -> {
                 val e = choice.example
@@ -549,7 +545,7 @@ private fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 val f = choice.file
                 // the whole file, at the chosen set, so "set i/n" steps through the other order types
                 val i = ex.orderType[f.n] ?: 1
-                if (orderTypeOk) state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
+                state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
             }
         }
     }
@@ -558,7 +554,7 @@ private fun ExamplesDialog(state: AppState, close: () -> Unit) {
         onDismiss = close,
         buttons = {
             TextButton(onClick = close) { Text("Cancel") }
-            TextButton(onClick = ::load, enabled = selected != null && orderTypeOk) { Text("Load") }
+            TextButton(onClick = ::load, enabled = selected != null && numberOk) { Text("Load") }
         },
     ) {
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
@@ -583,8 +579,8 @@ private fun ExamplesDialog(state: AppState, close: () -> Unit) {
                     }
                     for (f in g.orderTypes) {
                         val choice = ExampleChoice.OrderTypes(f)
-                        TreeLeaf("n = ${f.n} (${f.sets.size})", depth = 2, selected == choice) { selected = choice; orderTypeText = null }
-                        if (selected == choice) OrderTypeDetails(state, f, depth = 2, ex.orderType[f.n] ?: 1, orderTypeOk, { orderTypeText = it }) {
+                        TreeLeaf("n = ${f.n} (${f.sets.size})", depth = 2, selected == choice) { selected = choice; numberOk = true }
+                        if (selected == choice) OrderTypeDetails(state, f, depth = 2, ex.orderType[f.n] ?: 1, { numberOk = it }) {
                             ex.orderType[f.n] = it
                         }
                     }
@@ -594,10 +590,9 @@ private fun ExamplesDialog(state: AppState, close: () -> Unit) {
             HorizontalDivider()
             if ("Families" in open) for (f in FAMILIES) {
                 val choice = ExampleChoice.Family(f)
-                TreeLeaf(f.name, depth = 1, selected == choice) { selected = choice; nError = null }
-                if (selected == choice) FamilyDetails(state, f, depth = 1, familyN[f.id] ?: DEFAULT_FAMILY_N, nError) {
+                TreeLeaf(f.name, depth = 1, selected == choice) { selected = choice; numberOk = true }
+                if (selected == choice) FamilyDetails(state, f, depth = 1, familyN[f.id] ?: DEFAULT_FAMILY_N, { numberOk = it }) {
                     familyN[f.id] = it
-                    nError = null
                 }
             }
             TreeHeader("Links", "Links" in open, depth = 0) { ex.toggle("Links") }
@@ -726,11 +721,10 @@ private fun feedbackMailto(): String {
 
 /** The details of the selected family at [depth]: description, its n, then the references (sources). */
 @Composable
-private fun FamilyDetails(state: AppState, f: PointSetFamily, depth: Int, n: Int, error: String?, onN: (Int) -> Unit) {
+private fun FamilyDetails(state: AppState, f: PointSetFamily, depth: Int, n: Int, onValid: (Boolean) -> Unit, onN: (Int) -> Unit) {
     Column(Modifier.padding(start = (depth * 16 + 48).dp, bottom = 8.dp)) {
         Text(f.description, style = MaterialTheme.typography.bodySmall)
-        NumberField(state, "n", n.toString(), { onN(it.toInt()) }, range = 1L..f.maxN, stepper = true, isError = error != null)
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        NumberField(state, "n", n, 1..f.maxN, onN, onValid = onValid)
         for (r in f.references) Text(r.text + (r.url?.let { " $it" } ?: ""), style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -741,19 +735,15 @@ private fun FamilyDetails(state: AppState, f: PointSetFamily, depth: Int, n: Int
  */
 @Composable
 private fun OrderTypeDetails(
-    state: AppState, f: OrderTypeFile, depth: Int, index: Int, ok: Boolean, onText: (String) -> Unit, onIndex: (Int) -> Unit,
+    state: AppState, f: OrderTypeFile, depth: Int, index: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
 ) {
     val count = f.sets.size
     Column(Modifier.padding(start = (depth * 16 + 48).dp, bottom = 8.dp)) {
         Text("Order types of ${f.n} points (Graz order type database)", style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            NumberField(
-                state, "order type", index.toString(), { it.toInt().let { i -> if (i in 1..count) onIndex(i) } },
-                range = 1L..count, stepper = true, onText = onText,
-            )
+            NumberField(state, "order type", index, 1..count, onIndex, onValid = onValid)
             Text(" of $count", style = MaterialTheme.typography.bodyMedium)
         }
-        if (!ok) Text("1 to $count", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         SourceLinks(f.links)
     }
 }

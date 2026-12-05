@@ -44,7 +44,9 @@ class NumberFieldUiTest {
         val minus = onNodeWithTag("number-n-minus")
         // as high as a button, far below Material's 280 dp text field width
         val b = field.getUnclippedBoundsInRoot()
-        assertEquals(40.dp, b.bottom - b.top)
+        assertEquals(32.dp, b.bottom - b.top)
+        val pb = plus.getUnclippedBoundsInRoot()
+        assertEquals(32.dp, pb.bottom - pb.top)
         assertTrue(b.right - b.left < 60.dp, "3 digits: ${b.right - b.left}")
 
         assertEquals(12, s.randomN)
@@ -60,15 +62,23 @@ class NumberFieldUiTest {
         waitForIdle()
         assertEquals(200, s.randomN)
         plus.assertIsNotEnabled()
-        // typing out of range is still taken (the dialog reports it on Generate), − clamps back
+        // typing out of range is not taken, Generate is off; − clamps back into range
+        val generate = onNodeWithText("Generate")
         field.performTextReplacement("250")
         waitForIdle()
-        assertEquals(250, s.randomN)
+        assertEquals(200, s.randomN)
+        generate.assertIsNotEnabled()
         minus.performClick()
         waitForIdle()
         assertEquals(200, s.randomN)
+        field.assertTextEquals("200")
+        generate.assertIsEnabled()
         // clearing to retype keeps the value
         field.performTextReplacement("")
+        waitForIdle()
+        assertEquals(200, s.randomN)
+        generate.assertIsNotEnabled()
+        field.performTextReplacement("0")
         waitForIdle()
         assertEquals(200, s.randomN)
         field.performTextReplacement("1")
@@ -78,15 +88,17 @@ class NumberFieldUiTest {
     }
 
     @Test
-    fun gridFieldHasNoStepperAndFitsNineDigits() = runComposeUiTest {
+    fun gridFieldFitsNineDigits() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.RANDOM) }
         val b = onNodeWithTag("number-grid").getUnclippedBoundsInRoot()
         assertTrue(b.right - b.left < 100.dp, "9 digits: ${b.right - b.left}")
-        assertEquals(0, onAllTags("number-grid-plus"))
         onNodeWithTag("number-grid").performTextReplacement("5000")
         waitForIdle()
         assertEquals(5000L, s.randomGrid)
+        onNodeWithTag("number-grid-plus").performClick()
+        waitForIdle()
+        assertEquals(5001L, s.randomGrid)
     }
 
     @Test
@@ -121,9 +133,8 @@ class NumberFieldUiTest {
         field.assertTextEquals("3")
         assertEquals(3, s.examples.orderType[7])
 
-        // out of range: "1 to 135", Load off; − clamps back into range
+        // out of range: red, Load off; − clamps back into range
         field.performTextReplacement("136")
-        onNodeWithText("1 to 135").assertExists()
         load.assertIsNotEnabled()
         plus.assertIsNotEnabled()
         assertEquals(3, s.examples.orderType[7])
@@ -133,7 +144,6 @@ class NumberFieldUiTest {
         field.performTextReplacement("")
         load.assertIsNotEnabled()
         field.performTextReplacement("17")
-        onNodeWithText("1 to 135").assertDoesNotExist()
         load.assertIsEnabled()
 
         load.performClick()
@@ -152,14 +162,33 @@ class NumberFieldUiTest {
     }
 
     @Test
-    fun noRangeMeansNoStepperAndDecimalsAreKept() = runComposeUiTest {
+    fun decimalFieldHasNoStepperAndKeepsDecimals() = runComposeUiTest {
         val s = state()
-        var v by mutableStateOf("1.05")
-        setContent { NumberField(s, "alpha", v, { v = it }, decimal = true) }
+        var v by mutableStateOf(1.05)
+        setContent { DecimalField(s, "alpha", v, { v = it }) }
         onNodeWithTag("number-alpha").performTextReplacement("1.2")
         waitForIdle()
-        assertEquals("1.2", v)
+        assertEquals(1.2, v)
+        // half typed: the value stays
+        onNodeWithTag("number-alpha").performTextReplacement(".")
+        waitForIdle()
+        assertEquals(1.2, v)
         assertEquals(0, onAllTags("number-alpha-minus"))
+    }
+
+    @Test
+    fun maxWidgetsIsANumberField() = runComposeUiTest {
+        val s = state()
+        var v by mutableStateOf(2)
+        setContent { NumberField(s, "Max. widgets", v, 1..4, { v = it }) }
+        onNodeWithTag("number-Max. widgets-plus").performClick()
+        onNodeWithTag("number-Max. widgets-plus").performClick()
+        waitForIdle()
+        assertEquals(4, v)
+        onNodeWithTag("number-Max. widgets-plus").assertIsNotEnabled()
+        onNodeWithTag("number-Max. widgets").performTextReplacement("9")
+        waitForIdle()
+        assertEquals(4, v)
     }
 
     private fun SemanticsNodeInteractionsProvider.onAllTags(tag: String) =

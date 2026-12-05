@@ -216,11 +216,7 @@ private fun DisplayWidget(state: AppState) {
 
     Spacer(Modifier.height(12.dp))
     Text("Widgets", style = MaterialTheme.typography.titleSmall)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Max. widgets: ${state.maxColumns}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns - 1) }, enabled = state.maxColumns > 1) { Text("-") }
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns + 1) }, enabled = state.maxColumns < Widget.entries.size) { Text("+") }
-    }
+    NumberField(state, "Max. widgets", state.maxColumns, 1..Widget.entries.size, state::changeMaxColumns)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Layout", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         SelectField(null, state.layoutMode.name.lowercase(), LayoutMode.entries, { it.name.lowercase() }, Modifier.width(150.dp)) { state.layoutMode = it }
@@ -401,13 +397,13 @@ private fun OptimizeTab(state: AppState) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when (state.minimizeMethod) {
                 MinimizeMethod.EVEN_HALVE -> {
-                    NumberField(state, "trials", m.trials.toString(), { setM(m.copy(trials = it.toInt())) })
-                    NumberField(state, "randomize", m.randomize.toString(), { setM(m.copy(randomize = it.toInt())) })
+                    NumberField(state, "trials", m.trials, PARAM_RANGE, { setM(m.copy(trials = it)) })
+                    NumberField(state, "randomize", m.randomize, PARAM_RANGE, { setM(m.copy(randomize = it)) })
                 }
                 MinimizeMethod.PERTURB -> {
-                    NumberField(state, "max trials", m.psMaxTrials.toString(), { setM(m.copy(psMaxTrials = it.toInt())) })
-                    NumberField(state, "scale", m.psScale.toString(), { setM(m.copy(psScale = it.toInt())) })
-                    NumberField(state, "blowup", m.psBlowup.toString(), { setM(m.copy(psBlowup = it.toInt())) })
+                    NumberField(state, "max trials", m.psMaxTrials, PARAM_RANGE, { setM(m.copy(psMaxTrials = it)) })
+                    NumberField(state, "scale", m.psScale, PARAM_RANGE, { setM(m.copy(psScale = it)) })
+                    NumberField(state, "blowup", m.psBlowup, PARAM_RANGE, { setM(m.copy(psBlowup = it)) })
                 }
             }
         }
@@ -421,9 +417,9 @@ private fun OptimizeTab(state: AppState) {
         Hint("Order type may change; the property never gets worse.")
         PropertySelect(state)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(state, "max trials", w.maxTrials.toString(), { setW(w.copy(maxTrials = it.toInt())) })
-            NumberField(state, "randomize", w.randomize.toString(), { setW(w.copy(randomize = it.toInt())) })
-            NumberField(state, "symmetric k", w.symmetric.toString(), { setW(w.copy(symmetric = it.toInt())) })
+            NumberField(state, "max trials", w.maxTrials, PARAM_RANGE, { setW(w.copy(maxTrials = it)) })
+            NumberField(state, "randomize", w.randomize, PARAM_RANGE, { setW(w.copy(randomize = it)) })
+            NumberField(state, "symmetric k", w.symmetric, PARAM_RANGE, { setW(w.copy(symmetric = it)) })
         }
         SwitchRow("Shear", w.sheering) { setW(w.copy(sheering = it)) }
         SwitchRow("Minimize diameter", w.minimizeDiameter) { setW(w.copy(minimizeDiameter = it)) }
@@ -435,8 +431,8 @@ private fun OptimizeTab(state: AppState) {
     OptBox("Beautify", { state.beautifySettings = BeautifySettings() }) {
         Hint("Keeps the order type.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(state, "iter1", b.iter1.toString(), { setB(b.copy(iter1 = it.toInt())) })
-            NumberField(state, "iter2", b.iter2.toString(), { setB(b.copy(iter2 = it.toInt())) })
+            NumberField(state, "iter1", b.iter1, PARAM_RANGE, { setB(b.copy(iter1 = it)) })
+            NumberField(state, "iter2", b.iter2, PARAM_RANGE, { setB(b.copy(iter2 = it)) })
         }
         SwitchRow("Minimize after", b.minimizeAfter) { setB(b.copy(minimizeAfter = it)) }
         RunButtons("Beautify", idle, { state.beautify() }, { state.beautify(repeat = true) })
@@ -452,8 +448,8 @@ private fun OptimizeTab(state: AppState) {
             for (param in flow.params) {
                 val key = "${flow.id}.${param.name}"
                 when (val v = state.searchValue(flow, param)) {
-                    is Int -> NumberField(state, param.name, v.toString(), { state.searchValues[key] = it.toDouble().toInt() })
-                    is Double -> NumberField(state, param.name, v.toString(), { state.searchValues[key] = it.toDouble() }, decimal = true)
+                    is Int -> NumberField(state, param.name, v, PARAM_RANGE, { state.searchValues[key] = it })
+                    is Double -> DecimalField(state, param.name, v, { state.searchValues[key] = it })
                     else -> {}
                 }
             }
@@ -469,11 +465,11 @@ private fun OptimizeTab(state: AppState) {
     OptBox("qtvis minimizer", { state.cellHopParams = CellHopParams() }) {
         Hint("Uses the property above (Enter).")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            NumberField(state, "trials", c.trials.toString(), { state.cellHopParams = c.copy(trials = it.toInt()) })
-            NumberField(state, "max iter", c.maxIterations.toString(), { state.cellHopParams = c.copy(maxIterations = it.toInt()) })
-            NumberField(state, "max fail", c.maxFailIterations.toString(), { state.cellHopParams = c.copy(maxFailIterations = it.toInt()) })
-            NumberField(state, "eps", c.eps.toString(), { state.cellHopParams = c.copy(eps = it.toInt()) })
-            NumberField(state, "alpha", c.alpha.toString(), { state.cellHopParams = c.copy(alpha = it.toDouble()) }, decimal = true)
+            NumberField(state, "trials", c.trials, PARAM_RANGE, { state.cellHopParams = c.copy(trials = it) })
+            NumberField(state, "max iter", c.maxIterations, PARAM_RANGE, { state.cellHopParams = c.copy(maxIterations = it) })
+            NumberField(state, "max fail", c.maxFailIterations, PARAM_RANGE, { state.cellHopParams = c.copy(maxFailIterations = it) })
+            NumberField(state, "eps", c.eps, PARAM_RANGE, { state.cellHopParams = c.copy(eps = it) })
+            DecimalField(state, "alpha", c.alpha, { state.cellHopParams = c.copy(alpha = it) })
         }
         SwitchRow("Last point only", c.onlyLastPoint) { state.cellHopParams = c.copy(onlyLastPoint = it) }
         RunButtons(

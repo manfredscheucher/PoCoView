@@ -8,6 +8,13 @@ Requests and decisions about the GUI. Newest first.
   to the coordinate limit. Now `maxN` is the constant 256 (FamiliesTest checks it is the largest
   that fits) and the sets are built only by `generate`, i.e. on Load. Selecting a family or
   changing its n computes nothing (`ExamplesDialogUiTest.choosingAFamilyComputesNothing`).
+- Number inputs (ktoy's StepsPerSecInput + NumberField, Int variant): one component `NumberField`
+  for every integer input (Random n and grid, family n, order type number, all optimizer and search
+  parameters, Max. widgets): "label:", "−", a 32 dp high bordered field as wide as the longest value
+  of its range, "+" (32 dp square). Local edit buffer; only values in the range are taken, the
+  border is red otherwise and the dialog action (Generate, Load) is off; −/+ clamp into the range.
+  Parameters without a range of their own use 0..999999. Decimal parameters (alpha, acceleration,
+  T0, dT) use the same field without −/+ (`DecimalField`).
 
 ## 2026-12-05: Exit edges only
 
