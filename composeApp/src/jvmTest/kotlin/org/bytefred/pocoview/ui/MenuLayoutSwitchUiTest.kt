@@ -7,11 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -51,7 +52,7 @@ class MenuLayoutSwitchUiTest {
      * For every width in [widths] (each one across a layout switch): opens a menu with [open], whose
      * entry [entry] shows, resizes, and checks that the menu is gone and a new one opens.
      */
-    private fun ComposeUiTest.switchWithMenu(widths: List<Dp>, entry: String, switched: (Dp) -> Unit = {}, open: () -> Unit) {
+    private fun ComposeUiTest.switchWithMenu(view: ViewTransform, widths: List<Dp>, entry: String, switched: (Dp) -> Unit = {}, open: () -> Unit) {
         for (w in widths) {
             open()
             onNodeWithText(entry).assertExists()
@@ -62,8 +63,8 @@ class MenuLayoutSwitchUiTest {
             // the canvas works on: a new menu opens
             open()
             onNodeWithText(entry).assertExists()
-            // a click outside closes it
-            onNodeWithTag("menu-bar").performClick()
+            // a click outside closes it (on the canvas corner far from the menu)
+            onNodeWithTag("canvas").performMouseInput { click(Offset(view.size.width - 5f, 5f)) }
             waitForIdle()
             onNodeWithText(entry).assertDoesNotExist()
         }
@@ -74,7 +75,7 @@ class MenuLayoutSwitchUiTest {
         val s = state()
         val view = ViewTransform()
         start(s, view)
-        switchWithMenu(listOf(600.dp, 1200.dp), "Point 1") {
+        switchWithMenu(view, listOf(600.dp, 1200.dp), "Point 1") {
             onNodeWithTag("canvas").performMouseInput { rightClick(view.toScreen(s.points[1])) }
             waitForIdle()
         }
@@ -90,7 +91,7 @@ class MenuLayoutSwitchUiTest {
         assertEquals(2, s.openWidgets.size)
         // (the columns really scroll at 800 dp: the canvas keeps its minimum width)
         val scrolled = { w: Dp -> assertEquals(w == 800.dp, view.size.width == 320, "scrolled columns at $w") }
-        switchWithMenu(listOf(800.dp, 1200.dp), "Add point here", scrolled) {
+        switchWithMenu(view, listOf(800.dp, 1200.dp), "Add point here", scrolled) {
             onNodeWithTag("canvas").performMouseInput { rightClick(view.toScreen(Pt(30, 10))) }
             waitForIdle()
         }

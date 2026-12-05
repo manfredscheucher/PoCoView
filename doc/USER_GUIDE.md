@@ -126,12 +126,13 @@ sets asks this too.
   space pans. A point cannot be dragged onto another one.
 - Right-click a point (long press on touch screens, Ctrl+click on a Mac) for a small menu headed
   "Point i": Select, Delete. A long press works with a finger or a pen in the browser, not with a
-  mouse (holding the mouse button still on a point just selects it); the desktop app has no long press.
-- Right-click (long press on touch screens, Ctrl+click) on empty space for "Add point here". The new point goes into
-  exactly the cell of the line arrangement you clicked, as with Snap with grid refinement (below),
-  whether that switch is on or off; if needed all coordinates are doubled and the view zooms out. The
-  new point is selected. If there is no room within ±2^29, the status says so. The long press itself
-  adds or deselects nothing.
+  mouse (holding the mouse button still on a point just selects it); the desktop app has no long
+  press.
+- Right-click (long press on touch screens, Ctrl+click) on empty space for "Add point here". The new
+  point goes into exactly the cell of the line arrangement you clicked, as with Snap with grid
+  refinement (below), whether that switch is on or off; if needed all coordinates are doubled and the
+  view zooms out. The new point is selected. If there is no room within ±2^29, the status says so.
+  The long press itself adds or deselects nothing.
 - The menu closes by itself when the points change while it is open (undo, redo, a running
   optimizer), so Delete always hits the point it names.
 - Del or Backspace (or Edit → Delete selected point) deletes the selected point. Esc deselects.

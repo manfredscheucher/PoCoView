@@ -192,7 +192,7 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
     var menu by remember { mutableStateOf<CanvasMenu?>(null) }
     // the menu closes when the points change while it is open (undo, redo, an edit, an operation):
     // its point index or position would then refer to another point or cell
-    LaunchedEffect(state.points) { if (menu?.points !== state.points) menu = null }
+    LaunchedEffect(state.points) { if (menu?.points != state.points) menu = null }
 
     fun hit(pos: Offset): Int? {
         var best: Int? = null
@@ -363,7 +363,7 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
             }
         }
         // (not shown for changed points even before the effect above has closed it)
-        menu?.takeIf { it.points === state.points }?.let { m ->
+        menu?.takeIf { it.points == state.points }?.let { m ->
             // a zero-size anchor at the pointer: the menu opens right there
             Box(Modifier.offset { IntOffset(m.at.x.roundToInt(), m.at.y.roundToInt()) }) {
                 DropdownMenu(expanded = true, onDismissRequest = { menu = null }) {
@@ -371,10 +371,7 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                     if (i != null) {
                         // numbered like the point labels
                         MenuHeading("Point $i")
-                        DropdownMenuItem(text = { Text("Select") }, onClick = {
-                            menu = null
-                            if (i in st.points.indices) st.select(i)
-                        })
+                        DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
                         DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
                     } else {
                         DropdownMenuItem(text = { Text("Add point here") }, onClick = {

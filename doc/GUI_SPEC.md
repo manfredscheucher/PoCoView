@@ -16,7 +16,11 @@ Manfred left these usability decisions to Claude after the tool modes were remov
   edit, a running optimizer): the menu remembers the point list it was opened on and is closed (and
   not shown any more) as soon as `state.points` is another list. So "Delete" never hits a shifted
   index and "Add point here" never uses a position from before a coordinate doubling. Selecting
-  does not change the points and keeps the menu. Test: `CanvasMenuClosesOnEditUiTest` (failed before).
+  does not change the points and keeps the menu; an equal new list keeps it too. Test:
+  `CanvasMenuClosesOnEditUiTest` (failed before).
+  Open question for Manfred: while an optimizer runs, every step is a new point list, so the menu
+  vanishes right after it opens. Alternatives: opening the menu stops the operation, or only
+  undo/redo/edits close it (optimizer steps move points but keep their numbers).
 - `AppState.addPoint` (nearest grid point, rejected if collinear) is removed; only `addPointAt`
   ("Add point here") remains. Unit tests use `addPointAt` now.
 - Crash fix: a window resize that switches the panel layout (portrait, landscape, scrolled columns)
