@@ -104,7 +104,10 @@ groups plus the tags; revisit filtering if the number of sets grows a lot (more 
   4. The chart T = [e1; e2; c/|c|] with det T > 0, c completed to a right-handed orthonormal basis
      exactly as in pyotlib2 (e1 = c x e_m normalized, m = argmin |c_m|; e2 = c x e1). Point i
      becomes ((T w_i)_1 / (T w_i)_3, (T w_i)_2 / (T w_i)_3).
-  5. Integer coordinates (pyotlib2 returns floats): scale to |c| <= 2^b and round, b = 10 .. 29,
+  5. An affine map making the covariance of the points the identity (not in pyotlib2; positive
+     determinant, so all orientations stay). Decided after the web check: the chart alone gave
+     flat, squashed pictures, which got worse with every further move.
+  6. Integer coordinates (pyotlib2 returns floats): scale to |c| <= 2^b and round, b = 10 .. 29,
      the first b whose rounded set has exactly the flipped orientations. If none, the status says
      so and nothing changes.
 - Result: every triple containing k turns the other way, all others stay (lambda matrix equal to

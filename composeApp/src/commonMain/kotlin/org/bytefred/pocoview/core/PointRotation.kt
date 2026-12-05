@@ -12,7 +12,7 @@ import kotlin.math.sqrt
  * changes its orientation, all others keep theirs, so the result is another order type of the same
  * projective class ([LambdaMatrix.flipPoint]).
  *
- * Steps (pyotlib2's, with three differences noted):
+ * Steps (pyotlib2's, with four differences noted):
  * 1. The points are centered and scaled into the unit disk (a similarity with positive determinant;
  *    not in pyotlib2, it only makes the picture independent of the coordinate size).
  * 2. Homogeneous vectors w_i = G_i (x_i, y_i, 1) with G_k = -1 and G_i = +1 otherwise.
@@ -22,7 +22,9 @@ import kotlin.math.sqrt
  *    the hull of the others), so no point ends up needlessly far out.
  * 4. The chart T with third row c/|c| and det T > 0 (c completed to a right-handed orthonormal basis
  *    exactly as in pyotlib2); point i becomes (T w_i)_1 / (T w_i)_3, (T w_i)_2 / (T w_i)_3.
- * 5. Integer coordinates (not in pyotlib2, which returns floats): scaled to |c| <= 2^b and rounded,
+ * 5. An affine map that makes the covariance of the points the identity (not in pyotlib2: positive
+ *    determinant, so the orientations stay; the chart alone often gives a flat, squashed picture).
+ * 6. Integer coordinates (not in pyotlib2, which returns floats): scaled to |c| <= 2^b and rounded,
  *    for b = 10, 11, ... up to the coordinate limit, until the rounded set has exactly the flipped
  *    orientations.
  *
@@ -59,7 +61,9 @@ fun moveToInfinity(p: List<Pt>, k: Int): List<Pt>? {
         fx[i] = dot(e1, w) / z
         fy[i] = dot(e2, w) / z
     }
-    // 5. integer coordinates with exactly the flipped orientations
+    // 5. covariance to the identity: x -> C^(-1/2) (x - mean), C^(-1/2) symmetric positive definite
+    whiten(fx, fy)
+    // 6. integer coordinates with exactly the flipped orientations
     val target = Orientations(p)
     val extent = (0 until n).maxOf { max(abs(fx[it]), abs(fy[it])) }
     for (bits in 10..29) {
@@ -68,6 +72,48 @@ fun moveToInfinity(p: List<Pt>, k: Int): List<Pt>? {
         if (r.all { it.inRange() } && hasFlippedOrientations(r, target, k)) return r
     }
     return null
+}
+
+/**
+ * Maps the points (x, y) in place by C^(-1/2) (p - mean), C their covariance matrix: an affine map
+ * with positive determinant, so every orientation stays. Skipped if C is (numerically) singular.
+ */
+private fun whiten(x: DoubleArray, y: DoubleArray) {
+    val n = x.size
+    val mx = x.average()
+    val my = y.average()
+    var a = 0.0
+    var b = 0.0
+    var c = 0.0
+    for (i in 0 until n) {
+        val dx = x[i] - mx
+        val dy = y[i] - my
+        a += dx * dx; b += dx * dy; c += dy * dy
+    }
+    a /= n; b /= n; c /= n
+    // eigenvalues of [[a, b], [b, c]] and the unit eigenvector (ux, uy) of the larger one
+    val mid = (a + c) / 2
+    val r = sqrt(((a - c) / 2) * ((a - c) / 2) + b * b)
+    val l1 = mid + r
+    val l2 = mid - r
+    if (!(l2 > 1e-12 * l1)) return
+    val (ux, uy) = if (abs(b) > 1e-15 * (abs(a) + abs(c))) normalize2(l1 - c, b) else if (a >= c) 1.0 to 0.0 else 0.0 to 1.0
+    // C^(-1/2) = l1^(-1/2) u u^T + l2^(-1/2) v v^T with v = (-uy, ux)
+    val s1 = 1 / sqrt(l1)
+    val s2 = 1 / sqrt(l2)
+    for (i in 0 until n) {
+        val dx = x[i] - mx
+        val dy = y[i] - my
+        val pu = dx * ux + dy * uy
+        val pv = -dx * uy + dy * ux
+        x[i] = s1 * pu * ux - s2 * pv * uy
+        y[i] = s1 * pu * uy + s2 * pv * ux
+    }
+}
+
+private fun normalize2(x: Double, y: Double): Pair<Double, Double> {
+    val len = sqrt(x * x + y * y)
+    return x / len to y / len
 }
 
 /** Every triple of [r] has the orientation of [target], negated for the triples containing [k]. */
