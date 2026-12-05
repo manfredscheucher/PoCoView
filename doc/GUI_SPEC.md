@@ -8,6 +8,17 @@ UX details were delegated by Manfred and decided with a fresh reviewer; the algo
 ports of pyotlib2 (`core/Projective.kt`, `core/PointRotation.kt`), checked against reference values
 of pyotlib2 itself (`scripts/probe/projective_reference.py`, `ProjectiveClassTest`).
 
+### Number fields (open points 4a, 4b)
+
+- The decimal parameters get −/+ like every integer field (`DecimalField(step, range)`): alpha
+  step 0.05, range 0..100; acceleration 0.1, 0..1 (the search requires it); T0 0.01, 0..100;
+  dT 0.001, 0..1 (a cooling factor). Steps rounded to the step's decimals (no float noise),
+  clamped to the range; typed values outside the range are not taken (red border). The field is as
+  wide as the longest value of the range with these decimals. Steps checked with the reviewer.
+- bounddiam documents -1 (start diameter) but the field took digits only: its range is now
+  -1..999999 (`SearchParam.intRange`), the field takes a leading minus when its range has negative
+  values, and − at 0 reaches -1. Tests: `NumberFieldUiTest`.
+
 ### Encodings (Data widget)
 
 - Owner: show (a) the current chirotope, (b) the order type = lex-min over relabelings, (c) the

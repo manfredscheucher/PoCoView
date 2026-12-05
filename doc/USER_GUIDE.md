@@ -266,6 +266,10 @@ settings, also while it is closed.
 
 Minimize w.r.t. property, Search and the qtvis minimizer share one property choice (default 5-holes).
 
+Every parameter is a small field with `−`/`+`. Decimal parameters step by 0.05 (alpha), 0.1
+(acceleration), 0.01 (T0) and 0.001 (dT); acceleration and dT stay within 0 to 1, alpha and T0
+within 0 to 100. BrownianMinimization's bounddiam takes -1 (the start diameter; 0 = no bound).
+
 ## Data
 
 The Data widget shows n, the coordinate range and bits, whether the set is in general position (and

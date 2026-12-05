@@ -440,8 +440,8 @@ private fun OptimizeTab(state: AppState) {
             for (param in flow.params) {
                 val key = "${flow.id}.${param.name}"
                 when (val v = state.searchValue(flow, param)) {
-                    is Int -> NumberField(state, param.name, v, PARAM_RANGE, { state.searchValues[key] = it })
-                    is Double -> DecimalField(state, param.name, v, { state.searchValues[key] = it })
+                    is Int -> NumberField(state, param.name, v, param.intRange ?: PARAM_RANGE, { state.searchValues[key] = it })
+                    is Double -> DecimalField(state, param.name, v, param.step, param.decimalRange, { state.searchValues[key] = it })
                     else -> {}
                 }
             }
@@ -461,7 +461,7 @@ private fun OptimizeTab(state: AppState) {
             NumberField(state, "max iter", c.maxIterations, PARAM_RANGE, { state.cellHopParams = c.copy(maxIterations = it) })
             NumberField(state, "max fail", c.maxFailIterations, PARAM_RANGE, { state.cellHopParams = c.copy(maxFailIterations = it) })
             NumberField(state, "eps", c.eps, PARAM_RANGE, { state.cellHopParams = c.copy(eps = it) })
-            DecimalField(state, "alpha", c.alpha, { state.cellHopParams = c.copy(alpha = it) })
+            DecimalField(state, "alpha", c.alpha, ALPHA_STEP, ALPHA_RANGE, { state.cellHopParams = c.copy(alpha = it) })
         }
         SwitchRow("Last point only", c.onlyLastPoint) { state.cellHopParams = c.copy(onlyLastPoint = it) }
         RunButtons(
@@ -471,6 +471,10 @@ private fun OptimizeTab(state: AppState) {
         )
     }
 }
+
+/** The −/+ step and the values of the qtvis minimizer's alpha (accepted: up to alpha times the start count + eps). */
+private const val ALPHA_STEP = 0.05
+private val ALPHA_RANGE = 0.0..100.0
 
 /** The Data widget shows the lambda matrix up to this many points. */
 const val LAMBDA_MATRIX_MAX_N = 30

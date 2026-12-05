@@ -34,8 +34,15 @@ fun interface SearchReport {
     suspend fun report(points: List<Pt>, value: Long): Boolean
 }
 
-/** A flow parameter; [default] is an Int, Double or Boolean (the type of the parameter). */
-class SearchParam(val name: String, val default: Any, val description: String) {
+/**
+ * A flow parameter; [default] is an Int, Double or Boolean (the type of the parameter). [intRange]:
+ * the values of an Int parameter (null: 0..999999); [step] and [decimalRange]: the −/+ step and the
+ * values of a Double parameter.
+ */
+class SearchParam(
+    val name: String, val default: Any, val description: String,
+    val intRange: IntRange? = null, val step: Double = 0.1, val decimalRange: ClosedFloatingPointRange<Double> = 0.0..100.0,
+) {
     init {
         require(default is Int || default is Double || default is Boolean) { "unsupported parameter type: $name" }
     }
@@ -239,10 +246,10 @@ object PointWalkFlow : PropertySearchFlow("pointwalk", "PointWalk (DFS over poin
         SearchParam("beautify", 0, "number of iterations when beautifying a configuration before searching it (beautifyPointSet)"),
         SearchParam("minimize", 0, "number of trials when minimizing a configuration after an improvement (minimizeIntegerCoordinates)"),
         SearchParam("goodbits", 30, "number of bits to use during calculations (configurations are scaled up to it; at most $MAX_GOOD_BITS here)"),
-        SearchParam("acceleration", 0.0, "acceleration when searching (0..1): the boundary search starts with step 2^randint(0, acceleration*bits)"),
+        SearchParam("acceleration", 0.0, "acceleration when searching (0..1): the boundary search starts with step 2^randint(0, acceleration*bits)", step = 0.1, decimalRange = 0.0..1.0),
         SearchParam("siman", false, "simulated annealing: also accept a worse neighbor with probability exp(-(c-c0)/(c0*T))"),
-        SearchParam("T0", 0.1, "initial temperature (siman)"),
-        SearchParam("dT", 0.999, "temperature factor per worse neighbor (siman)"),
+        SearchParam("T0", 0.1, "initial temperature (siman)", step = 0.01),
+        SearchParam("dT", 0.999, "temperature factor per worse neighbor (siman)", step = 0.001, decimalRange = 0.0..1.0),
         SearchParam("symmetric", 0, "k > 0: keep the set k-fold rotationally symmetric around the origin (n % k must be 0 or 1; sets goodbits = 0)"),
     )
 
@@ -279,7 +286,7 @@ object PointWalkLocCrFlow : PropertySearchFlow("pointwalk-loccr", "PointWalkLocC
         SearchParam("trace", 10000, "length of trace when performing depth search (stack size limit)"),
         SearchParam("beautify", 0, "number of iterations when beautifying a configuration before searching it (beautifyPointSet)"),
         SearchParam("goodbits", 30, "number of bits to use during calculations (configurations are scaled up to it; at most $MAX_GOOD_BITS here)"),
-        SearchParam("acceleration", 0.0, "acceleration when searching (0..1): the boundary search starts with step 2^randint(0, acceleration*bits)"),
+        SearchParam("acceleration", 0.0, "acceleration when searching (0..1): the boundary search starts with step 2^randint(0, acceleration*bits)", step = 0.1, decimalRange = 0.0..1.0),
     )
 
     override suspend fun run(start: List<Pt>, count: suspend (List<Pt>) -> Long, values: Map<String, Any>, rnd: Random, report: SearchReport) {
@@ -572,7 +579,7 @@ object BrownianMinimizationFlow : PropertySearchFlow("brownian", "BrownianMinimi
     override val params = listOf(
         SearchParam("mindiam", true, "minimize the diameter while the property does not get worse"),
         SearchParam("continue", false, "continue after an improvement of the property"),
-        SearchParam("bounddiam", 0, "maximum diameter without mindiam (0 = none, -1 = start diameter)"),
+        SearchParam("bounddiam", 0, "maximum diameter without mindiam (0 = none, -1 = start diameter)", intRange = -1..999_999),
         SearchParam("brownrange", 0, "maximal move range c (0 = 5 + diameter / 3)"),
         SearchParam("maxtrials", 10000, "with mindiam: stop after this many trials without a smaller diameter"),
         SearchParam("goodbits", 25, "without mindiam and bounddiam: scale up to this many bits first (at most $MAX_GOOD_BITS here)"),

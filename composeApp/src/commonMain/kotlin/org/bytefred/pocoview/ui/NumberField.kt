@@ -30,6 +30,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToLong
 
 /** Inner padding left and right of the number in a number field. */
 private val FIELD_PADDING = 6.dp
@@ -44,7 +47,8 @@ val PARAM_RANGE = 0..999_999
  * A compact integer input (ktoy's StepsPerSecInput + NumberField): "label:", "−", a low field with a
  * 1 dp gray border as high as the buttons and as wide as the longest value in [range], "+".
  * The field keeps what the user types (a local buffer, so a half-typed or cleared value is not
- * overwritten); only values in [range] reach [onValue]. The border turns red while the text is not
+ * overwritten); only values in [range] reach [onValue]. A leading minus can be typed if [range]
+ * has negative values (bounddiam: -1). The border turns red while the text is not
  * a number in [range]. The buttons change the value by 1,
  * clamped to [range]. [onValid] gets whether the text is a valid value after every edit (a dialog
  * can then turn its action off).
@@ -63,7 +67,7 @@ fun NumberField(
     val parsed = text.toIntOrNull()
     val valid = parsed != null && parsed in range
     fun edit(v: String) {
-        text = v.filter { it.isDigit() }.take(digits)
+        text = v.filterIndexed { i, c -> c.isDigit() || (c == '-' && i == 0 && range.first < 0) }.take(digits)
         val n = text.toIntOrNull()
         val ok = n != null && n in range
         if (ok) onValue(n!!)
@@ -85,22 +89,53 @@ fun NumberField(
 }
 
 /**
- * A compact decimal input: "label:" and the low bordered field ([NumberField] without −/+, 10
- * characters wide). Only parseable numbers reach [onValue]; the border is red otherwise.
+ * A compact decimal input: [NumberField] for a Double, "label:", "−", the low bordered field, "+".
+ * The buttons change the value by [step], rounded to the decimals of [step] (no 0.30000000000000004)
+ * and clamped to [range]; the field is as wide as the longest value of [range] with these decimals.
+ * Only parseable numbers in [range] reach [onValue]; the border is red otherwise.
  */
 @Composable
-fun DecimalField(state: AppState, label: String, value: Double, onValue: (Double) -> Unit, modifier: Modifier = Modifier) {
+fun DecimalField(
+    state: AppState, label: String, value: Double, step: Double, range: ClosedFloatingPointRange<Double>, onValue: (Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var text by remember { mutableStateOf(value.toString()) }
     LaunchedEffect(value) { if (text.toDoubleOrNull() != value) text = value.toString() }
-    val valid = text.toDoubleOrNull() != null
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text("$label:", Modifier.padding(end = 4.dp), style = MaterialTheme.typography.bodyMedium)
+    val decimals = decimalsOf(step)
+    val chars = maxOf(range.start, range.endInclusive).toLong().toString().length + 1 + decimals
+    val parsed = text.toDoubleOrNull()
+    val valid = parsed != null && parsed in range
+    fun step(by: Double) {
+        val v = roundTo((parsed ?: value) + by, decimals).coerceIn(range)
+        text = v.toString()
+        onValue(v)
+    }
+    val current = parsed ?: value
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text("$label:", Modifier.padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
+        StepButton("−", current > range.start, "number-$label-minus") { step(-step) }
         NumberBox(
             state, text,
-            { v -> text = v.filter { it.isDigit() || it == '.' }.take(10); text.toDoubleOrNull()?.let(onValue) },
-            chars = 10, KeyboardType.Decimal, invalid = !valid, tag = "number-$label",
+            { v ->
+                text = v.filter { it.isDigit() || it == '.' }.take(chars)
+                text.toDoubleOrNull()?.takeIf { it in range }?.let(onValue)
+            },
+            chars, KeyboardType.Decimal, invalid = !valid, tag = "number-$label",
         )
+        StepButton("+", current < range.endInclusive, "number-$label-plus") { step(step) }
     }
+}
+
+/** The number of decimals of [step] (0.05: 2). */
+private fun decimalsOf(step: Double): Int {
+    var d = 0
+    while (d < 9 && abs(step * 10.0.pow(d) - (step * 10.0.pow(d)).roundToLong()) > 1e-9) d++
+    return d
+}
+
+private fun roundTo(v: Double, decimals: Int): Double {
+    val f = 10.0.pow(decimals)
+    return (v * f).roundToLong() / f
 }
 
 /** A "−"/"+" button of a [NumberField], as high as the field. */

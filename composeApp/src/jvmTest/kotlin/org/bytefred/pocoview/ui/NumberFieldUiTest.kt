@@ -162,10 +162,10 @@ class NumberFieldUiTest {
     }
 
     @Test
-    fun decimalFieldHasNoStepperAndKeepsDecimals() = runComposeUiTest {
+    fun decimalFieldStepsRoundedAndClampedAndKeepsDecimals() = runComposeUiTest {
         val s = state()
         var v by mutableStateOf(1.05)
-        setContent { DecimalField(s, "alpha", v, { v = it }) }
+        setContent { DecimalField(s, "alpha", v, 0.05, 0.0..100.0, { v = it }) }
         onNodeWithTag("number-alpha").performTextReplacement("1.2")
         waitForIdle()
         assertEquals(1.2, v)
@@ -173,7 +173,53 @@ class NumberFieldUiTest {
         onNodeWithTag("number-alpha").performTextReplacement(".")
         waitForIdle()
         assertEquals(1.2, v)
-        assertEquals(0, onAllTags("number-alpha-minus"))
+        // −/+ by the step, rounded to its decimals (no float noise)
+        onNodeWithTag("number-alpha").performTextReplacement("0.1")
+        onNodeWithTag("number-alpha-plus").performClick()
+        onNodeWithTag("number-alpha-plus").performClick()
+        waitForIdle()
+        assertEquals(0.2, v)
+        onNodeWithTag("number-alpha").assertTextEquals("0.2")
+        // out of range: not taken
+        onNodeWithTag("number-alpha").performTextReplacement("200")
+        waitForIdle()
+        assertEquals(0.2, v)
+    }
+
+    @Test
+    fun decimalFieldClampsAtTheEnds() = runComposeUiTest {
+        val s = state()
+        var v by mutableStateOf(0.999)
+        setContent { DecimalField(s, "dT", v, 0.001, 0.0..1.0, { v = it }) }
+        onNodeWithTag("number-dT-plus").performClick()
+        waitForIdle()
+        assertEquals(1.0, v)
+        onNodeWithTag("number-dT-plus").assertIsNotEnabled()
+        onNodeWithTag("number-dT-minus").performClick()
+        waitForIdle()
+        assertEquals(0.999, v)
+    }
+
+    /** bounddiam documents -1 (start diameter): its field takes a minus, and − reaches -1 from 0. */
+    @Test
+    fun boundDiamTakesMinusOne() = runComposeUiTest {
+        val s = state()
+        var v by mutableStateOf(0)
+        setContent { NumberField(s, "bounddiam", v, -1..999_999, { v = it }) }
+        onNodeWithTag("number-bounddiam-minus").performClick()
+        waitForIdle()
+        assertEquals(-1, v)
+        onNodeWithTag("number-bounddiam-minus").assertIsNotEnabled()
+        onNodeWithTag("number-bounddiam").performTextReplacement("5")
+        onNodeWithTag("number-bounddiam").performTextReplacement("-1")
+        waitForIdle()
+        assertEquals(-1, v)
+        // no minus where the range has no negative values
+        var t by mutableStateOf(3)
+        setContent { NumberField(s, "trials", t, PARAM_RANGE, { t = it }) }
+        onNodeWithTag("number-trials").performTextReplacement("-4")
+        waitForIdle()
+        onNodeWithTag("number-trials").assertTextEquals("4")
     }
 
     @Test
