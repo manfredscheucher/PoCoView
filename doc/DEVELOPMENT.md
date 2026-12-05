@@ -27,6 +27,11 @@ literal ports of pyotlib2, which in turn took them from the old pyotlib. The qtv
 (`core/CellHopping.kt`) is a literal port of the qtvis "try to minimize". Keep them literal: when
 something looks odd, check the original first.
 
+Fix that mirrors pyotlib2 (2026-12-05): `minimizeCoords` (even + halve) looped forever when every
+point moved to even coordinates but halving did not lower the bits (the convex 4-gon reaches the
+unit square). pyotlib2 had the same loop; it now counts such a pass as a trial (pyotlib2 commit
+3af7833, kept by 4434192), and `runMinimize` does the same. Test: `MinimizeTerminationTest`.
+
 ## Example point sets
 
 Source files in `composeApp/examples/`: one JSON file per set in a subfolder per group

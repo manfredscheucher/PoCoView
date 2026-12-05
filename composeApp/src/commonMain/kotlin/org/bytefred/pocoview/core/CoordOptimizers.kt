@@ -138,6 +138,10 @@ suspend fun minimizeCoords(
                     best = toPoints(xs, ys, colors)
                     it = 0
                     if (tolerance != 0 && bestBits <= tolerance) break
+                } else {
+                    // halving did not help (e.g. the unit square): count it as a trial, else the
+                    // loop never ends (pyotlib2 commit 3af7833)
+                    it += 1
                 }
             } else {
                 val bits = bitsOf(xs, ys)
