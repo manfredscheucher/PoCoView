@@ -104,6 +104,18 @@ fun App(
                         LayoutMode.PORTRAIT -> false
                         LayoutMode.AUTO -> maxWidth >= WIDE_MIN
                     }
+                    val open = state.openWidgets.toList()
+                    val arrangeNow = when {
+                        wide && maxWidth < MIN_CANVAS + MIN_COLUMN * open.size -> PanelArrangement.SCROLLED
+                        wide -> PanelArrangement.COLUMNS
+                        else -> PanelArrangement.STACKED
+                    }
+                    // a switch is applied one recomposition later, not in this measure pass: a window
+                    // resize across it would dispose the canvas while the scene measures, and the
+                    // popup of an open context menu would then be used after its disposal
+                    // ("RootNodeOwner is already disposed"); in a recomposition it closes cleanly
+                    var arrange by remember { mutableStateOf(arrangeNow) }
+                    LaunchedEffect(arrangeNow) { arrange = arrangeNow }
                     val canvas = @Composable { m: Modifier ->
                         Box(m.focusRequester(focus).focusable()) {
                             // the canvas is composed inside BoxWithConstraints (subcomposition),
@@ -125,11 +137,10 @@ fun App(
                             }
                         }
                     }
-                    val open = state.openWidgets.toList()
                     // the canvas (key null) and the widgets in opening order, with draggable dividers
                     fun panels(canvasWeight: Float): List<SplitPanel<Widget?>> =
                         listOf(SplitPanel<Widget?>(null, canvasWeight, canvas)) + open.map { w -> SplitPanel<Widget?>(w) { m -> column(w, m) } }
-                    if (wide && maxWidth < MIN_CANVAS + MIN_COLUMN * open.size) {
+                    if (arrange == PanelArrangement.SCROLLED) {
                         // too narrow to split: the canvas keeps MIN_CANVAS, the MIN_COLUMN wide
                         // columns right of it scroll horizontally
                         Row(Modifier.fillMaxSize()) {
@@ -143,7 +154,7 @@ fun App(
                                 }
                             }
                         }
-                    } else if (wide) {
+                    } else if (arrange == PanelArrangement.COLUMNS) {
                         // the widgets as columns right of the canvas
                         SplitPane(panels(WIDE_CANVAS_WEIGHT), state.wideWeights, { state.wideWeights = it }, horizontal = true, Modifier.fillMaxSize())
                     } else {
@@ -154,6 +165,18 @@ fun App(
             }
         }
     } }
+}
+
+/** How the canvas and the widgets share the space below the toolbar. */
+private enum class PanelArrangement {
+    /** Landscape, too narrow to split: the canvas at its minimum width, the widget columns scroll. */
+    SCROLLED,
+
+    /** Landscape: the widgets as columns right of the canvas. */
+    COLUMNS,
+
+    /** Portrait: the widgets stacked below the canvas. */
+    STACKED,
 }
 
 /** Escape closes the open menu (the menu bar takes the focus while one is open). */
