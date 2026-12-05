@@ -3,7 +3,8 @@
   "n": 8,
   "colors": 1,
   "group": "Universal point sets",
-  "description": "8-universal set of 8 points (every planar graph on 8 vertices embeds on it) (Fig. 5)",
+  "description": "8-universal set of 8 points (every planar graph on 8 vertices embeds on it)",
+  "note": "Fig. 5 of the paper.",
   "reference": "J. Cardinal, M. Hoffmann, V. Kusters, On universal point sets for planar graphs, J. Graph Algorithms Appl. 19(1) (2015) 529-547, doi:10.7155/jgaa.00374",
   "links": [
     {

@@ -1,0 +1,293 @@
+package org.bytefred.pocoview.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.bytefred.pocoview.core.EXAMPLES
+import org.bytefred.pocoview.core.Example
+import org.bytefred.pocoview.core.ExampleGroup
+import org.bytefred.pocoview.core.ExampleLink
+import org.bytefred.pocoview.core.ExampleSupergroup
+import org.bytefred.pocoview.core.FAMILIES
+import org.bytefred.pocoview.core.OrderTypeFile
+import org.bytefred.pocoview.core.PointSetFamily
+
+/** What is selected in the Examples dialog: a family (generated with n) or a bundled set. */
+sealed interface ExampleChoice {
+    data class Family(val family: PointSetFamily) : ExampleChoice
+    data class Single(val example: Example) : ExampleChoice
+    data class OrderTypes(val file: OrderTypeFile) : ExampleChoice
+}
+
+/**
+ * What the Examples dialog remembers between openings ([AppState.examples]): the expanded nodes
+ * (everything starts collapsed), the selection, the n per family, the open info elements and the
+ * scroll position. Reopening shows the tree exactly as it was left.
+ */
+class ExamplesState {
+    val expanded = mutableStateListOf<String>()
+    var selected by mutableStateOf<ExampleChoice?>(null)
+    val familyN = mutableStateMapOf<String, Int>()
+    /** The chosen order type (1-based) per n. */
+    val orderType = mutableStateMapOf<Int, Int>()
+    /** The leaves whose info is open. */
+    val info = mutableStateListOf<String>()
+    val scroll = ScrollState(0)
+
+    /** Opens or closes a tree node; closing the node that holds the selection clears it (Load is off then). */
+    fun toggle(key: String) {
+        if (key !in expanded) expanded.add(key)
+        else {
+            expanded.remove(key)
+            if (selected?.let { key in treeKeys(it) } == true) selected = null
+        }
+    }
+
+    fun toggleInfo(key: String) {
+        if (key in info) info.remove(key) else info.add(key)
+    }
+}
+
+/** The tree keys of a supergroup and of a group in it. */
+internal fun supergroupKey(sg: ExampleSupergroup) = "SG/" + sg.id
+internal fun groupKey(sg: ExampleSupergroup, g: ExampleGroup) = "G/" + sg.id + "/" + g.id
+internal const val FAMILIES_KEY = "Families"
+
+/** A supergroup with one group shows that group directly (no node that only holds one more node). */
+private val ExampleSupergroup.flat get() = groups.size == 1
+
+/** The keys of the tree nodes that hold [choice]: collapsing one of them hides it. */
+private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
+    is ExampleChoice.Family -> listOf(FAMILIES_KEY)
+    else -> EXAMPLES.supergroups.flatMap { sg ->
+        sg.groups.filter { g ->
+            (choice is ExampleChoice.Single && choice.example in g.examples) ||
+                (choice is ExampleChoice.OrderTypes && choice.file in g.orderTypes)
+        }.flatMap { g -> listOfNotNull(supergroupKey(sg).takeIf { !sg.flat }, groupKey(sg, g)) }
+    }
+}
+
+/** Indentation per tree level. */
+private val INDENT = 16.dp
+
+/**
+ * The bundled sets ([EXAMPLES], groups by what the sets are, a supergroup with one group flattened)
+ * and the generated families, all collapsible, names only. A leaf is a radio button with its short
+ * description; its sources and background are behind its info element. The selected family shows
+ * its n, the selected order type file the number of the order type. Nothing is computed before
+ * Load, which replaces the current set (after "Save changes?", [AppState.leave]). The feedback box
+ * is last: what there is comes first.
+ */
+@Composable
+internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
+    val ex = state.examples
+    val open = ex.expanded
+    var selected by ex::selected
+    // Load is off while the typed n or order type number is not valid
+    var numberOk by remember { mutableStateOf(true) }
+    fun select(choice: ExampleChoice) {
+        if (selected != choice) numberOk = true
+        selected = choice
+    }
+    fun load() {
+        when (val choice = selected) {
+            null -> {}
+            is ExampleChoice.Family -> {
+                val f = choice.family
+                val n = ex.familyN[f.id] ?: DEFAULT_FAMILY_N
+                state.leave { state.loadPoints("${f.id}_n${f.size(n)}", f.generate(n)); close() }
+            }
+            is ExampleChoice.Single -> {
+                val e = choice.example
+                state.leave { state.loadPoints(e.name, e.points, e.properties); close() }
+            }
+            is ExampleChoice.OrderTypes -> {
+                val f = choice.file
+                // the whole file, at the chosen set, so "set i/n" steps through the other order types
+                val i = ex.orderType[f.n] ?: 1
+                state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
+            }
+        }
+    }
+    BigDialog(
+        "Examples",
+        onDismiss = close,
+        buttons = {
+            TextButton(onClick = close) { Text("Cancel") }
+            TextButton(onClick = ::load, enabled = selected != null && numberOk) { Text("Load") }
+        },
+    ) {
+        ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
+            for (sg in EXAMPLES.supergroups) {
+                val level = if (sg.flat) 0 else 1
+                if (!sg.flat) {
+                    val sgKey = supergroupKey(sg)
+                    TreeHeader(sg.title, sgKey in open, depth = 0) { ex.toggle(sgKey) }
+                    HorizontalDivider()
+                    if (sgKey !in open) continue
+                }
+                for (g in sg.groups) {
+                    val key = groupKey(sg, g)
+                    TreeHeader(g.title, key in open, depth = level) { ex.toggle(key) }
+                    HorizontalDivider(Modifier.padding(start = INDENT * level))
+                    if (key !in open) continue
+                    for (e in g.examples) {
+                        val choice = ExampleChoice.Single(e)
+                        val infoKey = "E/" + e.name
+                        TreeLeaf(e.name, e.description, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                        if (infoKey in ex.info) LeafInfo(level + 1, listOfNotNull(e.note, e.reference).joinToString("\n").ifEmpty { null }, e.links)
+                    }
+                    for (f in g.orderTypes) {
+                        val choice = ExampleChoice.OrderTypes(f)
+                        val infoKey = "O/" + f.file
+                        TreeLeaf("n = ${f.n} (${f.sets.size})", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                        if (infoKey in ex.info) LeafInfo(level + 1, "All ${f.sets.size} order types of ${f.n} points (Graz order type database).", f.links)
+                        if (selected == choice) OrderTypeChooser(state, f, level + 1, ex.orderType[f.n] ?: 1, { numberOk = it }) {
+                            ex.orderType[f.n] = it
+                        }
+                    }
+                }
+            }
+            TreeHeader(FAMILIES_KEY, FAMILIES_KEY in open, depth = 0) { ex.toggle(FAMILIES_KEY) }
+            HorizontalDivider()
+            if (FAMILIES_KEY in open) for (f in FAMILIES) {
+                val choice = ExampleChoice.Family(f)
+                val infoKey = "F/" + f.id
+                TreeLeaf(f.name, f.description, 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                if (infoKey in ex.info) LeafInfo(1, f.details, f.references.map { ExampleLink(it.text, it.url ?: "", null) })
+                if (selected == choice) Row(Modifier.padding(start = INDENT + LEAF_TEXT_START, bottom = 8.dp)) {
+                    NumberField(state, "n", ex.familyN[f.id] ?: DEFAULT_FAMILY_N, 1..f.maxN, { ex.familyN[f.id] = it }, onValid = { numberOk = it })
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            FeedbackBox("Know a set that belongs here, or have general feedback?")
+        }
+    }
+}
+
+private const val DEFAULT_FAMILY_N = 16
+
+/** Where a leaf's text starts, relative to its depth's indentation (after the radio button). */
+private val LEAF_TEXT_START = 56.dp
+
+/**
+ * A clickable, expand/collapse tree node with a drawn arrow (no glyph: the web font lacks them);
+ * the top level ([depth] 0) has the larger titleLarge font.
+ */
+@Composable
+private fun TreeHeader(label: String, open: Boolean, depth: Int, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .clickable { onToggle() }
+            .padding(start = INDENT * depth)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TreeArrow(open)
+        Text(
+            label,
+            style = if (depth == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+    }
+}
+
+/** A triangle pointing right (collapsed) or down (expanded), as ArrView's and RotSysView's. */
+@Composable
+private fun TreeArrow(open: Boolean) {
+    val color = MaterialTheme.colorScheme.onSurface
+    Canvas(Modifier.size(12.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            if (open) {
+                moveTo(0.05f * w, 0.25f * h)
+                lineTo(0.95f * w, 0.25f * h)
+                lineTo(0.5f * w, 0.85f * h)
+            } else {
+                moveTo(0.25f * w, 0.05f * h)
+                lineTo(0.85f * w, 0.5f * h)
+                lineTo(0.25f * w, 0.95f * h)
+            }
+            close()
+        }
+        drawPath(path, color)
+    }
+}
+
+/**
+ * A leaf: a radio button (a click selects it), the name, its one-line [summary] below, and the info
+ * element at the right end.
+ */
+@Composable
+private fun TreeLeaf(
+    name: String, summary: String?, depth: Int, selected: Boolean, infoOpen: Boolean, onInfo: () -> Unit, onSelect: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .padding(start = INDENT * depth, end = 8.dp)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge)
+            summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Spacer(Modifier.width(8.dp))
+        InfoIcon(infoOpen, onInfo, "info-$name")
+    }
+}
+
+/** The open info of a leaf at [depth]: [text], then its sources (one per line, each URL once). */
+@Composable
+private fun LeafInfo(depth: Int, text: String?, links: List<ExampleLink>) {
+    InfoText(text, Modifier.padding(start = INDENT * depth + LEAF_TEXT_START, end = 8.dp, bottom = 4.dp)) {
+        for (l in links.distinctBy { it.title + it.url }) {
+            if (l.url.isEmpty()) Text(l.title, style = MaterialTheme.typography.labelSmall)
+            else LinkText(l.title, l.url, MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+/** Which order type of the selected file to load: "order type: − [17] + of 135". */
+@Composable
+private fun OrderTypeChooser(
+    state: AppState, f: OrderTypeFile, depth: Int, index: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
+) {
+    val count = f.sets.size
+    Row(Modifier.padding(start = INDENT * depth + LEAF_TEXT_START, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        NumberField(state, "order type", index, 1..count, onIndex, onValid = onValid)
+        Text(" of $count", style = MaterialTheme.typography.bodyMedium)
+    }
+}

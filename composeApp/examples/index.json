@@ -3,7 +3,6 @@
     {
       "id": "database",
       "title": "Database",
-      "description": "All order types of 3 to 7 points.",
       "groups": [
         {
           "id": "order-types",
@@ -66,7 +65,6 @@
     {
       "id": "extremal",
       "title": "Extremal point sets",
-      "description": "Sets from the literature that are extremal for a problem.",
       "groups": [
         {
           "id": "holes",
@@ -123,26 +121,13 @@
             "singletons/universal/n7-c1-7-universal.json",
             "singletons/universal/n8-c1-8-universal.json",
             "singletons/universal/n9-c1-9-universal.json",
-            "singletons/universal/n10-c1-10-universal.json"
-          ]
-        },
-        {
-          "id": "misc",
-          "title": "Miscellaneous",
-          "files": [
+            "singletons/universal/n10-c1-10-universal.json",
             "singletons/misc/n9-c1-universal-for-n6.json",
             "singletons/misc/n12-c1-11-universal.json",
             "singletons/misc/n17-c1-universal-4-connected-k11-17.json"
           ]
         }
       ]
-    }
-  ],
-  "links": [
-    {
-      "title": "PoSeZo (Point Set Zoo)",
-      "url": "https://www.eurogiga-compose.eu/posezo.php",
-      "description": "Collection of interesting point sets and families, by the members of the EuroGIGA project ComPoSe"
     }
   ]
 }

@@ -15,13 +15,12 @@ class ExamplesTest {
         assertEquals(
             listOf(
                 "Holes and convex gons" to 9, "Crossing number" to 2, "Bicolored sets" to 6,
-                "Crossing families" to 5, "Universal point sets" to 6, "Miscellaneous" to 3,
+                "Crossing families" to 5, "Universal point sets" to 9,
             ),
             extremal.groups.map { it.title to it.examples.size },
         )
         assertTrue(extremal.groups.all { it.orderTypes.isEmpty() })
         for (g in catalog.groups) for (e in g.examples) assertEquals(g.title, e.group, e.name)
-        assertEquals(listOf("PoSeZo (Point Set Zoo)"), catalog.links.map { it.title })
         val n13 = catalog.examples.first { it.name == "n13-c1-min-convex-3-4-5-holes" }
         assertEquals(
             listOf("https://scheucher.dev/files/theses/bachelors_thesis_2013.pdf",
@@ -52,7 +51,13 @@ class ExamplesTest {
         val link = """"links": [{"title": "site", "url": "https://example.org"}]"""
         val sgLinks = """{"supergroups": [{"id": "s", "title": "S", $link, "groups": []}]}"""
         val gLinks = """{"supergroups": [{"id": "s", "title": "S", "groups": [{"id": "g", "title": "G", $link, "files": []}]}]}"""
-        for (index in listOf(sgLinks, gLinks)) assertFailsWith<FormatException> { parseIndex(index, emptyMap(), emptyMap()) }
+        // nor top-level links (Help > Further reading) or descriptions (groups are named only)
+        val topLinks = """{"supergroups": [], $link}"""
+        val sgDescription = """{"supergroups": [{"id": "s", "title": "S", "description": "d", "groups": []}]}"""
+        val gDescription = """{"supergroups": [{"id": "s", "title": "S", "groups": [{"id": "g", "title": "G", "description": "d", "files": []}]}]}"""
+        for (index in listOf(sgLinks, gLinks, topLinks, sgDescription, gDescription)) {
+            assertFailsWith<FormatException>(index) { parseIndex(index, emptyMap(), emptyMap()) }
+        }
         // a .json set has its links in its own file, not in its index entry
         val set = """{"name": "n3-c1-t", "description": "d", "group": "G", "points": [[0, 0], [1, 0], [0, 1]]}"""
         val jsonEntry = """{"supergroups": [{"id": "s", "title": "S", "groups": [{"id": "g", "title": "G", "files": [{"file": "t.json", $link}]}]}]}"""
@@ -73,15 +78,12 @@ class ExamplesTest {
     @Test
     fun indexSchema() {
         val set = """{"name": "n3-c1-t", "description": "d", "group": "G", "points": [[0, 0], [1, 0], [0, 1]]}"""
-        val index = """{"supergroups": [{"id": "s", "title": "S", "description": "about S",
+        val index = """{"supergroups": [{"id": "s", "title": "S",
             "groups": [{"id": "g", "title": "G", "files": ["a/t.json", {"file": "b/otypes03.b08", "links": [{"title": "site", "url": "https://example.org"}]}]},
             {"id": "h", "title": "H", "files": []}]}]}"""
         val c = parseIndex(index, mapOf("a/t.json" to set), mapOf("b/otypes03.b08" to "000080ff00ff"))
         val sg = c.supergroups.single()
-        assertEquals("about S", sg.description)
-        assertEquals(emptyList(), c.links)
         val g = sg.groups.first()
-        assertEquals(null, g.description)
         assertEquals(listOf("n3-c1-t"), g.examples.map { it.name })
         assertEquals(listOf(3), g.orderTypes.map { it.n })
         assertEquals(listOf("site"), g.orderTypes.single().links.map { it.title })

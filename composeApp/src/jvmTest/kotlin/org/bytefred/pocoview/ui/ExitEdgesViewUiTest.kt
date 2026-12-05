@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -131,15 +132,15 @@ class ExitEdgesViewUiTest {
         turnOn(s)
         val before = s.points
         val at = empty(s, view)
-        // first time: a dialog, no point
+        // first time: a notice above the canvas, no point
         onNodeWithTag("canvas").performMouseInput { rightClick(at) }
         waitForIdle()
         onNodeWithText("Add point here").performClick()
         waitForIdle()
-        onNodeWithText("Points cannot be added here").assertExists()
-        onNodeWithText("OK").performClick()
+        onNodeWithTag("notice-text").assertTextEquals(EXIT_ADD_NOTICE)
+        onNodeWithTag("notice-close").performClick()
         waitForIdle()
-        onNodeWithText("Points cannot be added here").assertDoesNotExist()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
         assertEquals(before, s.points)
         assertFalse(s.exitAddNoticeOff)
         // again, now "Don't show again"
@@ -147,18 +148,18 @@ class ExitEdgesViewUiTest {
         waitForIdle()
         onNodeWithText("Add point here").performClick()
         waitForIdle()
-        onNode(isToggleable() and hasAnySibling(hasText("Don't show again"))).performClick()
-        onNodeWithText("OK").performClick()
+        onNodeWithTag("notice-dont-show").performClick()
         waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
         assertTrue(s.exitAddNoticeOff)
         assertEquals("off", loadPref(EXIT_ADD_NOTICE_PREF))
         assertEquals(before, s.points)
-        // from now on the entry is disabled: no dialog, no point
+        // from now on the entry is disabled: no notice, no point
         onNodeWithTag("canvas").performMouseInput { rightClick(at) }
         waitForIdle()
         onNodeWithText("Add point here (not in the exit edges view)").assertIsNotEnabled().performClick()
         waitForIdle()
-        onNodeWithText("Points cannot be added here").assertDoesNotExist()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
         assertEquals(before, s.points)
         // remembered
         assertTrue(AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default)).exitAddNoticeOff)

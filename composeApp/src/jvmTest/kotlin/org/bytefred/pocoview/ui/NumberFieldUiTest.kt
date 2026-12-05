@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
@@ -118,10 +120,8 @@ class NumberFieldUiTest {
     fun orderTypeIsPickedWithTheNumberFieldAndLoadsTheWholeFile() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
-        onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Order types").performScrollTo().performClick()
         onNodeWithText("n = 7 (135)").performScrollTo().performClick()
-        onNodeWithText("Order type database").performScrollTo()
         val field = onNodeWithTag("number-order type")
         val minus = onNodeWithTag("number-order type-minus")
         val plus = onNodeWithTag("number-order type-plus")
@@ -153,7 +153,7 @@ class NumberFieldUiTest {
         assertEquals(16, s.setIndex)
         assertEquals(file.sets[16], s.points)
         assertEquals("otypes07 · set 17/135", s.title)
-        onNodeWithText("Showing set 17 of 135", substring = true).assertExists()
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(135))
         // the other order types of the file stay reachable with set i/n
         s.showSet(17)
         waitForIdle()
@@ -189,6 +189,21 @@ class NumberFieldUiTest {
         onNodeWithTag("number-Max. widgets").performTextReplacement("9")
         waitForIdle()
         assertEquals(4, v)
+    }
+
+    /** Reset of an optimizer box shows the reset value, also when the value itself did not change. */
+    @Test
+    fun resetRestoresAnInvalidField() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, DialogKind.NONE) }
+        if (Widget.OPTIMIZE !in s.openWidgets) runOnIdle { s.toggleWidget(Widget.OPTIMIZE) }
+        val trials = onAllNodes(hasTestTag("number-trials"))[0]
+        trials.performTextReplacement("")
+        waitForIdle()
+        assertEquals(10, s.minimizeSettings.trials)
+        onAllNodes(hasText("Reset") and hasClickAction())[0].performClick()
+        waitForIdle()
+        onAllNodes(hasTestTag("number-trials"))[0].assertTextEquals("10")
     }
 
     private fun SemanticsNodeInteractionsProvider.onAllTags(tag: String) =

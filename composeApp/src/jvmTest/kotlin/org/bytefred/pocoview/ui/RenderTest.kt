@@ -108,7 +108,7 @@ class RenderTest {
     fun examplesDialogKeepsItsStateWhenReopened() {
         val s = state()
         val ex = s.examples
-        ex.expanded += listOf("Families", "SG/extremal", "Links")
+        ex.expanded += listOf("Families", "SG/extremal")
         val family = ExampleChoice.Family(FAMILIES.first())
         ex.selected = family
         ex.familyN[family.family.id] = 7

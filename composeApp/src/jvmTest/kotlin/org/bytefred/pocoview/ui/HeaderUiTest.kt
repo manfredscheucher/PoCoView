@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -68,14 +69,23 @@ class HeaderUiTest {
     }
 
     @Test
-    fun welcomeSaysWhatPoCoViewIsFor() = runComposeUiTest {
-        setContent { App(state(), DialogKind.WELCOME) }
-        onNodeWithText(
-            "PoCoView is a viewer for point sets in the plane. Change a point set by dragging points and " +
-                "explore and visualize its combinatorial properties.",
-        ).assertIsDisplayed()
-        onNodeWithText("Examples").assertIsDisplayed()
-        onNodeWithText("Start").assertIsDisplayed()
-        assertTrue(helpText(HelpPage.GENERAL).first().startsWith(WELCOME_TEXT))
+    fun welcomeIsANoticeWithExamples() = runComposeUiTest {
+        val s = state()
+        setContent { App(s) }
+        onNodeWithTag("notice-text").assertTextEquals(WELCOME_NOTICE)
+        onNodeWithTag("notice-action").assertTextEquals("Examples").performClick()
+        waitForIdle()
+        // the Examples dialog is open, the notice closed
+        onNodeWithText("Load").assertIsDisplayed()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+    }
+
+    @Test
+    fun welcomeDontShowAgainIsRemembered() = runComposeUiTest {
+        setContent { App(state()) }
+        onNodeWithTag("notice-dont-show").performClick()
+        waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+        assertEquals("off", loadPref(WELCOME_PREF))
     }
 }

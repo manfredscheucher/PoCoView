@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
+import kotlin.math.roundToLong
+import kotlin.random.Random
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,15 +25,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.bytefred.pocoview.core.ALL_PROPERTIES
-import org.bytefred.pocoview.core.centeredPoints
-import org.bytefred.pocoview.core.isGeneralPosition
 import org.bytefred.pocoview.core.COORD_LIMIT
 import org.bytefred.pocoview.core.CellHopMinimizer
 import org.bytefred.pocoview.core.CellHopParams
-import org.bytefred.pocoview.core.FormatException
-import org.bytefred.pocoview.core.PROPERTY_SEARCH_FLOWS
 import org.bytefred.pocoview.core.ExportFormat
+import org.bytefred.pocoview.core.FormatException
 import org.bytefred.pocoview.core.Orientations
+import org.bytefred.pocoview.core.PROPERTY_SEARCH_FLOWS
 import org.bytefred.pocoview.core.PropertyDef
 import org.bytefred.pocoview.core.PropertyResult
 import org.bytefred.pocoview.core.PropertySearchFlow
@@ -39,11 +41,13 @@ import org.bytefred.pocoview.core.Snap
 import org.bytefred.pocoview.core.Ticker
 import org.bytefred.pocoview.core.beautify2Coords
 import org.bytefred.pocoview.core.bitsOf
+import org.bytefred.pocoview.core.centeredPoints
 import org.bytefred.pocoview.core.collinearPoints
 import org.bytefred.pocoview.core.exitEdgeWitnesses
 import org.bytefred.pocoview.core.exportPointSets
 import org.bytefred.pocoview.core.importPointSets
 import org.bytefred.pocoview.core.inRange
+import org.bytefred.pocoview.core.isGeneralPosition
 import org.bytefred.pocoview.core.minimizeCoords
 import org.bytefred.pocoview.core.minimizeIntegerCoordinates
 import org.bytefred.pocoview.core.minimizePatternSearch
@@ -54,10 +58,6 @@ import org.bytefred.pocoview.core.readText
 import org.bytefred.pocoview.core.sameOrderTypeAfterMove
 import org.bytefred.pocoview.core.saveFileName
 import org.bytefred.pocoview.core.snapWithRefinement
-import kotlin.math.roundToLong
-import kotlin.random.Random
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /** Minimize methods (M); both keep the labeled order type. */
 enum class MinimizeMethod(val label: String) {
@@ -263,10 +263,9 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
      */
     var exitEdges by mutableStateOf<List<Pair<Int, Int>>>(emptyList())
         private set
-    /** "Add point here" in the exit edges view: the dialog that explains why not is open. */
-    var exitAddNotice by mutableStateOf(false)
-    /** "Don't show again" of that dialog: the entry is then just disabled. */
+    /** "Don't show again" of the notice of "Add point here" in the exit edges view: the entry is then disabled. */
     var exitAddNoticeOff by mutableStateOf(loadPref(EXIT_ADD_NOTICE_PREF) == "off")
+        private set
     var showLabels by mutableStateOf(true)
     var fixOrderType by mutableStateOf(false)
     /** Display widget "Snap with grid refinement": a dropped point snaps into the aimed cell, doubling coordinates if needed ("Add point here" always does). */
@@ -283,11 +282,36 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     /** The file name for the toolbar status, with "set i/n" when the file holds several sets. */
     val title: String get() = if (sets.size > 1) "$fileName · set ${setIndex + 1}/${sets.size}" else fileName
 
-    /**
-     * Set to the number of sets when loaded content holds more than one set (null otherwise),
-     * so the UI can tell the user; the UI clears it (sets it to null) after showing it.
-     */
-    var loadedSetsNotice by mutableStateOf<Int?>(null)
+    /** The notice shown in the bar above the canvas ([NoticeBar]), or null. */
+    var notice by mutableStateOf<Notice?>(null)
+        private set
+
+    /** Shows [text] in the notice bar unless [off]; its "Don't show again" calls [turnOff]. */
+    fun notify(text: String, off: Boolean, action: Pair<String, () -> Unit>? = null, turnOff: () -> Unit) {
+        if (!off) notice = Notice(text, turnOff, action)
+    }
+
+    /** Closes the notice; [dontShowAgain] turns that kind of notice off. */
+    fun closeNotice(dontShowAgain: Boolean = false) {
+        if (dontShowAgain) notice?.turnOff?.invoke()
+        notice = null
+    }
+
+    /** "Add point here" in the exit edges view: the notice that says why nothing is added. */
+    fun exitAddNotice() = notify(EXIT_ADD_NOTICE, exitAddNoticeOff) {
+        exitAddNoticeOff = true
+        savePref(EXIT_ADD_NOTICE_PREF, "off")
+    }
+
+    /** Closes the notice of "Add point here" in the exit edges view (once the view is off it is stale). */
+    fun dropExitAddNotice() {
+        if (notice?.text == EXIT_ADD_NOTICE) notice = null
+    }
+
+    /** The notice at start, unless turned off or another notice is shown; its button runs [showExamples]. */
+    fun welcomeNotice(showExamples: () -> Unit) = notify(WELCOME_NOTICE, loadPref(WELCOME_PREF) == "off" || notice != null, "Examples" to showExamples) {
+        savePref(WELCOME_PREF, "off")
+    }
 
     /** The status message (see [showInfo] and [showNote]). */
     var status by mutableStateOf<StatusMessage?>(null)
@@ -754,7 +778,9 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         savedSets = loaded
         requestFit()
         showInfo("Loaded $name: ${loaded.size} set(s), n=${loaded[0].size}")
-        loadedSetsNotice = loaded.size.takeIf { it > 1 }
+        // a notice about what was shown before is stale now
+        notice = null
+        if (loaded.size > 1) notify(setsNotice(loaded.size), loadPref(SETS_NOTICE_PREF) == "off") { savePref(SETS_NOTICE_PREF, "off") }
     }
 
     /**
@@ -861,6 +887,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     fun changeExitEdgesOnly(on: Boolean) {
         exitEdgesOnly = on
+        if (!on) dropExitAddNotice()
         updateExitEdges()
     }
 

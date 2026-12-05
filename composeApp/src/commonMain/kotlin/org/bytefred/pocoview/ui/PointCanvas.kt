@@ -48,15 +48,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
-import org.bytefred.pocoview.core.ALL_PROPERTIES
-import org.bytefred.pocoview.core.Pt
-import org.bytefred.pocoview.core.Shape
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import org.bytefred.pocoview.core.ALL_PROPERTIES
+import org.bytefred.pocoview.core.Pt
+import org.bytefred.pocoview.core.Shape
 
 /** World (data coordinates, y up) <-> screen (pixels, y down): screen = origin + (x, -y) * scale. */
 class ViewTransform {
@@ -398,12 +398,12 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
                             DropdownMenuItem(text = { Text("Select") }, onClick = { menu = null; st.select(i) })
                             DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = null; st.deletePoint(i) })
                         } else if (st.exitEdgesView) {
-                            // no cells in the exit edges view: a dialog says why, or (once it is
+                            // no cells in the exit edges view: a notice says why, or (once it is
                             // turned off) the entry is disabled
                             val off = st.exitAddNoticeOff
                             DropdownMenuItem(
                                 text = { Text(if (off) "Add point here (not in the exit edges view)" else "Add point here") },
-                                onClick = { menu = null; st.exitAddNotice = true },
+                                onClick = { menu = null; st.exitAddNotice() },
                                 enabled = !off,
                             )
                         } else {

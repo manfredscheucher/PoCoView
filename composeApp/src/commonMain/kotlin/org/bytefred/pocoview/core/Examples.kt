@@ -17,12 +17,12 @@ data class Example(
 
 /**
  * A top-level node of the examples tree (composeApp/examples/index.json, "supergroups"): e.g. "Database" or
- * "Extremal point sets". [id] is unique among the supergroups. No links: they belong to the sets.
+ * "Extremal point sets"; one with a single group shows that group directly. [id] is unique among the
+ * supergroups. No description and no links: names only, the sources belong to the sets.
  */
 data class ExampleSupergroup(
     val id: String,
     val title: String,
-    val description: String?,
     val groups: List<ExampleGroup>,
 )
 
@@ -33,12 +33,11 @@ data class ExampleSupergroup(
 data class ExampleGroup(
     val id: String,
     val title: String,
-    val description: String? = null,
     val examples: List<Example> = emptyList(),
     val orderTypes: List<OrderTypeFile> = emptyList(),
 )
 
-/** A link shown with the examples: a source of a set, or a general link (collections). */
+/** A source of a set, shown behind its info element. */
 data class ExampleLink(val title: String, val url: String, val description: String?)
 
 /**
@@ -47,8 +46,8 @@ data class ExampleLink(val title: String, val url: String, val description: Stri
  */
 data class OrderTypeFile(val n: Int, val file: String, val sets: List<List<Pt>>, val links: List<ExampleLink> = emptyList())
 
-/** Everything bundled: the supergroups with their groups, and the general links. */
-data class ExampleCatalog(val supergroups: List<ExampleSupergroup>, val links: List<ExampleLink>) {
+/** Everything bundled: the supergroups with their groups (general links are in Help > Further reading). */
+data class ExampleCatalog(val supergroups: List<ExampleSupergroup>) {
     val groups: List<ExampleGroup> get() = supergroups.flatMap { it.groups }
     /** All bundled single sets, in index order. */
     val examples: List<Example> get() = groups.flatMap { it.examples }
@@ -69,7 +68,7 @@ fun loadExamples(): ExampleCatalog = parseIndex(GeneratedExamples.INDEX, Generat
  * groups are rejected: sources belong to the sets.
  */
 fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<String, String>): ExampleCatalog {
-    val o = parseJson(index).asObject("index.json")
+    val o = parseJson(index).asObject("index.json").noLinks("index.json")
     val supergroups = o.list("supergroups", "index.json").map { s ->
         val sg = s.asObject("index.json supergroup").noLinks("index.json supergroup")
         val groups = sg.list("groups", "index.json supergroup").map { g ->
@@ -90,7 +89,6 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
             ExampleGroup(
                 id = gr.string("id", "index.json group"),
                 title = gr.string("title", "index.json group"),
-                description = gr.optString("description", "index.json group"),
                 examples = entries.filter { it.first.endsWith(".json") }.map { (file, _) ->
                     parseExample(files[file] ?: throw FormatException("index.json: $file is not bundled"), file)
                 },
@@ -104,15 +102,18 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
         }
         val id = sg.string("id", "index.json supergroup")
         groups.groupBy { it.id }.forEach { (gid, l) -> if (l.size > 1) throw FormatException("index.json: group id '$gid' twice in '$id'") }
-        ExampleSupergroup(id, sg.string("title", "index.json supergroup"), sg.optString("description", "index.json supergroup"), groups)
+        ExampleSupergroup(id, sg.string("title", "index.json supergroup"), groups)
     }
     supergroups.groupBy { it.id }.forEach { (id, l) -> if (l.size > 1) throw FormatException("index.json: supergroup id '$id' twice") }
-    return ExampleCatalog(supergroups, links(o, "index.json"))
+    return ExampleCatalog(supergroups)
 }
 
-/** [this], if it has no "links" (supergroups and groups: sources belong to the sets). */
-private fun Map<String, Any?>.noLinks(file: String): Map<String, Any?> =
-    if ("links" in this) throw FormatException("$file: no \"links\" here, they belong to the sets") else this
+/** [this], if it has no "links" (sources belong to the sets) and no "description" (groups are named only). */
+private fun Map<String, Any?>.noLinks(file: String): Map<String, Any?> = when {
+    "links" in this -> throw FormatException("$file: no \"links\" here, they belong to the sets")
+    "description" in this -> throw FormatException("$file: no \"description\" here, groups are named only")
+    else -> this
+}
 
 /** The optional "links" array of [o]. */
 private fun links(o: Map<String, Any?>, file: String): List<ExampleLink> =

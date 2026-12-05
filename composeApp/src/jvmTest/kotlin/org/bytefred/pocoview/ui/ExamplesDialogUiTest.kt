@@ -18,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import org.bytefred.pocoview.core.EXAMPLES
 import org.bytefred.pocoview.core.FAMILIES
 import org.bytefred.pocoview.core.HortonFamily
+import org.bytefred.pocoview.core.familyGenerations
 import org.bytefred.pocoview.core.SquaredHortonFamily
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -43,8 +44,8 @@ class ExamplesDialogUiTest {
         onNodeWithText(FAMILIES.first().name).performClick()
         load.assertIsEnabled()
         // collapsing another group keeps the selection
-        onNodeWithText("Links").performClick()
-        onNodeWithText("Links").performClick()
+        onNodeWithText("Order types").performClick()
+        onNodeWithText("Order types").performClick()
         load.assertIsEnabled()
         onNodeWithText("Families").performClick()
         load.assertIsNotEnabled()
@@ -58,42 +59,38 @@ class ExamplesDialogUiTest {
         ex.toggle("SG/extremal")
         ex.toggle("G/extremal/holes")
         ex.selected = choice
-        ex.toggle("SG/database")
+        ex.toggle(FAMILIES_KEY)
         assertEquals(choice, ex.selected)
         ex.toggle("SG/extremal")
         assertNull(ex.selected)
         // the inner node stays open, so reopening the outer one shows it as it was
-        assertEquals(setOf("G/extremal/holes", "SG/database"), ex.expanded.toSet())
+        assertEquals(setOf("G/extremal/holes", FAMILIES_KEY), ex.expanded.toSet())
     }
 
     @Test
-    fun supergroupsAndGroupsWithClicks() = runComposeUiTest {
+    fun namedGroupsOnlyOrderTypesOnTopFeedbackLast() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
         val load = onNodeWithText("Load")
-        // all collapsed: the supergroups, Families and Links, no groups
-        for (t in listOf("Database", "Extremal point sets", "Families", "Links")) onNodeWithText(t).assertExists()
+        // all collapsed: the database's one group directly, the extremal sets, the families; no links node
+        for (t in listOf("Order types", "Extremal point sets", "Families")) onNodeWithText(t).assertExists()
+        for (t in listOf("Database", "Links", "PoSeZo (Point Set Zoo)")) onNodeWithText(t).assertDoesNotExist()
+        assertAbove(onNodeWithText("Families"), onNodeWithText("Know a set that belongs here", substring = true))
         onNodeWithText("Holes and convex gons").assertDoesNotExist()
         onNodeWithText("Extremal point sets").performClick()
-        onNodeWithText("Sets from the literature that are extremal for a problem.").assertExists()
         onNodeWithText("Bicolored sets").performScrollTo().performClick()
         onNodeWithText("n8-c2-no-monochromatic-3-hole").performScrollTo().performClick()
         load.assertIsEnabled()
         // collapsing the group of the selection clears it
         onNodeWithText("Bicolored sets").performScrollTo().performClick()
         load.assertIsNotEnabled()
-        onNodeWithText("Bicolored sets").performClick()
-        onNodeWithText("n8-c2-no-monochromatic-3-hole").performScrollTo().performClick()
-        // the database: description (no link: the order type files have it), one group with the order type files
-        onNodeWithText("Database").performScrollTo().performClick()
-        onNodeWithText("All order types of 3 to 7 points.").assertExists()
-        load.assertIsEnabled()
         onNodeWithText("Order types").performScrollTo().performClick()
-        onNodeWithText("Order type database").assertDoesNotExist()
         onNodeWithText("n = 5 (3)").performScrollTo().performClick()
-        // the selected file: description, chooser, then its source
-        assertAbove(onNodeWithText("Order types of 5 points (Graz order type database)"), onNodeWithTag("number-order type"))
-        assertAbove(onNodeWithTag("number-order type"), onNodeWithText("Order type database"))
+        // the selected file: its chooser; the source only behind the info element
+        onNodeWithTag("number-order type").assertExists()
+        onNodeWithText("Order type database").assertDoesNotExist()
+        onNodeWithTag("info-n = 5 (3)").performClick()
+        onNodeWithText("Order type database").performScrollTo().assertExists()
         load.performClick()
         waitForIdle()
         assertEquals(3, s.sets.size)
@@ -114,16 +111,16 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun aSetShowsItsSourcesLast() = runComposeUiTest {
+    fun aSetShowsItsDescriptionAndItsSourcesBehindInfo() = runComposeUiTest {
         setContent { App(state(), DialogKind.EXAMPLES) }
         onNodeWithText("Extremal point sets").performClick()
         onNodeWithText("Holes and convex gons").performScrollTo().performClick()
-        // groups show no links
-        onNodeWithText("PoSeZo entry").assertDoesNotExist()
-        onNodeWithText("n13-c1-min-convex-3-4-5-holes").performScrollTo().performClick()
         val e = EXAMPLES.examples.first { it.name == "n13-c1-min-convex-3-4-5-holes" }
-        // description, note, reference, then the links in file order
-        val order = listOf(e.description, e.note!!, e.reference!!) + e.links.map { it.title }
+        onNodeWithText(e.description).performScrollTo().assertExists()
+        onNodeWithText(e.links.first().title).assertDoesNotExist()
+        onNodeWithTag("info-${e.name}").performScrollTo().performClick()
+        // note and reference, then the links in file order
+        val order = listOf(e.note!! + "\n" + e.reference!!) + e.links.map { it.title }
         for ((a, b) in order.zipWithNext()) assertAbove(onNodeWithText(a), onNodeWithText(b))
     }
 
@@ -140,13 +137,18 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun aFamilyShowsItsReferencesLast() = runComposeUiTest {
+    fun familiesConvexFirstReferencesBehindInfo() = runComposeUiTest {
         setContent { App(state(), DialogKind.EXAMPLES) }
         onNodeWithText("Families").performClick()
-        val f = FAMILIES.first { it.references.isNotEmpty() }
+        assertEquals("Convex position", FAMILIES.first().name)
+        assertAbove(onNodeWithText("Convex position"), onNodeWithText(HortonFamily.name))
+        val f = HortonFamily
         onNodeWithText(f.name).performClick()
-        assertAbove(onNodeWithText(f.description), onNodeWithTag("number-n"))
-        assertAbove(onNodeWithTag("number-n"), onNodeWithText(f.references.first().text, substring = true))
+        onNodeWithText(f.description).assertExists()
+        onNodeWithTag("number-n").assertExists()
+        onNodeWithText(f.references.first().text).assertDoesNotExist()
+        onNodeWithTag("info-${f.name}").performClick()
+        onNodeWithText(f.references.first().text).performScrollTo().assertExists()
     }
 
     /** Choosing a family or changing its n computes nothing (Horton was slow to select); only Load generates. */
@@ -155,14 +157,29 @@ class ExamplesDialogUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
         onNodeWithText("Families").performClick()
-        val before = HortonFamily.doublings
+        val before = familyGenerations
         for (f in FAMILIES) {
             onNodeWithText(f.name).performScrollTo().performClick()
             onNodeWithTag("number-n-plus").performScrollTo().performClick()
             onNodeWithTag("number-n-minus").performClick()
             waitForIdle()
         }
-        assertEquals(before, HortonFamily.doublings)
+        assertEquals(before, familyGenerations)
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals(before + 1, familyGenerations)
+    }
+
+    @Test
+    fun anInvalidNumberDoesNotBlockAnotherChoice() = runComposeUiTest {
+        setContent { App(state(), DialogKind.EXAMPLES) }
+        val load = onNodeWithText("Load")
+        onNodeWithText("Families").performClick()
+        onNodeWithText(HortonFamily.name).performClick()
+        onNodeWithTag("number-n").performTextReplacement("0")
+        load.assertIsNotEnabled()
+        onNodeWithText(FAMILIES.first().name).performClick()
+        load.assertIsEnabled()
     }
 
     /** [a] is drawn above [b]. */

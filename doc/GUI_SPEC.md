@@ -15,6 +15,38 @@ Requests and decisions about the GUI. Newest first.
   border is red otherwise and the dialog action (Generate, Load) is off; −/+ clamp into the range.
   Parameters without a range of their own use 0..999999. Decimal parameters (alpha, acceleration,
   T0, dT) use the same field without −/+ (`DecimalField`).
+- UI conventions shared by all of Manfred's apps (coordinator file, 2026-12-05): examples grouped
+  by what they are, names and one short line, sources only behind the info element; one info
+  element; notices in a bar; ktoy number fields; short texts; mouse and touch.
+- Notices: one reusable `NoticeBar` (as ArrView's, same look: tertiary container, one line, an
+  optional action button, "Don't show again", a drawn close cross: the web font has no ✕ glyph) between the toolbar and the canvas; it blocks
+  nothing. Dialog audit (fresh reviewer): purely informational were the Welcome dialog, "N point sets
+  loaded" and "Points cannot be added here"; all three are now notices, with their old pref keys
+  (`welcome`, `setsNotice`, `exitEdgesAddNotice`) so a "Don't show again" from before still holds.
+  The Welcome notice keeps an "Examples" button. After "Don't show again" of the exit edges notice the
+  canvas menu shows "Add point here (not in the exit edges view)" disabled. A load closes a stale
+  notice. Kept as dialogs: Save changes? (data loss), Save file (format decision), the tools the user
+  opens (Examples, Import, Export, Random, Select properties), Help and About (reading pages), Error
+  (a bar would be hidden behind an open Import dialog), and the progress dialog with Abort (not
+  informational; whether it should become non-modal is left to Manfred).
+- Info element: `InfoIcon` (20 dp circled "i") + `InfoText` (the text inline below the item), or
+  `MoreInfo` (a "More info" text button) where there is room; never a dialog. The Display widget's
+  two (i) (Exit edges only, Snap with grid refinement) and every Examples leaf use it; Help paragraphs
+  use "More info".
+- Less text: every Help paragraph is one or two short sentences, the theory behind "More info"
+  (`HelpPara.more`); HelpClaimsTest checks both parts. Welcome, About and the (i) texts shortened.
+  New Help page "Further reading", one line each: order type database, PoSeZo, the exit edges paper
+  (https://arxiv.org/abs/1908.05124), pyotlib2.
+- Examples: no descriptions on supergroups and groups (removed from index.json and the model); a
+  supergroup with one group is shown as that group (so "Database > Order types" is now "Order
+  types" on top); the Links node with PoSeZo is gone (Help > Further reading); "Miscellaneous" merged
+  into "Universal point sets" (all three are universal sets; groups say what the sets are);
+  families in the order Convex position, Horton, Squared Horton; each leaf shows its name and its
+  one-line description, with the info element at the right (note, reference, links; families:
+  background and references); the feedback box is last. Kept: top-level order Order types,
+  Extremal point sets, Families (the index order); nothing called "More examples" exists here.
+  Interpretation of "no dialog in between": Examples... opens the tree directly, and the start
+  notice's Examples button opens it too, with no dialog before.
 
 ## 2026-12-05: Exit edges only
 
@@ -39,6 +71,7 @@ supporting) and pyotlib2 `filter_exit_edges`, already ported as `core/ExitEdges.
   drag across a line and back, delete and undo in a row: `ExitEdgesStateTest`). Above 60 points the computation starts after 150 ms without further order
   type change (a drag across many lines does not queue computations; the browser computes on its
   UI thread). Measured on the JVM: 200 points, about 0.2 s.
+- (The dialog is superseded by a notice in the bar, see the owner feedback round above.)
 - No adding in this view (Manfred, via the coordinator): the cells are not visible. "Add point
   here" on empty space opens a dialog ("Points cannot be added here": why, and to turn the view
   off) with OK and "Don't show again", like the Welcome and sets-loaded notices (pref

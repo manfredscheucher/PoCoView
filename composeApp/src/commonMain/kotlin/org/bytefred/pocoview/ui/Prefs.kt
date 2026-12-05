@@ -28,8 +28,10 @@ internal const val INCIDENT_COLOR_PREF = "incidentLineColor"
 internal const val INCIDENT_WIDTH_PREF = "incidentLineWidth"
 internal const val LINES_PREF = "lineArrangement"
 internal const val EXIT_EDGES_PREF = "exitEdgesOnly"
-/** "off" once "Don't show again" was ticked in the dialog of "Add point here" in the exit edges view. */
+// "off" once "Don't show again" was clicked in that notice ([NoticeBar])
 internal const val EXIT_ADD_NOTICE_PREF = "exitEdgesAddNotice"
+internal const val SETS_NOTICE_PREF = "setsNotice"
+internal const val WELCOME_PREF = "welcome"
 internal const val LABELS_PREF = "pointLabels"
 internal const val REFINE_GRID_PREF = "refineGrid"
 internal const val WIDE_WEIGHTS_PREF = "wideWeights"

@@ -48,9 +48,13 @@ where this manual says otherwise.
 - Widgets: Properties, Optimize, Data and Display, next to or below the canvas. At the first start
   Properties and Optimize are open, and the start set is the example n13-c1-min-convex-3-4-5-holes.
 
-At the first start a Welcome dialog says what PoCoView is for; Examples opens the examples, Start
-closes it, "Don't show again" turns it off. Errors (a file or text that cannot be read) open an
-Error dialog.
+Notices (information only) appear in a slim bar above the canvas: one line, sometimes a button,
+"Don't show again" and a close cross. At every start (until "Don't show again") it welcomes you, with an Examples button; after
+loading several sets it says how to switch. Nothing is blocked by it. Errors (a file or text that
+cannot be read) open an Error dialog.
+
+Background for experts is behind the info element: a small circled "i" next to an item, or "More
+info" on the Help pages. A click shows the text right below the item.
 
 ## Load point sets
 
@@ -58,21 +62,20 @@ All of these are in the Point Set menu.
 
 **Examples...** is a tree; every node opens and closes with a click:
 
-- Database: all order types of 3 to 7 points (Graz order type database). The selected file shows
-  its description, the number of the order type, and last the link to the database website. Choose
-  the number of the order type ("order type: 17 of 135"; a number out of range disables
-  Load). The whole file is loaded, so you can step through the other order types with `<` `>`.
-- Extremal point sets: sets from papers and from PoSeZo, in groups (holes and convex gons, crossing
-  number, bicolored sets, crossing families, universal point sets, miscellaneous). The selected set
-  shows its description and note, then its sources: reference and links.
-- Families: generated sets; the selected family shows its description, n, then its references. Horton set (no empty convex 7-gon; n is rounded up to
-  the next power of 2, up to 256), Squared Horton set (a grid perturbed by two Horton sets, few k-holes and no 7-hole; n is
-  rounded up to the next square, up to 64) and Convex position (points on the moment curve). Set n with the number field or `−`/`+`
-  (default 16).
-- Links: PoSeZo.
+- Order types: all order types of 3 to 7 points ("n = 7 (135)"). The selected file shows the number
+  of the order type ("order type: − 17 + of 135"; a number out of range disables Load). The whole
+  file is loaded, so you can step through the other order types with `<` `>`.
+- Extremal point sets, by what they are: holes and convex gons, crossing number, bicolored sets,
+  crossing families, universal point sets.
+- Families, generated for n: Convex position, Horton set (no empty convex 7-gon; n is rounded up to
+  a power of 2, up to 256) and Squared Horton set (few k-holes, no 7-hole; n is rounded up to a
+  square, up to 64). The selected family shows n (`−`/`+` or typed, default 16).
 
-Select an entry, then Load. Closing the node that holds the selection clears it. While the app runs,
-the dialog keeps its open nodes, selection, numbers and scroll position. The yellow box has a mail address for sending interesting sets or feedback.
+Every set shows its name and one short line; its sources (papers, websites) and background are
+behind its "i". Select an entry, then Load; nothing is computed before Load. Closing the node that
+holds the selection clears it. While the app runs, the dialog keeps its open nodes, selection,
+numbers and scroll position. The yellow box at the end has a mail address for sending interesting
+sets or feedback. Links to collections (PoSeZo) are in Help > Further reading.
 
 ![Examples dialog](img/examples.png)
 
@@ -90,7 +93,7 @@ the desktop the file chooser starts with the JSON filter; choose "All point sets
 
 A file or pasted text can hold several sets. Then one set is shown at a time: the toolbar shows the
 arrows `<` `>` with "i / n" between them, and the status says "set i/n"; PageUp/PageDown (or `,` and
-`.`) do the same. After loading, a dialog says how many sets were loaded ("Don't show again" turns it
+`.`) do the same. After loading, a notice says how many sets were loaded ("Don't show again" turns it
 off). Edits to a set are kept when you switch to another one; switching clears the undo history.
 
 ![An order type file: set 17 of 135, with the Data and Display widgets](img/order-types.png)
@@ -140,8 +143,8 @@ as in pyotlib2's `filter_exit_edges`; the Properties widget counts them as "Exit
   edit that renumbers points none are shown meanwhile). For more than 60 points they are computed
   once a drag rests for a moment.
 - The lines-through-the-selected-point setting does not apply here.
-- No cells are shown, so points cannot be added in this view: "Add point here" opens a dialog
-  that says so (OK, "Don't show again"); after "Don't show again" the entry is shown disabled. The
+- No cells are shown, so points cannot be added in this view: "Add point here" shows a notice
+  that says so; after its "Don't show again" the entry is shown disabled. The
   point menu (Select, Delete) works as usual.
 - SVG and Ipe exports draw the exit edges instead of the line arrangement while the view is on.
 
@@ -302,7 +305,8 @@ parameters, the Random and Examples choices, and the points.
 ## Help
 
 The Help menu has short pages, the same structure as in ArrView: General, Properties, Optimize,
-Widgets, Formats and Keyboard shortcuts. About PoCoView has a short description, the source code
+Widgets, Formats, Keyboard shortcuts and Further reading (the order type database, PoSeZo, the exit
+edges paper, pyotlib2; one line each). Background is behind "More info". About PoCoView has a short description, the source code
 link, related links, Terms & privacy on the web, Version information, License texts and the feedback
 box.
 

@@ -1,20 +1,12 @@
 package org.bytefred.pocoview.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,9 +19,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -39,6 +36,8 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,18 +45,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import org.bytefred.pocoview.core.ALL_PROPERTIES
 import org.bytefred.pocoview.core.CellHopParams
 import org.bytefred.pocoview.core.HullProperty
@@ -67,7 +67,6 @@ import org.bytefred.pocoview.core.PropertyDef
 import org.bytefred.pocoview.core.PropertyResult
 import org.bytefred.pocoview.core.bitsOf
 import org.bytefred.pocoview.core.smallLambda
-import kotlin.math.roundToInt
 
 /** Second row below the menu bar: order type lock, navigation in multi-set files, status. */
 @Composable
@@ -170,14 +169,16 @@ private fun DisplayWidget(state: AppState) {
     Text("Line opacity: ${(state.lineAlpha * 100).roundToInt()} %", style = MaterialTheme.typography.bodyMedium)
     Slider(state.lineAlpha, { state.lineAlpha = it }, valueRange = AppState.LINE_ALPHA_RANGE)
     SwitchRow("Line arrangement", state.showLines) { state.showLines = it }
+    var exitInfo by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(44.dp)) {
         Text(EXIT_EDGES_LABEL, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.width(6.dp))
-        InfoButton(EXIT_EDGES_INFO, "exitEdgesInfo")
+        InfoIcon(exitInfo, { exitInfo = !exitInfo }, "exitEdgesInfo")
         Spacer(Modifier.weight(1f))
         // without the lines there is nothing to replace
         Switch(state.exitEdgesOnly, state::changeExitEdgesOnly, enabled = state.showLines)
     }
+    if (exitInfo) InfoText(EXIT_EDGES_INFO) { LinkText(EXIT_EDGES_PAPER, EXIT_EDGES_PAPER_URL, MaterialTheme.typography.bodySmall) }
     SwitchRow("Point labels", state.showLabels) { state.showLabels = it }
 
     Spacer(Modifier.height(12.dp))
@@ -206,13 +207,15 @@ private fun DisplayWidget(state: AppState) {
 
     Spacer(Modifier.height(12.dp))
     Text("Editing", style = MaterialTheme.typography.titleSmall)
+    var refineInfo by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(44.dp)) {
         Text(REFINE_GRID_LABEL, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.width(6.dp))
-        InfoButton(REFINE_GRID_INFO, "info")
+        InfoIcon(refineInfo, { refineInfo = !refineInfo })
         Spacer(Modifier.weight(1f))
         Switch(state.refineGrid, { state.refineGrid = it }, Modifier.testTag("refineGrid"))
     }
+    if (refineInfo) InfoText(REFINE_GRID_INFO)
 
     Spacer(Modifier.height(12.dp))
     Text("Widgets", style = MaterialTheme.typography.titleSmall)
@@ -227,37 +230,21 @@ private fun DisplayWidget(state: AppState) {
 
 const val EXIT_EDGES_LABEL = "Exit edges only"
 const val EXIT_EDGES_INFO =
-    "With Line arrangement on, draws only the exit edges instead of all lines. The edge ab is an exit " +
-        "edge with witness c if no other point p makes the line ap separate b from c or the line bp " +
-        "separate a from c. When points move, the first three to become collinear are always an exit " +
-        "edge and its witness, so the exit edges show the order type unambiguously. For 4 or more " +
-        "points they are at most two thirds of all edges. The view shows no cells, so points cannot be " +
-        "added in it. See arxiv.org/abs/1908.05124."
+    "Draws only the exit edges instead of all lines. The edge ab is an exit edge with witness c if no " +
+        "other point p makes the line ap separate b from c or the line bp separate a from c. When points " +
+        "move, the first three to become collinear are an exit edge and its witness, so the exit edges " +
+        "determine the order type. For 4 or more points they are at most two thirds of all edges. No cells are shown, so points cannot be added " +
+        "here."
+
+const val EXIT_EDGES_PAPER = "Minimal representations of order types by geometric graphs"
+const val EXIT_EDGES_PAPER_URL = "https://arxiv.org/abs/1908.05124"
 
 const val REFINE_GRID_LABEL = "Snap with grid refinement"
 const val REFINE_GRID_INFO =
-    "When you drop a point, it goes to the nearest of the 4 grid points around the pointer " +
-        "that lies in the same cell of the line arrangement. If none does, all coordinates are doubled, " +
-        "the picture stays the same, and the 4 grid points are tried again, until one fits. " +
-        "Add point here always works like this. " +
-        "All coordinates stay exact integers and every orientation is computed exactly, so there are " +
-        "no floating point rounding errors."
-
-/** A small round (i) that shows [text] in a popover when clicked; [tag] for tests. */
-@Composable
-private fun InfoButton(text: String, tag: String) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        Box(
-            Modifier.size(20.dp).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                .clickable { open = !open }.testTag(tag),
-            contentAlignment = Alignment.Center,
-        ) { Text("i", style = MaterialTheme.typography.labelMedium) }
-        DropdownMenu(open, onDismissRequest = { open = false }) {
-            Text(text, Modifier.widthIn(max = 300.dp).padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
+    "A dropped point goes to the nearest of the 4 grid points around the pointer that lies in the " +
+        "cell you aimed at. If none does, all coordinates are doubled (the picture stays the same) until " +
+        "one fits. Add point here always works like this. Coordinates stay integers and every orientation " +
+        "is computed exactly (no rounding errors)."
 
 @Composable
 fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
@@ -351,16 +338,21 @@ fun <T> SelectField(
     }
 }
 
-/** One optimizer box: title with a small Reset, content, and the run buttons. */
+/**
+ * One optimizer box: title with a small Reset, content, and the run buttons. Reset recreates the
+ * content, so a number field with a half-typed or invalid text shows the reset value even when that
+ * value did not change.
+ */
 @Composable
 private fun OptBox(title: String, onReset: (() -> Unit)?, content: @Composable () -> Unit) {
+    var resets by remember { mutableIntStateOf(0) }
     OutlinedCard(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                if (onReset != null) TextButton(onClick = onReset) { Text("Reset", style = MaterialTheme.typography.labelSmall) }
+                if (onReset != null) TextButton(onClick = { onReset(); resets++ }) { Text("Reset", style = MaterialTheme.typography.labelSmall) }
             }
-            content()
+            key(resets) { content() }
         }
     }
 }

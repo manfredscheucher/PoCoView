@@ -1,7 +1,5 @@
 package org.bytefred.pocoview.ui
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -33,15 +30,12 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,11 +46,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -65,32 +57,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import org.bytefred.pocoview.GeneratedBuildInfo
 import org.bytefred.pocoview.GeneratedLicenses
 import org.bytefred.pocoview.core.ALL_PROPERTIES
 import org.bytefred.pocoview.core.COORD_LIMIT
 import org.bytefred.pocoview.core.CrossingProperty
 import org.bytefred.pocoview.core.EXAMPLES
-import org.bytefred.pocoview.core.Example
-import org.bytefred.pocoview.core.ExampleGroup
-import org.bytefred.pocoview.core.ExampleLink
-import org.bytefred.pocoview.core.ExampleSupergroup
 import org.bytefred.pocoview.core.ExportFormat
-import org.bytefred.pocoview.core.FAMILIES
 import org.bytefred.pocoview.core.MonochromaticGeneralHoleProperty
 import org.bytefred.pocoview.core.MonochromaticProperty
-import org.bytefred.pocoview.core.OrderTypeFile
-import org.bytefred.pocoview.core.PointSetFamily
 import org.bytefred.pocoview.core.PolygonProperty
 import org.bytefred.pocoview.core.PropertyDef
 import org.bytefred.pocoview.core.Structure
 import org.bytefred.pocoview.core.TriangulationProperty
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /** Which dialog is open (the menu bar and the properties widget open them); HELP shows [AppState.helpPage]. */
-enum class DialogKind { NONE, PROPERTIES, ABOUT, IMPORT, EXPORT, SAVE, RANDOM, EXAMPLES, WELCOME, HELP }
+enum class DialogKind { NONE, PROPERTIES, ABOUT, IMPORT, EXPORT, SAVE, RANDOM, EXAMPLES, HELP }
 
 /**
  * A menu title that opens a [DropdownMenu] (ktoy's). Plain clickable text rather than a
@@ -307,8 +292,6 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
     val saver = rememberFileSaver(onError = { state.error = it }, onSaved = state::fileSaved)
     fun save(format: ExportFormat) = saver(state.saveName(format), state.beginSave(format))
     state.busy?.let { OperationDialog(state, it) }
-    state.loadedSetsNotice?.let { count -> if (loadPref(SETS_NOTICE_PREF) != "off") SetsLoadedDialog(state, count) else state.loadedSetsNotice = null }
-    if (state.exitAddNotice) ExitEdgesAddDialog(state)
     when (kind) {
         DialogKind.NONE -> {}
         DialogKind.PROPERTIES -> PropertyPicker(state, close)
@@ -322,7 +305,6 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
         }
         DialogKind.RANDOM -> RandomDialog(state, close)
         DialogKind.EXAMPLES -> ExamplesDialog(state, close)
-        DialogKind.WELCOME -> WelcomeDialog(close = close, showExamples = { open(DialogKind.EXAMPLES) })
         DialogKind.ABOUT -> AboutDialog(close)
         DialogKind.HELP -> HelpDialog(state.helpPage, close)
     }
@@ -472,227 +454,6 @@ private fun RandomDialog(state: AppState, close: () -> Unit) {
     )
 }
 
-/** What is selected in the Examples dialog: a family (generated with n) or a bundled set. */
-sealed interface ExampleChoice {
-    data class Family(val family: PointSetFamily) : ExampleChoice
-    data class Single(val example: Example) : ExampleChoice
-    data class OrderTypes(val file: OrderTypeFile) : ExampleChoice
-}
-
-/**
- * What the Examples dialog remembers between openings ([AppState.examples]): the expanded nodes (everything starts collapsed), the selection, the n per family and the
- * scroll position. Reopening shows the tree exactly as it was left.
- */
-class ExamplesState {
-    val expanded = mutableStateListOf<String>()
-    var selected by mutableStateOf<ExampleChoice?>(null)
-    val familyN = mutableStateMapOf<String, Int>()
-    /** The chosen order type (1-based) per n. */
-    val orderType = mutableStateMapOf<Int, Int>()
-    val scroll = ScrollState(0)
-
-    /** Opens or closes a tree node; closing the node that holds the selection clears it (Load is off then). */
-    fun toggle(key: String) {
-        if (key !in expanded) expanded.add(key)
-        else {
-            expanded.remove(key)
-            if (selected?.let { key in treeKeys(it) } == true) selected = null
-        }
-    }
-}
-
-/** The tree keys of a supergroup and of a group in it. */
-private fun supergroupKey(sg: ExampleSupergroup) = "SG/" + sg.id
-private fun groupKey(sg: ExampleSupergroup, g: ExampleGroup) = "G/" + sg.id + "/" + g.id
-
-/** The keys of the tree nodes that hold [choice]: collapsing one of them hides it. */
-private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
-    is ExampleChoice.Family -> listOf("Families")
-    else -> EXAMPLES.supergroups.flatMap { sg ->
-        sg.groups.filter { g ->
-            (choice is ExampleChoice.Single && choice.example in g.examples) ||
-                (choice is ExampleChoice.OrderTypes && choice.file in g.orderTypes)
-        }.flatMap { g -> listOf(supergroupKey(sg), groupKey(sg, g)) }
-    }
-}
-
-/**
- * The bundled sets in supergroups and groups (index.json), the generated families, and links; all collapsible.
- * Families and sets are radio buttons; the selected one shows its details (a family also its n).
- * Load replaces the current set with it (after "Save changes?", [AppState.leave]).
- */
-@Composable
-private fun ExamplesDialog(state: AppState, close: () -> Unit) {
-    val ex = state.examples
-    val open = ex.expanded
-    var selected by ex::selected
-    val familyN = ex.familyN
-    // Load is off while the typed n or order type number is not valid
-    var numberOk by remember { mutableStateOf(true) }
-    fun load() {
-        when (val choice = selected) {
-            null -> {}
-            is ExampleChoice.Family -> {
-                val f = choice.family
-                val n = familyN[f.id] ?: DEFAULT_FAMILY_N
-                state.leave { state.loadPoints("${f.id}_n${f.size(n)}", f.generate(n)); close() }
-            }
-            is ExampleChoice.Single -> {
-                val e = choice.example
-                state.leave { state.loadPoints(e.name, e.points, e.properties); close() }
-            }
-            is ExampleChoice.OrderTypes -> {
-                val f = choice.file
-                // the whole file, at the chosen set, so "set i/n" steps through the other order types
-                val i = ex.orderType[f.n] ?: 1
-                state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
-            }
-        }
-    }
-    BigDialog(
-        "Examples",
-        onDismiss = close,
-        buttons = {
-            TextButton(onClick = close) { Text("Cancel") }
-            TextButton(onClick = ::load, enabled = selected != null && numberOk) { Text("Load") }
-        },
-    ) {
-        ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
-            FeedbackBox("Know a set that belongs here, or have general feedback?")
-            Spacer(Modifier.height(4.dp))
-            for (sg in EXAMPLES.supergroups) {
-                val sgKey = supergroupKey(sg)
-                TreeHeader(sg.title, sgKey in open, depth = 0) { ex.toggle(sgKey) }
-                HorizontalDivider()
-                if (sgKey !in open) continue
-                NodeInfo(sg.description, depth = 0)
-                for (g in sg.groups) {
-                    val key = groupKey(sg, g)
-                    TreeHeader(g.title, key in open, depth = 1) { ex.toggle(key) }
-                    HorizontalDivider(Modifier.padding(start = 16.dp))
-                    if (key !in open) continue
-                    NodeInfo(g.description, depth = 1)
-                    for (e in g.examples) {
-                        val choice = ExampleChoice.Single(e)
-                        TreeLeaf(e.name, depth = 2, selected == choice) { selected = choice }
-                        if (selected == choice) ExampleDetails(e, depth = 2)
-                    }
-                    for (f in g.orderTypes) {
-                        val choice = ExampleChoice.OrderTypes(f)
-                        TreeLeaf("n = ${f.n} (${f.sets.size})", depth = 2, selected == choice) { selected = choice; numberOk = true }
-                        if (selected == choice) OrderTypeDetails(state, f, depth = 2, ex.orderType[f.n] ?: 1, { numberOk = it }) {
-                            ex.orderType[f.n] = it
-                        }
-                    }
-                }
-            }
-            TreeHeader("Families", "Families" in open, depth = 0) { ex.toggle("Families") }
-            HorizontalDivider()
-            if ("Families" in open) for (f in FAMILIES) {
-                val choice = ExampleChoice.Family(f)
-                TreeLeaf(f.name, depth = 1, selected == choice) { selected = choice; numberOk = true }
-                if (selected == choice) FamilyDetails(state, f, depth = 1, familyN[f.id] ?: DEFAULT_FAMILY_N, { numberOk = it }) {
-                    familyN[f.id] = it
-                }
-            }
-            TreeHeader("Links", "Links" in open, depth = 0) { ex.toggle("Links") }
-            HorizontalDivider()
-            if ("Links" in open) for (l in EXAMPLES.links) Column(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                LinkText(l.title, l.url, MaterialTheme.typography.bodyLarge)
-                l.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Text(l.url, style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
-}
-
-private const val DEFAULT_FAMILY_N = 16
-
-/** The description of an expanded supergroup or group, below its header (nothing if it has none). */
-@Composable
-private fun NodeInfo(description: String?, depth: Int) {
-    if (description == null) return
-    Text(description, Modifier.padding(start = (depth * 16 + 24).dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall)
-}
-
-/**
- * A clickable, expand/collapse tree node (supergroup, group, Families, Links) with a drawn arrow (no glyph: the web
- * font lacks them); the top level ([depth] 0) has the larger titleLarge font.
- */
-@Composable
-private fun TreeHeader(label: String, open: Boolean, depth: Int, onToggle: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth()
-            .clickable { onToggle() }
-            .padding(start = (depth * 16).dp)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TreeArrow(open)
-        Text(
-            label,
-            style = if (depth == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-    }
-}
-
-/** A triangle pointing right (collapsed) or down (expanded), as ArrView's and RotSysView's. */
-@Composable
-private fun TreeArrow(open: Boolean) {
-    val color = MaterialTheme.colorScheme.onSurface
-    Canvas(Modifier.size(12.dp)) {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            if (open) {
-                moveTo(0.05f * w, 0.25f * h)
-                lineTo(0.95f * w, 0.25f * h)
-                lineTo(0.5f * w, 0.85f * h)
-            } else {
-                moveTo(0.25f * w, 0.05f * h)
-                lineTo(0.85f * w, 0.5f * h)
-                lineTo(0.25f * w, 0.95f * h)
-            }
-            close()
-        }
-        drawPath(path, color)
-    }
-}
-
-/** An example leaf: a radio button; a click selects it. */
-@Composable
-private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth()
-            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
-            .padding(start = (depth * 16).dp)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
-    }
-}
-
-/** The sources of a selected set, last in its details: one link per line, each URL once. */
-@Composable
-private fun SourceLinks(links: List<ExampleLink>) {
-    for (l in links.distinctBy { it.url }) LinkText(l.title, l.url, MaterialTheme.typography.labelSmall)
-}
-
-/** The details of the selected bundled set at [depth]: description, note, then its sources (reference, links). */
-@Composable
-private fun ExampleDetails(e: Example, depth: Int) {
-    Column(Modifier.padding(start = (depth * 16 + 48).dp, bottom = 8.dp)) {
-        Text(e.description, style = MaterialTheme.typography.bodySmall)
-        e.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        e.reference?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
-        SourceLinks(e.links)
-    }
-}
-
 /** Yellow box asking for interesting sets and feedback, with a clickable e-mail address. */
 @Composable
 fun FeedbackBox(question: String) {
@@ -705,7 +466,7 @@ fun FeedbackBox(question: String) {
     }
 }
 
-private fun feedbackMailto(): String {
+internal fun feedbackMailto(): String {
     fun enc(s: String) = buildString {
         for (b in s.encodeToByteArray()) {
             val c = (b.toInt() and 0xFF).toChar()
@@ -719,117 +480,7 @@ private fun feedbackMailto(): String {
     return "mailto:$EMAIL?subject=${enc(subject)}&body=${enc(body)}"
 }
 
-/** The details of the selected family at [depth]: description, its n, then the references (sources). */
-@Composable
-private fun FamilyDetails(state: AppState, f: PointSetFamily, depth: Int, n: Int, onValid: (Boolean) -> Unit, onN: (Int) -> Unit) {
-    Column(Modifier.padding(start = (depth * 16 + 48).dp, bottom = 8.dp)) {
-        Text(f.description, style = MaterialTheme.typography.bodySmall)
-        NumberField(state, "n", n, 1..f.maxN, onN, onValid = onValid)
-        for (r in f.references) Text(r.text + (r.url?.let { " $it" } ?: ""), style = MaterialTheme.typography.labelSmall)
-    }
-}
-
-/**
- * The details of a selected order type file at [depth]: description, which order type to load
- * ("order type: − [17] + of 135"), then its sources.
- */
-@Composable
-private fun OrderTypeDetails(
-    state: AppState, f: OrderTypeFile, depth: Int, index: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
-) {
-    val count = f.sets.size
-    Column(Modifier.padding(start = (depth * 16 + 48).dp, bottom = 8.dp)) {
-        Text("Order types of ${f.n} points (Graz order type database)", style = MaterialTheme.typography.bodySmall)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            NumberField(state, "order type", index, 1..count, onIndex, onValid = onValid)
-            Text(" of $count", style = MaterialTheme.typography.bodyMedium)
-        }
-        SourceLinks(f.links)
-    }
-}
-
-/** Shown at start until "Don't show again" is ticked. */
-@Composable
-private fun WelcomeDialog(close: () -> Unit, showExamples: () -> Unit) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() { if (dontShow) savePref(WELCOME_PREF, "off"); close() }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("Start") } },
-        dismissButton = { TextButton(onClick = { if (dontShow) savePref(WELCOME_PREF, "off"); showExamples() }) { Text("Examples") } },
-        title = { Text("Welcome to PoCoView") },
-        text = {
-            Column {
-                Text(WELCOME_TEXT, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(10.dp))
-                FeedbackBox("Interesting point configurations, ideas or general feedback?")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(dontShow, { dontShow = it })
-                    Text("Don't show again", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        },
-    )
-}
-
-const val WELCOME_PREF = "welcome"
-
-/** What PoCoView is for, at the top of the Welcome dialog and the General help page. */
-const val WELCOME_TEXT = "PoCoView is a viewer for point sets in the plane. Change a point set by dragging points and " +
-    "explore and visualize its combinatorial properties."
-private const val SETS_NOTICE_PREF = "setsNotice"
-
-/** After loading content with several sets. */
-@Composable
-private fun SetsLoadedDialog(state: AppState, count: Int) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() { if (dontShow) savePref(SETS_NOTICE_PREF, "off"); state.loadedSetsNotice = null }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
-        title = { Text("$count point sets loaded") },
-        text = {
-            Column {
-                Text(
-                    "Showing ${if (state.setIndex == 0) "the first" else "set ${state.setIndex + 1}"} of $count. Switch between them with the arrows < > at the top (or PageUp / PageDown).",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(dontShow, { dontShow = it })
-                    Text("Don't show again", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        },
-    )
-}
 private const val EMAIL = "manfred.scheucher@proton.me"
-
-/** "Add point here" in the exit edges view: why it does not add a point. */
-@Composable
-private fun ExitEdgesAddDialog(state: AppState) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() {
-        if (dontShow) { savePref(EXIT_ADD_NOTICE_PREF, "off"); state.exitAddNoticeOff = true }
-        state.exitAddNotice = false
-    }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
-        title = { Text("Points cannot be added here") },
-        text = {
-            Column {
-                Text(EXIT_ADD_TEXT, style = MaterialTheme.typography.bodyMedium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(dontShow, { dontShow = it })
-                    Text("Don't show again", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        },
-    )
-}
-
-const val EXIT_ADD_TEXT = "A new point goes into a cell of the line arrangement, and the exit edges view does not " +
-    "show the cells. Turn off $EXIT_EDGES_LABEL (Display widget or View menu) to add points."
 
 /** Shown while an optimization runs: progress and Abort. */
 @Composable
@@ -858,10 +509,7 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
             SourceCodeLine("https://github.com/manfredscheucher/PoCoView")
             Spacer(Modifier.height(8.dp))
             Text("Related links", style = MaterialTheme.typography.titleSmall)
-            ProjectLine(
-                "pyotlib2", "https://github.com/manfredscheucher/pyotlib2",
-                "the Python library whose editor PoCoView replaces and whose optimizers it ports",
-            )
+            ProjectLine("pyotlib2", PYOTLIB2_URL, "the Python library whose optimizers PoCoView ports")
             if (isWeb) TermsAndPrivacy(feedbackMailto())
             Spacer(Modifier.height(8.dp))
             var showVersion by remember { mutableStateOf(false) }
@@ -993,9 +641,8 @@ private fun PickerRow(state: AppState, p: PropertyDef) {
     }
 }
 
-internal const val ABOUT = "PoCoView, the Point Configuration Viewer, is a Kotlin editor and viewer for point sets in the " +
-    "plane and their order types. It counts and draws convex hulls, onion layers, crossings, k-holes, k-gons and " +
-    "more, and can minimize or beautify coordinates while keeping the order type."
+internal const val ABOUT = "PoCoView, the Point Configuration Viewer: edit point sets in the plane and their order " +
+    "types, count and draw convex hulls, crossings, k-holes and more, and minimize or beautify coordinates."
 
 /** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */
 private fun versionLines(): List<String> = buildList {

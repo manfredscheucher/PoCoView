@@ -10,7 +10,10 @@ data class Reference(val text: String, val url: String?)
 interface PointSetFamily {
     val id: String
     val name: String
+    /** One short line: what the sets are. */
     val description: String
+    /** Background for experts, behind the info element with the [references] (null: none). */
+    val details: String? get() = null
     val references: List<Reference>
 
     /** Largest n whose coordinates stay within [COORD_LIMIT]. */
@@ -23,7 +26,15 @@ interface PointSetFamily {
     fun generate(n: Int): List<Pt>
 }
 
-val FAMILIES: List<PointSetFamily> = listOf(HortonFamily, SquaredHortonFamily, ConvexFamily)
+/** How often a family generated a set: a test checks that choosing a family in Examples computes nothing. */
+internal var familyGenerations = 0
+    private set
+
+/** Counts a [PointSetFamily.generate] call ([familyGenerations]). */
+private fun <T> counted(points: T): T = points.also { familyGenerations++ }
+
+/** The most basic first. */
+val FAMILIES: List<PointSetFamily> = listOf(ConvexFamily, HortonFamily, SquaredHortonFamily)
 
 /**
  * Horton sets: H(1) = {(0,0)}; H(2m) = {(2x, y)} ∪ {(2x+1, y + d_m)} for (x, y) in H(m), with d_m
@@ -33,7 +44,7 @@ val FAMILIES: List<PointSetFamily> = listOf(HortonFamily, SquaredHortonFamily, C
 object HortonFamily : PointSetFamily {
     override val id = "horton"
     override val name = "Horton set"
-    override val description = "No empty convex 7-gon (7-hole). n is rounded up to the next power of 2."
+    override val description = "No empty convex 7-gon (7-hole). n is rounded up to a power of 2."
     override val references = listOf(
         Reference("J. D. Horton, Sets with no empty convex 7-gons, Canad. Math. Bull. 26 (1983) 482-484", null),
         Reference("I. Bárány, Z. Füredi, Empty simplices in Euclidean space, Canad. Math. Bull. 30 (1987) 436-445", null),
@@ -52,10 +63,6 @@ object HortonFamily : PointSetFamily {
     /** H(1), H(2), H(4), ..., built on demand by [generate] only. */
     private val levels = arrayListOf(listOf(Pt(0, 0)))
 
-    /** How often [double] ran: a test checks that choosing the family computes nothing. */
-    internal var doublings = 0
-        private set
-
     override fun size(n: Int): Int {
         require(n >= 1) { "n must be at least 1" }
         var s = 1
@@ -67,12 +74,11 @@ object HortonFamily : PointSetFamily {
         val s = size(n)
         require(s <= maxN) { "Horton sets are available up to n = $maxN (coordinates within ±$COORD_LIMIT); $s requested" }
         while (levels.last().size < s) levels.add(double(levels.last()) ?: error("H(${2 * levels.last().size}) does not fit"))
-        return levels.first { it.size == s }
+        return counted(levels.first { it.size == s })
     }
 
     /** H(2m) from H(m), or null if the coordinates would exceed [COORD_LIMIT]. */
     internal fun double(h: List<Pt>): List<Pt>? {
-        doublings++
         val even = h.map { Pt(2 * it.x, it.y) }
         val maxY = h.maxOf { it.y }
         var d = 1L
@@ -107,10 +113,10 @@ object HortonFamily : PointSetFamily {
 object SquaredHortonFamily : PointSetFamily {
     override val id = "squared-horton"
     override val name = "Squared Horton set"
-    override val description =
-        "Square grid perturbed by two random Horton sets: few k-holes for k = 3 to 6 (about 1.62n², 1.94n², " +
-            "1.02n², 0.2n² for large n), no 7-hole. n is rounded up to the next square (at least 4). The random " +
-            "choices use a fixed seed, so the same n always gives the same set."
+    override val description = "Few k-holes, no 7-hole. n is rounded up to a square (at least 4)."
+    override val details =
+        "A square grid perturbed by two random Horton sets. k-holes for k = 3 to 6: about 1.62n², 1.94n², " +
+            "1.02n², 0.2n² for large n. The random choices use a fixed seed, so the same n always gives the same set."
     override val references = listOf(
         Reference("I. Bárány, P. Valtr, Planar point sets with a small number of empty convex polygons, Studia Sci. Math. Hungar. 41 (2004) 243-266", null),
         Reference("P. Valtr, Convex independent sets and 7-holes in restricted planar point sets, Discrete Comput. Geom. 7 (1992) 135-152", null),
@@ -140,11 +146,11 @@ object SquaredHortonFamily : PointSetFamily {
         val hx = hortonOffsets(m, coins)
         val unit = scale(m)
         val yFactor = 2 * pow(m + 1L, 1 + ceilLog2(m)) // ε / ε'
-        return List((m + 1) * (m + 1)) {
+        return counted(List((m + 1) * (m + 1)) {
             val k = it / (m + 1)
             val l = it % (m + 1)
             Pt(unit * k + hx[l], unit * l + yFactor * hy[k])
-        }
+        })
     }
 
     private const val SEED = 2004L
@@ -203,7 +209,8 @@ object SquaredHortonFamily : PointSetFamily {
 object ConvexFamily : PointSetFamily {
     override val id = "convex"
     override val name = "Convex position"
-    override val description = "n points on the moment curve (x, x²), x = 0..n-1."
+    override val description = "n points in convex position."
+    override val details = "On the parabola (x, x²), x = 0..n-1."
     override val references = listOf(
         Reference("P. Erdős, G. Szekeres, A combinatorial problem in geometry, Compositio Math. 2 (1935) 463-470", null),
     )
@@ -222,6 +229,6 @@ object ConvexFamily : PointSetFamily {
 
     override fun generate(n: Int): List<Pt> {
         require(size(n) <= maxN) { "Convex position (moment curve) is available up to n = $maxN (coordinates within ±$COORD_LIMIT); $n requested" }
-        return List(n) { Pt(it.toLong(), it.toLong() * it) }
+        return counted(List(n) { Pt(it.toLong(), it.toLong() * it) })
     }
 }

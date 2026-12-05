@@ -197,7 +197,7 @@ class AppStateTest {
             val back = state()
             back.open(s.saveName(fmt), text.encodeToByteArray())
             assertEquals(listOf(square, edited), back.sets, fmt.name)
-            assertEquals(2, back.loadedSetsNotice)
+            assertEquals(setsNotice(2), back.notice?.text)
         }
     }
 
@@ -205,13 +205,38 @@ class AppStateTest {
     fun loadedSetsNoticeOnlyForSeveralSets() {
         val s = state()
         s.open("two.asc", twoSets())
-        assertEquals(2, s.loadedSetsNotice)
-        s.loadedSetsNotice = null
+        assertEquals(setsNotice(2), s.notice?.text)
+        s.closeNotice()
         s.load(square)
-        assertNull(s.loadedSetsNotice)
+        assertNull(s.notice)
         s.open("two.asc", twoSets())
         s.loadPoints("x", pentagon)
-        assertNull(s.loadedSetsNotice)
+        assertNull(s.notice)
+        // "Don't show again" is remembered
+        s.open("two.asc", twoSets())
+        s.closeNotice(dontShowAgain = true)
+        assertEquals("off", loadPref(SETS_NOTICE_PREF))
+        s.open("two.asc", twoSets())
+        assertNull(s.notice)
+    }
+
+    @Test
+    fun staleNoticesClose() {
+        val s = state()
+        s.changeExitEdgesOnly(true)
+        s.exitAddNotice()
+        assertEquals(EXIT_ADD_NOTICE, s.notice?.text)
+        // the view turned off
+        s.changeExitEdgesOnly(false)
+        assertNull(s.notice)
+        // a load
+        s.exitAddNotice()
+        s.load(square)
+        assertNull(s.notice)
+        // the welcome notice does not replace another one
+        s.open("two.asc", twoSets())
+        s.welcomeNotice {}
+        assertEquals(setsNotice(2), s.notice?.text)
     }
 
     @Test
@@ -222,12 +247,12 @@ class AppStateTest {
         assertEquals(listOf(square, pentagon), s.sets)
         assertEquals(0, s.setIndex)
         assertEquals(square, s.points)
-        assertEquals(2, s.loadedSetsNotice)
+        assertEquals(setsNotice(2), s.notice?.text)
         s.showSet(1)
         assertEquals(pentagon, s.points)
         s.loadSets("imported", importPointSets(writeTextSets(listOf(pentagon, square, square))))
         assertEquals(3, s.sets.size)
-        assertEquals(3, s.loadedSetsNotice)
+        assertEquals(setsNotice(3), s.notice?.text)
         assertEquals(pentagon, s.points)
     }
 

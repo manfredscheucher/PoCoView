@@ -1,13 +1,8 @@
 package org.bytefred.pocoview.ui
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.key
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +34,9 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
 /** Landscape (side panel) needs at least this width in AUTO layout mode (ktoy-style, width based). */
@@ -87,9 +87,11 @@ fun App(
         // shortcuts on the root: key events of the focused canvas, chip or button bubble up here;
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
-        var dialog by remember {
-            mutableStateOf(initialDialog ?: if (loadPref(WELCOME_PREF) == "off") DialogKind.NONE else DialogKind.WELCOME)
-        }
+        var dialog by remember { mutableStateOf(initialDialog ?: DialogKind.NONE) }
+        // the welcome notice at start (tests that open a dialog do not get it)
+        LaunchedEffect(state) { if (initialDialog == null) state.welcomeNotice { dialog = DialogKind.EXAMPLES } }
+        // Line arrangement off also ends the exit edges view
+        LaunchedEffect(state.exitEdgesView) { if (!state.exitEdgesView) state.dropExitAddNotice() }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }
         val files = FileKeys(open = { state.leave { opener() } }, save = { dialog = DialogKind.SAVE })
         Surface(Modifier.fillMaxSize().onKeyEvent { closeMenuOnEscape(it, state) || handleFileKey(it, files) || state.shortcutsActive && handleKey(it, state, view) }) {
@@ -98,6 +100,7 @@ fun App(
                 MenuBar(state, view, files.open) { dialog = it }
                 ToolBar(state)
                 HorizontalDivider()
+                state.notice?.let { NoticeBar(it, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) }) }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val wide = when (state.layoutMode) {
                         LayoutMode.LANDSCAPE -> true
