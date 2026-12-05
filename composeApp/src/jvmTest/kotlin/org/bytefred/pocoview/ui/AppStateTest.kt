@@ -87,13 +87,11 @@ class AppStateTest {
     }
 
     @Test
-    fun addRejectsCollinearAndDeleteKeepsSelectionValid() {
+    fun addSelectsTheNewPointAndDeleteKeepsSelectionValid() {
         val s = state()
         s.load(square)
-        s.addPoint(Pt(5, 5)) // on both diagonals
-        assertEquals(4, s.points.size)
-        s.addPoint(Pt(5, 3))
-        assertEquals(5, s.points.size)
+        assertEquals(0, s.addPointAt(5.0, 3.0))
+        assertEquals(square + Pt(5, 3), s.points)
         assertEquals(4, s.selected)
         s.deleteSelected()
         assertNull(s.selected)
@@ -173,7 +171,7 @@ class AppStateTest {
         // two 4-point sets, one byte per coordinate
         s.open("otypes04.b08", ByteArray(16) { listOf(0, 0, 10, 0, 10, 10, 0, 10)[it % 8].toByte() })
         assertEquals(listOf(square, square), s.sets)
-        s.addPoint(Pt(5, 3))
+        s.addPointAt(5.0, 3.0)
         for (fmt in ExportFormat.entries) {
             val name = s.saveName(fmt)
             assertEquals("otypes04.${fmt.extension}", name)
@@ -241,7 +239,7 @@ class AppStateTest {
         s.searchFlowId = "brownian"
         s.searchProperty(repeat = true)
         assertTrue(s.busy != null)
-        s.addPoint(Pt(100_000, 100_001))
+        s.addPointAt(100_000.0, 100_001.0)
         assertNull(s.busy)
         val after = s.points
         s.awaitIdle()

@@ -38,7 +38,6 @@ import org.bytefred.pocoview.core.Snap
 import org.bytefred.pocoview.core.Ticker
 import org.bytefred.pocoview.core.beautify2Coords
 import org.bytefred.pocoview.core.bitsOf
-import org.bytefred.pocoview.core.canAdd
 import org.bytefred.pocoview.core.collinearPoints
 import org.bytefred.pocoview.core.exportPointSets
 import org.bytefred.pocoview.core.importPointSets
@@ -605,17 +604,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
             }
             else -> { showNote(NO_ROOM); 0 }
         }
-    }
-
-    fun addPoint(q: Pt) {
-        if (!q.inRange()) return
-        if (!canAdd(points, q)) {
-            showNote("Point (${q.x}, ${q.y}) would be collinear with two others or a duplicate")
-            return
-        }
-        cancelOperation()
-        setPoints(points + q)
-        select(points.size - 1)
     }
 
     fun deletePoint(i: Int) {

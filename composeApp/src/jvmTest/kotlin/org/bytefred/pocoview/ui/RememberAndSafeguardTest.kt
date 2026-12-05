@@ -150,7 +150,7 @@ class RememberAndSafeguardTest {
         assertEquals(2, runs)
         assertNull(s.pendingLeave)
 
-        s.addPoint(Pt(7, 7))
+        s.addPointAt(7.0, 7.0)
         assertTrue(s.unsavedChanges)
         s.leave { runs++ }
         assertEquals(2, runs)
