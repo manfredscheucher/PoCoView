@@ -1,6 +1,6 @@
-"""Reference exit edges from pyotlib2 for a few point sets (for ExitEdgesReferenceTest).
+"""Reference exit edges from pyotlib2 for a few point sets (for ExitEdgesTest).
 
-Usage: ~/github/pyotlib2/.venv/bin/python scripts/probe/exit_edges_reference.py
+Usage (from ~/github/pyotlib2): PYTHONPATH=. .venv/bin/python <PoCoView>/scripts/probe/exit_edges_reference.py
 """
 from pyotlib2.algorithms.exit_edges import filter_exit_edges
 from pyotlib2.core.small_lambda import SmallLambda

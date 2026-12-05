@@ -29,6 +29,7 @@ import org.bytefred.pocoview.core.CellHopParams
 import org.bytefred.pocoview.core.FormatException
 import org.bytefred.pocoview.core.PROPERTY_SEARCH_FLOWS
 import org.bytefred.pocoview.core.ExportFormat
+import org.bytefred.pocoview.core.Orientations
 import org.bytefred.pocoview.core.PropertyDef
 import org.bytefred.pocoview.core.PropertyResult
 import org.bytefred.pocoview.core.PropertySearchFlow
@@ -39,6 +40,7 @@ import org.bytefred.pocoview.core.Ticker
 import org.bytefred.pocoview.core.beautify2Coords
 import org.bytefred.pocoview.core.bitsOf
 import org.bytefred.pocoview.core.collinearPoints
+import org.bytefred.pocoview.core.exitEdgeWitnesses
 import org.bytefred.pocoview.core.exportPointSets
 import org.bytefred.pocoview.core.importPointSets
 import org.bytefred.pocoview.core.inRange
@@ -46,8 +48,6 @@ import org.bytefred.pocoview.core.minimizeCoords
 import org.bytefred.pocoview.core.minimizeIntegerCoordinates
 import org.bytefred.pocoview.core.minimizePatternSearch
 import org.bytefred.pocoview.core.orderTypeSignature
-import org.bytefred.pocoview.core.exitEdgeWitnesses
-import org.bytefred.pocoview.core.Orientations
 import org.bytefred.pocoview.core.randomPointSet
 import org.bytefred.pocoview.core.readPointSets
 import org.bytefred.pocoview.core.readText
@@ -480,7 +480,10 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     private var signature = ""
     private var computeJob: Job? = null
     private var exitJob: Job? = null
-    /** The order type signature [exitEdges] belong to (null: none computed), and the [pointsEdits] then. */
+    /**
+     * The order type signature [exitEdges] are computed or being computed for (null: none), and the
+     * [pointsEdits] of the last result.
+     */
     private var exitSignature: String? = null
     private var exitEdits = 0
     private var opJob: Job? = null
@@ -869,11 +872,14 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
             exitEdges = emptyList()
             return
         }
+        // done or running for this order type
         if (exitSignature == signature) return
+        // a job for another order type (e.g. a drag across a line and back) must not finish
         exitJob?.cancel()
         val p = points
         val sig = signature
         val edits = pointsEdits
+        exitSignature = sig
         // renumbered points (an edit): the old edges would join the wrong ones until the new ones are there
         if (edits != exitEdits) exitEdges = emptyList()
         exitJob = scope.launch {
@@ -882,7 +888,6 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
             if (p.size > EXIT_EDGES_QUICK_N) delay(EXIT_EDGES_DELAY_MS)
             val edges = withContext(Dispatchers.Default) { exitEdgeWitnesses(Orientations(p)).keys.toList() }
             exitEdges = edges
-            exitSignature = sig
             exitEdits = edits
         }
     }
@@ -1178,11 +1183,11 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
         private const val PREF_SAVE_DELAY_MS = 300L
 
-        /** The stored settings "Reset to defaults" (Display widget) forgets. */
         /** Up to this many points the exit edges are computed at once, above after [EXIT_EDGES_DELAY_MS]. */
         private const val EXIT_EDGES_QUICK_N = 60
         private const val EXIT_EDGES_DELAY_MS = 150L
 
+        /** The stored settings "Reset to defaults" (Display widget) forgets. */
         private val RESET_PREFS = setOf(
             LAYOUT_PREF, MAX_WIDGETS_PREF, POINT_SIZE_PREF, LINE_WIDTH_PREF, LINE_COLOR_PREF, LINE_ALPHA_PREF,
             SELECTED_SIZE_PREF, SELECTED_COLOR_PREF, INCIDENT_LINES_PREF, INCIDENT_COLOR_PREF, INCIDENT_WIDTH_PREF,

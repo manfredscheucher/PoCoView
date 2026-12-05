@@ -76,10 +76,9 @@ class ExitEdgesViewUiTest {
         assertTrue(s.exitEdges.isEmpty(), "nothing computed while off")
         turnOn(s)
         assertTrue(s.exitEdgesView)
-        // the export draws them, too: one segment per exit edge in the lines group
-        val svg = exportSvg(s)
-        val linesGroup = svg.substringAfter("stroke-width=").substringBefore("</g>")
-        assertEquals(s.exitEdges.size, Regex("<line ").findAll(linesGroup).count())
+        // the export draws them, too: one segment per exit edge (nothing else is drawn as a line here)
+        assertEquals(s.exitEdges, exportStyle(s).exitEdges)
+        assertEquals(s.exitEdges.size, Regex("<line ").findAll(exportSvg(s)).count())
         // remembered like the other display settings, and reset by Reset to defaults
         s.saveDisplayPrefs()
         assertTrue(AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default)).exitEdgesOnly)
@@ -137,10 +136,10 @@ class ExitEdgesViewUiTest {
         waitForIdle()
         onNodeWithText("Add point here").performClick()
         waitForIdle()
-        onNodeWithText("No adding in the exit edges view").assertExists()
+        onNodeWithText("Points cannot be added here").assertExists()
         onNodeWithText("OK").performClick()
         waitForIdle()
-        onNodeWithText("No adding in the exit edges view").assertDoesNotExist()
+        onNodeWithText("Points cannot be added here").assertDoesNotExist()
         assertEquals(before, s.points)
         assertFalse(s.exitAddNoticeOff)
         // again, now "Don't show again"
@@ -159,7 +158,7 @@ class ExitEdgesViewUiTest {
         waitForIdle()
         onNodeWithText("Add point here (not in the exit edges view)").assertIsNotEnabled().performClick()
         waitForIdle()
-        onNodeWithText("No adding in the exit edges view").assertDoesNotExist()
+        onNodeWithText("Points cannot be added here").assertDoesNotExist()
         assertEquals(before, s.points)
         // remembered
         assertTrue(AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default)).exitAddNoticeOff)

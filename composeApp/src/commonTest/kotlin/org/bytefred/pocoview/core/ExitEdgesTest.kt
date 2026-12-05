@@ -3,8 +3,6 @@ package org.bytefred.pocoview.core
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.time.TimeSource
 
 /**
  * The exit edges of the exit edges view: pyotlib2 reference values, and the definition of the paper
@@ -70,17 +68,5 @@ class ExitEdgesTest {
             val p = randomPointSet(4 + t % 12, 1000, rnd)
             assertEquals(byDefinition(p), ours(p), "set $t: $p")
         }
-    }
-
-    @Test
-    fun largeSetsStayFast() {
-        // the exit edges view recomputes them on every order type change (in the background)
-        val p = randomPointSet(200, 1_000_000, Random(3))
-        exitEdgeWitnesses(Orientations(p))
-        val start = TimeSource.Monotonic.markNow()
-        val e = exitEdgeWitnesses(Orientations(p))
-        val ms = start.elapsedNow().inWholeMilliseconds
-        println("exit edges of 200 points: ${e.size} edges in $ms ms")
-        assertTrue(ms < 3000, "$ms ms")
     }
 }

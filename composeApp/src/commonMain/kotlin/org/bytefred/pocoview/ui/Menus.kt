@@ -825,7 +825,7 @@ private fun ExitEdgesAddDialog(state: AppState) {
     AlertDialog(
         onDismissRequest = ::done,
         confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
-        title = { Text("No adding in the exit edges view") },
+        title = { Text("Points cannot be added here") },
         text = {
             Column {
                 Text(EXIT_ADD_TEXT, style = MaterialTheme.typography.bodyMedium)

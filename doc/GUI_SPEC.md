@@ -16,16 +16,17 @@ supporting) and pyotlib2 `filter_exit_edges`, already ported as `core/ExitEdges.
 - Interpretation: "the full drawing of edges" is the line arrangement (the lines through every
   pair). With the switch on (and Line arrangement on) the canvas draws the exit edges as segments
   between their points, in the line color, opacity and width, instead of the lines. Line
-  arrangement off still hides all lines. "Lines through it" (hide / normal / highlight for the
+  arrangement off still hides all lines (the switch is then disabled in the Display widget). "Lines through it" (hide / normal / highlight for the
   selected point) does not apply to the exit edges. SVG and Ipe exports draw the same.
 - Correct and responsive: `AppState.exitEdges` is computed in the background whenever the order
   type changes (drag across a line, undo/redo, edits, optimizer steps) and only while the view is
   on; moves that keep the order type reuse it. After an edit that may renumber points the old edges
-  are dropped at once. Above 60 points the computation starts after 150 ms without further order
+  are dropped at once. A computation for an order type that is no longer current is canceled (a
+  drag across a line and back, delete and undo in a row: `ExitEdgesStateTest`). Above 60 points the computation starts after 150 ms without further order
   type change (a drag across many lines does not queue computations; the browser computes on its
   UI thread). Measured on the JVM: 200 points, about 0.2 s.
 - No adding in this view (Manfred, via the coordinator): the cells are not visible. "Add point
-  here" on empty space opens a dialog ("No adding in the exit edges view": why, and to turn the view
+  here" on empty space opens a dialog ("Points cannot be added here": why, and to turn the view
   off) with OK and "Don't show again", like the Welcome and sets-loaded notices (pref
   `exitEdgesAddNotice` = "off"; the app has no reset for these notices, so none was added). After
   "Don't show again" the entry is shown disabled with "(not in the exit edges view)". The point
@@ -33,9 +34,13 @@ supporting) and pyotlib2 `filter_exit_edges`, already ported as `core/ExitEdges.
 - Help: Widgets page (what exit edges are, the paper link) and the (i) of the switch; user guide
   section "Exit edges". The coordinator's wording "the exit graph is a minimal representation" was
   not used: the paper says exit graphs are supporting but "not always minimal supporting graphs".
+  Nor "the witness flips the orientation alone": the paper does not claim that. The texts say what
+  Proposition 2.2 gives: the first three points of a continuous motion to become collinear are an
+  exit edge and its witness. The two-thirds bound is stated for 4 or more points (3 points have 3
+  exit edges).
 - Tests: `ExitEdgesTest` (pyotlib2 reference values for five sets, computed with
   `scripts/probe/exit_edges_reference.py`; Definition 2 by brute force on 30 random sets; 200
-  points under 3 s), `ExitEdgesViewUiTest` (toggle in the View menu, export, remembered and reset,
+  points under 3 s, `ExitEdgesSpeedTest`), `ExitEdgesStateTest`, `ExitEdgesViewUiTest` (toggle in the View menu, export, remembered and reset,
   the (i), edges follow a drag across a line, undo and a delete, the dialog, Don't show again, the
   disabled entry, no point added, the point menu, adding again with the view off).
 

@@ -118,23 +118,27 @@ sets asks this too.
 - The selected point is drawn orange with a ring. By default the lines through it are hidden,
   so you see its cell (Display widget, "Lines through it": hide, normal or highlight).
 - View → Exit edges only (also in the Display widget, off by default) draws only the exit edges, as
-  segments, instead of the line arrangement. See below.
+  segments, instead of the line arrangement (with Line arrangement on; without it no lines are drawn
+  anyway). See below.
 - Points with the color `R`, `B` or `G` (also lower case) are drawn red, blue or green; all other
   points black.
 
 ### Exit edges
 
 The edge ab is an *exit edge* with *witness* c if no other point p makes the line ap separate b from
-c or the line bp separate a from c. Then c can move onto ab and flip the orientation of abc alone,
-without changing any other triple. A continuous motion of the points can only change the order type
-by first moving some point across an exit edge, so the *exit graph* (all exit edges) shows the order
-type unambiguously. It has at most n(n−1)/3 edges, at most two thirds of all pairs, but it is not
-always the smallest graph with this property. Source: O. Aichholzer et al., *Minimal representations
+c or the line bp separate a from c. When points move continuously, the first three points to become
+collinear are always an exit edge and its witness (the witness lands on the edge). So the order type
+cannot change before some point crosses an exit edge, and the *exit graph* (all exit edges) shows the
+order type unambiguously. For n ≥ 4 points it has at most n(n−1)/3 edges, at most two thirds of all
+pairs (random sets still have about quadratically many), and it is not always the smallest graph
+with this property. Source: O. Aichholzer et al., *Minimal representations
 of order types by geometric graphs*, https://arxiv.org/abs/1908.05124 (the exit edges are computed
 as in pyotlib2's `filter_exit_edges`; the Properties widget counts them as "Exit edges").
 
-- The exit edges follow every change of the order type: while you drag a point, during undo/redo
-  and while an optimizer runs. For more than 60 points they are computed once a drag rests.
+- The exit edges are recomputed whenever the order type changes: while you drag a point, on
+  undo/redo and while an optimizer runs; until the new ones are there the old ones stay (after an
+  edit that renumbers points none are shown meanwhile). For more than 60 points they are computed
+  once a drag rests for a moment.
 - The lines-through-the-selected-point setting does not apply here.
 - No cells are shown, so points cannot be added in this view: "Add point here" opens a dialog
   that says so (OK, "Don't show again"); after "Don't show again" the entry is shown disabled. The

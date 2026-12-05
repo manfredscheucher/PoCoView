@@ -153,16 +153,17 @@ private val WIDGETS_TEXT = listOf(
         "points left of the line from point i to point j.",
     "Display: how points and lines are drawn, Exit edges only, the selected point, Snap with grid " +
         "refinement, Max. widgets and Layout. Reset to defaults resets all of them and the divider positions.",
-    "Exit edges only is off by default (also in the View menu). It draws only the exit edges instead of the " +
-        "line arrangement. The edge ab is an exit edge with witness c if no other point p makes the line " +
-        "ap separate b from c or the line bp separate a from c, so c can move onto ab and flip the " +
-        "orientation of abc alone. A continuous motion of the points can only change the order type by " +
-        "first moving a point across an exit edge, so the exit graph (all exit edges) shows the order type " +
-        "unambiguously, with at most two thirds of all edges; it is not always the smallest such graph. " +
-        "From the paper Minimal " +
-        "representations of order types by geometric graphs, https://arxiv.org/abs/1908.05124. The view " +
-        "has no cells, so Add point here does not add a point there: a dialog says why, or, after Don't " +
-        "show again, the entry is disabled. The lines through the selected point setting does not apply.",
+    "Exit edges only (also in the View menu) is off by default. With Line arrangement on, it draws only " +
+        "the exit edges instead of all lines. The edge ab is an exit edge with witness c if no other point " +
+        "p makes the line ap separate b from c or the line bp separate a from c. When points move " +
+        "continuously, the first three points to become collinear are always an exit edge and its " +
+        "witness, so the order type cannot change before a point crosses an exit edge: the exit graph " +
+        "(all exit edges) shows the order type unambiguously. For 4 or more points it has at most two " +
+        "thirds of all edges, but it is not always the smallest graph that does this. From the paper " +
+        "Minimal representations of order types by geometric graphs, https://arxiv.org/abs/1908.05124. " +
+        "The view shows no cells, so Add point here does not add a point there: a dialog says why, or, " +
+        "after Don't show again, the entry is disabled. The lines through the selected point setting " +
+        "does not apply.",
     "Snap with grid refinement is off by default. Without it, a dropped point goes to the nearest grid " +
         "point, which may lie outside the cell you aimed at. With it, the point goes to a grid point next " +
         "to the pointer inside that cell. If there is none, all coordinates are doubled until there is " +

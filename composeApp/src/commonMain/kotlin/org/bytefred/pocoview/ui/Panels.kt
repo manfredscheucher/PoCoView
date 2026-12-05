@@ -175,7 +175,8 @@ private fun DisplayWidget(state: AppState) {
         Spacer(Modifier.width(6.dp))
         InfoButton(EXIT_EDGES_INFO, "exitEdgesInfo")
         Spacer(Modifier.weight(1f))
-        Switch(state.exitEdgesOnly, state::changeExitEdgesOnly)
+        // without the lines there is nothing to replace
+        Switch(state.exitEdgesOnly, state::changeExitEdgesOnly, enabled = state.showLines)
     }
     SwitchRow("Point labels", state.showLabels) { state.showLabels = it }
 
@@ -230,12 +231,12 @@ private fun DisplayWidget(state: AppState) {
 
 const val EXIT_EDGES_LABEL = "Exit edges only"
 const val EXIT_EDGES_INFO =
-    "Draws only the exit edges instead of the whole line arrangement. The edge ab is an exit edge if a " +
-        "third point c, its witness, can move onto it without crossing another line through a or b: c " +
-        "flips the orientation of abc alone. Every continuous motion that changes the order type first " +
-        "moves a point across an exit edge, so the exit edges show the order type unambiguously with " +
-        "far fewer edges. The view shows no cells, so points cannot be added in it. " +
-        "See arxiv.org/abs/1908.05124."
+    "With Line arrangement on, draws only the exit edges instead of all lines. The edge ab is an exit " +
+        "edge with witness c if no other point p makes the line ap separate b from c or the line bp " +
+        "separate a from c. When points move, the first three to become collinear are always an exit " +
+        "edge and its witness, so the exit edges show the order type unambiguously. For 4 or more " +
+        "points they are at most two thirds of all edges. The view shows no cells, so points cannot be " +
+        "added in it. See arxiv.org/abs/1908.05124."
 
 const val REFINE_GRID_LABEL = "Snap with grid refinement"
 const val REFINE_GRID_INFO =
