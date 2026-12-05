@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.bytefred.pocoview.core.Pt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -108,7 +109,7 @@ class CanvasMenuClosesOnEditUiTest {
     private fun ComposeUiTest.minimizeWithMenuOpen(s: AppState) {
         val before = s.points
         runOnIdle { s.minimize() }
-        runBlocking { s.awaitIdle() }
+        runBlocking { withTimeout(10_000) { s.awaitIdle() } }
         waitForIdle()
         assertNotEquals(before, s.points)
         assertEquals(before.size, s.points.size)

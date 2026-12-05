@@ -7,9 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -64,10 +66,29 @@ class MenuLayoutSwitchUiTest {
             // the canvas works on: a new menu opens
             open()
             onNodeWithText(entry).assertExists()
-            onNodeWithTag("canvas-menu").performKeyInput { pressKey(Key.Escape) }
+            // closed by Escape, or by a click outside (the canvas corner, away from the menu)
+            if (w == widths.first()) onNodeWithTag("canvas-menu").performKeyInput { pressKey(Key.Escape) }
+            else onNodeWithTag("canvas").performMouseInput { click(topRight + Offset(-5f, 5f)) }
             waitForIdle()
             onNodeWithText(entry).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun afterEscapeTheShortcutsWorkAgain() = runDesktopComposeUiTest(1200, 800) {
+        val s = state()
+        val view = ViewTransform()
+        start(s, view)
+        onNodeWithTag("canvas").performMouseInput { rightClick(view.toScreen(s.points[1])) }
+        waitForIdle()
+        onNodeWithTag("canvas-menu").performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        onNodeWithText("Point 1").assertDoesNotExist()
+        // the focus is back on the canvas: L toggles the line arrangement
+        val lines = s.showLines
+        onNodeWithTag("menu-bar").performKeyInput { pressKey(Key.L) }
+        waitForIdle()
+        assertEquals(!lines, s.showLines)
     }
 
     @Test

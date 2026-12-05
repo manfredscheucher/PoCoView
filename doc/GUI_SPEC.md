@@ -14,20 +14,22 @@ Manfred left these usability decisions to Claude after the tool modes were remov
   right-click either. Test: `LongPressUiTest.aMouseHeldStillOpensNoMenuEvenWithTheWebGestures`.
 - The canvas context menu closes on an edit that may renumber the points or change their count
   (add, delete, undo, redo, load, apply coordinates), so "Delete" never hits a shifted index. It
-  stays open for the steps of a running optimizer or repeated search and for drags: those only move
+  stays open for the steps of a running optimizer or repeated search: those only move
   points and keep their numbers (decision (c) of three; the others were "every new point list
   closes it", which made the menu vanish at once during a run, and "opening the menu stops the
   operation"). Implemented with `AppState.pointsEdits`, a counter bumped in `setPoints`, `undo` and
   `redo` but not by operation steps or drags; the menu remembers the count it was opened at.
-  Selecting keeps the menu. Tests: `CanvasMenuClosesOnEditUiTest` (an optimizer step keeps the
-  point menu and the "Add point here" menu; these failed with the first version).
+  Selecting keeps the menu. In the app this is mostly a safeguard: while an operation runs, its
+  modal dialog covers the canvas. Tests: `CanvasMenuClosesOnEditUiTest` (an optimizer step keeps
+  the point menu and the "Add point here" menu; these failed before this change).
 - "Add point here" takes the position under the menu when the entry is chosen, against the points
   of that moment (they may have moved during a run, and the view may have refitted). This
   supersedes the 2026-12-04 interpretation "the world position is taken when the menu opens".
 - Escape closes the canvas context menu (point menu and "Add point here"): the menu takes the focus
   when it opens and closes on Escape, as ArrView's ActionMenu does. Before, Escape did nothing
   there. Test: `CanvasMenuClosesOnEditUiTest.escapeClosesThePointMenuAndTheAddPointMenu`, and
-  `MenuLayoutSwitchUiTest` closes its menus with Escape like ArrView's.
+  `MenuLayoutSwitchUiTest` (closes its menus with Escape and with a click outside; after Escape the
+  shortcuts work again, the focus is back on the canvas).
 - `AppState.addPoint` (nearest grid point, rejected if collinear) is removed; only `addPointAt`
   ("Add point here") remains. Unit tests use `addPointAt` now.
 - Crash fix: a window resize that switches the panel layout (portrait, landscape, scrolled columns)
