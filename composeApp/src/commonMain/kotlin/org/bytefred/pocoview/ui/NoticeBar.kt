@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,6 +46,26 @@ fun NoticeBar(notice: Notice, onClose: () -> Unit, onDontShowAgain: () -> Unit) 
             }
             TextButton(onClick = onDontShowAgain, modifier = Modifier.testTag("notice-dont-show")) { Text("Don't show again") }
             IconButton(onClick = onClose, modifier = Modifier.testTag("notice-close")) { CloseIcon() }
+        }
+    }
+}
+
+/**
+ * The progress of a running operation (minimize, beautify, search, repeat runs), in the bar slot
+ * above the canvas, below a notice: the canvas stays visible. Non-modal: an edit stops the run
+ * (with a note), Abort or Escape stops it too and keeps the result so far.
+ */
+@Composable
+fun ProgressBar(state: AppState, label: String) {
+    Surface(Modifier.fillMaxWidth().testTag("progress-bar"), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            LinearProgressIndicator(Modifier.width(48.dp))
+            Text(
+                listOfNotNull(label.removeSuffix("…") + if (state.loop) " (repeat)" else "", state.progress).joinToString(" · "),
+                Modifier.weight(1f).padding(start = 12.dp).testTag("progress-text"),
+                style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            TextButton(onClick = state::abortOperation, modifier = Modifier.testTag("progress-abort")) { Text("Abort") }
         }
     }
 }

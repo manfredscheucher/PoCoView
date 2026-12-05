@@ -245,9 +245,11 @@ sets, see Bicolored sets in the Examples) and work up to n = 200. While a value 
 ## Optimize
 
 The Optimize widget shows the coordinate range and the number of bits, and one box per optimizer.
-Each box has its own parameters (Reset restores them), a run button and Repeat. A run shows a
-progress dialog with Abort; Repeat runs again and again until you press Abort. Abort keeps the result
-so far. A run is one undo step. The optimizers need general position; the property-based ones also
+Each box has its own parameters (Reset restores them), a run button and Repeat. While a run goes
+on, a bar above the canvas shows the progress and Abort; the canvas stays visible, so you can watch
+a Repeat run. Repeat runs again and again until you press Abort (or Esc). Abort keeps the result so
+far. Any edit (drag, delete, undo, load, ...) stops the run, and the status says "stopped by an
+edit"; selecting a point or opening its menu does not. A run is one undo step. The optimizers need general position; the property-based ones also
 at least 3 points and n within the property's limit. The keys M, B and Enter use the widget's
 settings, also while it is closed.
 

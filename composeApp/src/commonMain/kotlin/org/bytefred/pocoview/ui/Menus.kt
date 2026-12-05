@@ -291,7 +291,6 @@ fun exportIpe(state: AppState): String {
 fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close: () -> Unit) {
     val saver = rememberFileSaver(onError = { state.error = it }, onSaved = state::fileSaved)
     fun save(format: ExportFormat) = saver(state.saveName(format), state.beginSave(format))
-    state.busy?.let { OperationDialog(state, it) }
     when (kind) {
         DialogKind.NONE -> {}
         DialogKind.PROPERTIES -> PropertyPicker(state, close)
@@ -481,20 +480,6 @@ internal fun feedbackMailto(): String {
 }
 
 private const val EMAIL = "manfred.scheucher@proton.me"
-
-/** Shown while an optimization runs: progress and Abort. */
-@Composable
-private fun OperationDialog(state: AppState, title: String) = AlertDialog(
-    onDismissRequest = {},
-    confirmButton = { TextButton(onClick = state::abortOperation) { Text("Abort") } },
-    title = { Text(state.busyTitle) },
-    text = {
-        Column {
-            Text(title.removeSuffix("…") + if (state.loop) " (repeat)" else "", style = MaterialTheme.typography.bodyMedium)
-            state.progress?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        }
-    },
-)
 
 /** About: description, source code link, related links, terms (web), version, license texts, feedback box last. */
 @Composable

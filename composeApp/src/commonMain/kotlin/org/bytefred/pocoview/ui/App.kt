@@ -101,6 +101,7 @@ fun App(
                 ToolBar(state)
                 HorizontalDivider()
                 state.notice?.let { NoticeBar(it, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) }) }
+                state.busy?.let { ProgressBar(state, it) }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val wide = when (state.layoutMode) {
                         LayoutMode.LANDSCAPE -> true
@@ -210,7 +211,8 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
         cmd && e.key == Key.Z -> state.undo()
         cmd && e.key == Key.Y -> state.redo()
         cmd -> return false
-        e.key == Key.Escape -> state.select(null)
+        // Escape stops a running operation first, then deselects
+        e.key == Key.Escape -> if (state.busy != null) state.abortOperation() else state.select(null)
         e.key == Key.Delete || e.key == Key.Backspace -> state.deleteSelected()
         e.key == Key.Plus || e.key == Key.Equals || e.key == Key.NumPadAdd -> view.zoomCenter(1.2)
         e.key == Key.Minus || e.key == Key.NumPadSubtract -> view.zoomCenter(1 / 1.2)

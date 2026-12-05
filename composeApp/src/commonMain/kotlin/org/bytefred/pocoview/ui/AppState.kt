@@ -571,7 +571,9 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     }
 
     private fun pushUndo() {
-        status = null
+        // an edit clears the message, except the note that it stopped an operation
+        if (status !== stoppedNote) status = null
+        stoppedNote = null
         undoStack.addLast(points)
         if (undoStack.size > 500) undoStack.removeFirst()
         redoStack.clear()
@@ -993,14 +995,27 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     // ---- operations ------------------------------------------------------------------
 
+    /**
+     * Stops a running operation. Called by every edit (the progress bar is not modal): then the note
+     * "<operation>: stopped by an edit" says so, and the edit's own [pushUndo] keeps it.
+     */
     fun cancelOperation() {
+        val label = busy
         opJob?.cancel()
         opJob = null
         busy = null
         progress = null
+        if (label != null) {
+            val m = StatusMessage("${label.removeSuffix("…")}: stopped by an edit", transient = false)
+            status = m
+            stoppedNote = m
+        }
     }
 
-    /** The Abort button of the operation dialog. */
+    /** The note of an operation stopped by an edit ([cancelOperation]); the edit's [pushUndo] does not clear it. */
+    private var stoppedNote: StatusMessage? = null
+
+    /** Abort in the progress bar (or Escape): stops the operation, the result so far stays. */
     fun abortOperation() {
         val label = busy
         cancelOperation()

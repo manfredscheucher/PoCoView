@@ -8,6 +8,23 @@ UX details were delegated by Manfred and decided with a fresh reviewer; the algo
 ports of pyotlib2 (`core/Projective.kt`, `core/PointRotation.kt`), checked against reference values
 of pyotlib2 itself (`scripts/probe/projective_reference.py`, `ProjectiveClassTest`).
 
+### Progress bar instead of the progress dialog (open point 4d)
+
+Decided with the reviewer: non-modal is safe and better, but edits are not disabled during a run;
+the existing semantics stay: every edit (drag, delete, add, undo/redo, load, apply coordinates, a
+new operation) cancels the run, and the run's changes are one undo step (pushed at its first
+step), so undo after the stop restores the start. Disabling every edit path instead would be a
+large, bug-prone sweep (drag, menus, shortcuts, the coordinates editor).
+- `ProgressBar` in the bar slot above the canvas, below a notice (it never replaces one): a small
+  indeterminate indicator, the operation, "(repeat)", the progress text, Abort. No close, no
+  "Don't show again". The canvas stays visible, so a Repeat run can be watched.
+- An edit that stops a run leaves the note "<operation>: stopped by an edit" (the edit's own undo
+  step does not clear it); Abort still says "aborted". Escape on the canvas (no menu open) aborts
+  a run, otherwise it deselects as before. Run and Repeat stay disabled while busy. Selecting a
+  point or opening the context menu does not stop the run (a drag starts only on movement).
+- Tests: `ProgressBarUiTest` (bar instead of a dialog, canvas visible, Abort, Escape, a drag during
+  a Repeat run stops it with the note and one undo step back to the start).
+
 ### Number fields (open points 4a, 4b)
 
 - The decimal parameters get −/+ like every integer field (`DecimalField(step, range)`): alpha
@@ -122,7 +139,7 @@ groups plus the tags; revisit filtering if the number of sets grows a lot (more 
   notice. Kept as dialogs: Save changes? (data loss), Save file (format decision), the tools the user
   opens (Examples, Import, Export, Random, Select properties), Help and About (reading pages), Error
   (a bar would be hidden behind an open Import dialog), and the progress dialog with Abort (not
-  informational; whether it should become non-modal is left to Manfred).
+  informational; whether it should become non-modal was later delegated and decided: the progress bar above).
 - Info element: `InfoIcon` (20 dp circled "i") + `InfoText` (the text inline below the item), or
   `MoreInfo` (a "More info" text button) where there is room; never a dialog. The Display widget's
   two (i) (Exit edges only, Snap with grid refinement) and every Examples leaf use it; Help paragraphs

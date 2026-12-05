@@ -199,6 +199,8 @@ private val OPTIMIZE_TEXT = listOf(
     HelpPara(
         "Each box of the Optimize widget has its parameters, Reset, a run button and Repeat, which runs " +
             "until you press Abort. A run is one undo step.",
+        "While it runs, a bar above the canvas shows the progress and Abort (or Esc); the canvas stays " +
+            "visible. Any edit stops the run, and the status says so.",
     ),
     HelpPara(
         "Minimize (key M): smaller coordinates, same order type.",
