@@ -164,7 +164,7 @@ private val GENERAL_TEXT = listOf(
 
 private val PROPERTIES_TEXT = listOf(
     HelpPara(
-        "The Properties widget shows the properties picked in View > Select properties... (or the button " +
+        "The Properties widget shows the properties picked in View > Select properties… (or the button " +
             "at the bottom of the widget).",
         "Most depend only on the order type, the monochromatic ones also on the colors, and all need " +
             "general position. Triangulations is off by default because it is slow (exponential).",
@@ -173,7 +173,7 @@ private val PROPERTIES_TEXT = listOf(
         "Highlight draws them, for example the 5-holes as filled polygons. Incident only keeps those that " +
             "contain the selected point.",
         "Highlight is off by default; it draws every property whose switch is on. At most $STRUCTURE_LIMIT " +
-            "structures per property are drawn. The color of each property is set in Select properties...",
+            "structures per property are drawn. The color of each property is set in Select properties…",
     ),
     HelpPara("Convex hull: the number of points on the convex hull."),
     HelpPara("Onion layers: how often the convex hull can be peeled off until no point is left."),
@@ -270,14 +270,14 @@ private val FORMATS_TEXT = listOf(
     ),
     HelpPara("Coordinates are integers from -2^29 to 2^29; a color is one word, for example R or B."),
     HelpPara(
-        "Open file... also reads the order type database files .b08, .b16 and .b32 (also .pb08, .pb16, .pb32).",
+        "Open file… also reads the order type database files .b08, .b16 and .b32 (also .pb08, .pb16, .pb32).",
         "These hold unsigned little-endian numbers x1 y1 x2 y2 ... with 1, 2 or 4 bytes each; n comes from " +
             "the file name, for example otypes05.b08 or points_n12.b08.",
     ),
     HelpPara(
-        "Save file... writes JSON or text, all sets of the file. Export... shows the same text to copy, " +
-            "Export SVG... and Export Ipe... save a picture of the current set.",
-        "The text has the line holding n before every set. Import... reads pasted JSON or text. The " +
+        "Save file… writes JSON or text, all sets of the file. Export… shows the same text to copy, " +
+            "Export SVG… and Export Ipe… save a picture of the current set.",
+        "The text has the line holding n before every set. Import… reads pasted JSON or text. The " +
             "pictures are drawn with the Display settings.",
     ),
     HelpPara("A file with several sets shows one at a time: < > in the toolbar or PageUp / PageDown step through it."),

@@ -3,7 +3,7 @@
   "checkNeeded": true,
   "n": 25,
   "colors": 1,
-  "group": "Crossing Families",
+  "group": "Crossing families",
   "description": "Without a 6-crossing family.",
   "reference": "B. Aronov, P. Erdos, W. Goddard, D.J. Kleitman, M. Klugerman, J. Pach, L.J. Schulman, Crossing families. Combinatorica 14 (1994), 127-134 (upper-bound argument). Example obtained within Graz-Prague bilateral project CZ 18-2015, 'Erdos-Szekeres type questions for point sets'.",
   "links": [

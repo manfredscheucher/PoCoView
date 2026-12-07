@@ -337,7 +337,7 @@ internal const val PROJECTIVE_CLASSES_INFO =
 /** The source of the order type files, only behind the (i) of their leaves (never a label). */
 internal val ORDER_TYPES_SOURCE = ExampleLink("Source: order type database, TU Graz", ORDER_TYPE_DATABASE_URL, null)
 
-/** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored Sets"). */
+/** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored sets"). */
 internal fun tags(e: Example, g: ExampleGroup): List<String> {
     val colors = e.points.mapNotNull { it.color }.distinct().size
     return listOfNotNull("n = ${e.points.size}", "$colors colors".takeIf { colors > 1 && g.id != "bicolored" })

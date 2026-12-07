@@ -80,7 +80,7 @@ File = the app's JSON point format plus metadata:
   "name": "n13-c1-min-convex-3-4-5-holes",
   "n": 13,
   "colors": 1,
-  "group": "Holes and Convex Gons",
+  "group": "Holes and convex gons",
   "description": "Minimizing the numbers of convex 3-, 4-, and 5-holes.",
   "reference": "original source (paper, or PoSeZo if unpublished)",
   "links": [{"title": "PoSeZo entry", "url": "https://..."}],

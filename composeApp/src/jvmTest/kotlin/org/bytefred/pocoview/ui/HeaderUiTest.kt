@@ -1,5 +1,9 @@
 package org.bytefred.pocoview.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -49,6 +53,19 @@ class HeaderUiTest {
         s.showSet(1)
         waitForIdle()
         assertEquals("two · set 2/2  ·  n = 4  ·  NOT in general position", status.text()?.substringBefore("  ·  Loaded"))
+    }
+
+    @Test
+    fun setNavigationStaysOnOneRowOnAPhone() = runComposeUiTest {
+        val s = state()
+        setContent { Box(Modifier.size(390.dp, 844.dp)) { App(s, DialogKind.NONE) } }
+        val sq = listOf(Pt(0, 0), Pt(10, 0), Pt(0, 10), Pt(10, 10))
+        s.loadSets("four", List(4) { sq })
+        waitForIdle()
+        val back = onNodeWithText("<").fetchSemanticsNode().boundsInRoot
+        val next = onNodeWithText(">").fetchSemanticsNode().boundsInRoot
+        assertEquals(back.top, next.top, 0.5f)
+        assertTrue(next.left > back.left)
     }
 
     @Test

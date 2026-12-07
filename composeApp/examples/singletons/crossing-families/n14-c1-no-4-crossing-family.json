@@ -2,7 +2,7 @@
   "name": "n14-c1-no-4-crossing-family",
   "n": 14,
   "colors": 1,
-  "group": "Crossing Families",
+  "group": "Crossing families",
   "description": "Without a 4-crossing family.",
   "note": "Fig. 2 of the paper.",
   "reference": "O. Aichholzer, J. Kynčl, M. Scheucher, B. Vogtenhuber, P. Valtr, On crossing-families in planar point sets, Comput. Geom. 107 (2022) 101899, arXiv:2109.10705",

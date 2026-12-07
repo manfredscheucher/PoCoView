@@ -140,7 +140,7 @@ class FamiliesTest {
     @Test
     fun familiesHaveReferences() {
         assertEquals(listOf("convex", "horton", "squared-horton"), FAMILIES.map { it.id })
-        assertTrue(FAMILIES.all { it.references.isNotEmpty() && it.name.isNotBlank() && it.description.isNotBlank() })
+        assertTrue(FAMILIES.all { it.references.isNotEmpty() && it.name.isNotBlank() && it.description?.isNotBlank() != false })
     }
 
     private companion object {

@@ -2,7 +2,7 @@
   "name": "n7-c1-7-universal",
   "n": 7,
   "colors": 1,
-  "group": "Universal Point Sets",
+  "group": "Universal point sets",
   "description": "Every planar graph on 7 vertices embeds on it.",
   "note": "Fig. 5 of the paper.",
   "reference": "J. Cardinal, M. Hoffmann, V. Kusters, On universal point sets for planar graphs, J. Graph Algorithms Appl. 19(1) (2015) 529-547, doi:10.7155/jgaa.00374",

@@ -45,13 +45,11 @@
     },
     {
       "id": "extremal",
-      "title": "Extremal Point Sets",
-      "checkNeeded": true,
+      "title": "Extremal point sets",
       "groups": [
         {
           "id": "holes",
-          "title": "Holes and Convex Gons",
-          "checkNeeded": true,
+          "title": "Holes and convex gons",
           "files": [
             "singletons/holes/n10-c1-1-convex-5-hole.json",
             "singletons/holes/n12-c1-min-convex-3-4-5-holes.json",
@@ -66,8 +64,7 @@
         },
         {
           "id": "crossing-number",
-          "title": "Crossing Number",
-          "checkNeeded": true,
+          "title": "Crossing number",
           "files": [
             "singletons/crossing-number/n12-c1-min-crossing-number-153.json",
             "singletons/crossing-number/n18-c1-min-crossing-number-1029.json"
@@ -75,8 +72,7 @@
         },
         {
           "id": "bicolored",
-          "title": "Bicolored Sets",
-          "checkNeeded": true,
+          "title": "Bicolored sets",
           "files": [
             "singletons/bicolored/n8-c2-no-monochromatic-3-hole.json",
             "singletons/bicolored/n22-c2-no-monochromatic-4-hole.json",
@@ -88,8 +84,7 @@
         },
         {
           "id": "crossing-families",
-          "title": "Crossing Families",
-          "checkNeeded": true,
+          "title": "Crossing families",
           "files": [
             "singletons/crossing-families/n14-c1-no-4-crossing-family.json",
             "singletons/crossing-families/n20-c1-no-5-crossing-family.json",
@@ -100,8 +95,7 @@
         },
         {
           "id": "universal",
-          "title": "Universal Point Sets",
-          "checkNeeded": true,
+          "title": "Universal point sets",
           "files": [
             "singletons/universal/n5-c1-5-universal.json",
             "singletons/universal/n6-c1-6-universal.json",

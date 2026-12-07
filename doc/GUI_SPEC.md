@@ -8,17 +8,18 @@ Checked each item of the 2026-12-06 entry against the code; all were in place ex
 - Info text: now in RotSysView's surfaceVariant box (rounded 6 dp, 10/6 dp padding) everywhere
   `InfoText` is used (Examples (i), Help "More info", widget infos). The 2026-12-06 note "no
   surfaceVariant box yet" is done.
-- Group titles all in title case, like the owner's "Order Types" / "Projective Classes": Extremal
-  Point Sets, Holes and Convex Gons, Crossing Number, Bicolored Sets, Crossing Families, Universal
-  Point Sets (index.json and the "group" field of every set). Leaves (set and family names) are
-  unchanged. (check needed, doc/CHECK_NEEDED.md)
+- Group titles: the extremal groups were briefly title case (commit 6af0965), then back to the
+  approved sentence case (coordinator's decision, as ArrView and RotSysView: "Extremal point sets",
+  "Holes and convex gons", ...). "Order Types" / "Projective Classes" stay as the owner wrote them.
 - Load/parse errors stay a modal dialog (2026-12-06 decision, confirmed with the reviewer again).
 - Entries that open a dialog end in "…" (U+2026), not "...": Examples…, Import…, Random…, Export…,
   Open file…, Save file…, Export SVG…, Export Ipe…, Select properties…, the Help pages, About
-  PoCoView… (also in doc/USER_GUIDE.md; the Help text stays ASCII, HelpClaimsTest.plainText).
+  PoCoView… (also in doc/USER_GUIDE.md and in Help). `HelpClaimsTest.plainText` now allows "…" and
+  "−" besides ASCII (the menus use both and the web font has them); this replaces the older
+  "menu paths in ASCII" rule below.
 - "Check needed" tag (`ui/CheckNeeded.kt`, RotSysView's) in the Examples dialog for the open items of
-  doc/CHECK_NEEDED.md: `"checkNeeded": true` on the three sets with a source suffix in the name and
-  on the title-case extremal groups (index.json). Tests: `ExamplesTest.groupsAndCounts`,
+  doc/CHECK_NEEDED.md: `"checkNeeded": true` on the three sets with a source suffix in the name
+  (groups and supergroups can carry it too; none does now). Tests: `ExamplesTest.groupsAndCounts`,
   `ExamplesDialogUiTest.openItemsShowTheCheckNeededTag`.
 - Group-level (i) (ArrView's, found by the reviewer): the projective classes explanation is behind
   the (i) of the "Projective Classes" node, once, instead of on each of its five entries; the entries
@@ -26,6 +27,12 @@ Checked each item of the 2026-12-06 entry against the code; all were in place ex
 - Bug found in the browser check: Undo after Move to infinity (or Apply coordinates, a minimize run)
   left an empty canvas, because the view stayed fitted to the transformed set. A step that refitted
   the view now refits again on undo and redo (`UndoStep.refit`; `MoveToInfinityUiTest`).
+- Phone width (390 px), coordinator's decisions: a fit keeps at least point radius + 24 px free on
+  every side (labels sit above right of their points; 7.5 % of a 200 px canvas was too little and cut
+  them; `ViewTransform.margin`, `RefitOnResizeUiTest.aSmallCanvasKeepsRoomForTheLabels`). The set
+  navigation "< i / n >" is one unit in the toolbar, so it wraps as a whole
+  (`HeaderUiTest.setNavigationStaysOnOneRowOnAPhone`). "Convex position" has no subtitle (it only
+  repeated the name; `PointSetFamily.description` is optional).
 
 ## 2026-12-07: Examples tree "Database", no source branding as labels (owner's spec)
 
@@ -35,7 +42,7 @@ Spec (literal): the Examples tree is
                   -> Order Types
                   -> Projective Classes
 
-plus the other groups as they were (Families first, Extremal point sets; later title case, see above). "Database" is one node with
+plus the other groups as they were (Families first, Extremal point sets). "Database" is one node with
 the two children, title case as written. Guiding principle: the data (what it is, its properties) is
 in front; where it comes from is secondary, only behind the (i) / More info of a file or set.
 - index.json: the "projective" supergroup is gone; its group is the second group of "Database".

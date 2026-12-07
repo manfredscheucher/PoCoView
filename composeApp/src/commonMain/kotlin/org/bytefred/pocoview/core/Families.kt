@@ -10,8 +10,8 @@ data class Reference(val text: String, val url: String?)
 interface PointSetFamily {
     val id: String
     val name: String
-    /** One short line: what the sets are. */
-    val description: String
+    /** One short line: what the sets are; null where the name says it all ("Convex position"). */
+    val description: String?
     /** Background for experts, behind the info element with the [references] (null: none). */
     val details: String? get() = null
     val references: List<Reference>
@@ -44,7 +44,7 @@ val FAMILIES: List<PointSetFamily> = listOf(ConvexFamily, HortonFamily, SquaredH
 object HortonFamily : PointSetFamily {
     override val id = "horton"
     override val name = "Horton set"
-    override val description = "No empty convex 7-gon (7-hole). n is rounded up to a power of 2."
+    override val description: String? = "No empty convex 7-gon (7-hole). n is rounded up to a power of 2."
     override val references = listOf(
         Reference("J. D. Horton, Sets with no empty convex 7-gons, Canad. Math. Bull. 26 (1983) 482-484", null),
         Reference("I. Bárány, Z. Füredi, Empty simplices in Euclidean space, Canad. Math. Bull. 30 (1987) 436-445", null),
@@ -113,7 +113,7 @@ object HortonFamily : PointSetFamily {
 object SquaredHortonFamily : PointSetFamily {
     override val id = "squared-horton"
     override val name = "Squared Horton set"
-    override val description = "Few k-holes, no 7-hole. n is rounded up to a square (at least 4)."
+    override val description: String? = "Few k-holes, no 7-hole. n is rounded up to a square (at least 4)."
     override val details =
         "A square grid perturbed by two random Horton sets. k-holes for k = 3 to 6: about 1.62n², 1.94n², " +
             "1.02n², 0.2n² for large n. The random choices use a fixed seed, so the same n always gives the same set."
@@ -209,7 +209,7 @@ object SquaredHortonFamily : PointSetFamily {
 object ConvexFamily : PointSetFamily {
     override val id = "convex"
     override val name = "Convex position"
-    override val description = "n points in convex position."
+    override val description: String? = null
     override val details = "On the parabola (x, x²), x = 0..n-1."
     override val references = listOf(
         Reference("P. Erdős, G. Szekeres, A combinatorial problem in geometry, Compositio Math. 2 (1935) 463-470", null),

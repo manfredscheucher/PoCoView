@@ -57,7 +57,7 @@ class RefitOnResizeUiTest {
 
     /** The view is exactly a fit of the points to the current canvas. */
     private fun assertFitted(s: AppState, view: ViewTransform) {
-        val fresh = ViewTransform().apply { resize(view.size, s.points); fit(s.points) }
+        val fresh = ViewTransform().apply { resize(view.size, s.points); margin = view.margin; fit(s.points) }
         assertEquals(fresh.scale, view.scale, 1e-9 * fresh.scale)
         assertEquals(fresh.ox, view.ox, 1e-6)
         assertEquals(fresh.oy, view.oy, 1e-6)
@@ -84,6 +84,20 @@ class RefitOnResizeUiTest {
         assertInside(s, view)
         assertFitted(s, view)
         assertTrue(sizes.size >= 4, "the canvas size changed: $sizes")
+    }
+
+    @Test
+    fun aSmallCanvasKeepsRoomForTheLabels() {
+        // a phone-sized canvas (200 px high): 7.5 % alone would be 15 px, less than a label needs
+        val view = ViewTransform()
+        view.resize(IntSize(390, 200), emptyList())
+        view.margin = 30f
+        val pts = listOf(Pt(0, 0), Pt(1000, 0), Pt(500, 1000))
+        view.fit(pts)
+        for (p in pts) {
+            val q = view.toScreen(p)
+            assertTrue(q.y >= 30f - 0.01f && q.y <= 170f + 0.01f && q.x >= 30f - 0.01f && q.x <= 360f + 0.01f, "$p at $q")
+        }
     }
 
     @Test

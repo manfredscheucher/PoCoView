@@ -19,7 +19,7 @@ data class Example(
 
 /**
  * A top-level node of the examples tree (composeApp/examples/index.json, "supergroups"): e.g. "Database" or
- * "Extremal Point Sets"; one with a single group shows that group directly. [id] is unique among the
+ * "Extremal point sets"; one with a single group shows that group directly. [id] is unique among the
  * supergroups. No description and no links: names only, the sources belong to the sets.
  */
 data class ExampleSupergroup(

@@ -87,9 +87,10 @@ fun ToolBar(state: AppState) {
             selected = w in state.openWidgets, onClick = { state.toggleWidget(w) },
             label = { Text(w.label) },
         )
-        if (state.sets.size > 1) {
+        // one unit: on a narrow window the row wraps before "<", never between "<" and ">"
+        if (state.sets.size > 1) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("set-nav")) {
             TextButton(onClick = { state.showSet(state.setIndex - 1) }, enabled = state.setIndex > 0) { Text("<") }
-            Text("${state.setIndex + 1} / ${state.sets.size}", Modifier.align(Alignment.CenterVertically))
+            Text("${state.setIndex + 1} / ${state.sets.size}")
             TextButton(onClick = { state.showSet(state.setIndex + 1) }, enabled = state.setIndex < state.sets.size - 1) { Text(">") }
         }
         ToolbarStatus(state)

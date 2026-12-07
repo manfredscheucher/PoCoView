@@ -77,9 +77,9 @@ All of these are in the Point Set menu.
     The classes are precomputed (checked by a test against pyotlib2), so selecting computes nothing.
     This explanation is behind the "i" of "Projective Classes". The source of both (the order type
     database, TU Graz, with its link) is behind the "i" of each entry.
-- Extremal Point Sets, by what they are: Holes and Convex Gons, Crossing Number, Bicolored Sets,
-  Crossing Families, Universal Point Sets. Each set shows small tags: its size ("n = 22") and, outside
-  "Bicolored Sets", its number of colors; within a group the sets are sorted by size.
+- Extremal point sets, by what they are: holes and convex gons, crossing number, bicolored sets,
+  crossing families, universal point sets. Each set shows small tags: its size ("n = 22") and, outside
+  "Bicolored sets", its number of colors; within a group the sets are sorted by size.
 
 Every set shows its name and one short line; its sources (papers, websites) and background are
 behind its "i". Select an entry, then Load; nothing is computed before Load. Closing the node that
@@ -234,7 +234,7 @@ per group, and a color dot that sets the highlight color.
 
 Shown by default: convex hull, onion layers, crossing number, 3- to 6-holes; only the 5-holes have
 their highlight switch on. The monochromatic properties need a color for every point (two-colored
-sets, see Bicolored Sets in the Examples) and work up to n = 200. While a value is computed it says
+sets, see Bicolored sets in the Examples) and work up to n = 200. While a value is computed it says
 "computing…"; a property that cannot be computed says why ("not in general position", "n > 16",
 "needs a colored set").
 

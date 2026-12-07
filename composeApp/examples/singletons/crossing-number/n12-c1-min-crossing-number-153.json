@@ -2,7 +2,7 @@
   "name": "n12-c1-min-crossing-number-153",
   "n": 12,
   "colors": 1,
-  "group": "Crossing Number",
+  "group": "Crossing number",
   "description": "Unique set minimizing the rectilinear crossing number.",
   "reference": null,
   "links": [

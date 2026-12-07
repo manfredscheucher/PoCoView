@@ -2,7 +2,7 @@
   "name": "n8-c2-no-monochromatic-3-hole",
   "n": 8,
   "colors": 2,
-  "group": "Bicolored Sets",
+  "group": "Bicolored sets",
   "description": "Maximal bicolored set without monochromatic 3-holes (empty triangles).",
   "reference": null,
   "links": [

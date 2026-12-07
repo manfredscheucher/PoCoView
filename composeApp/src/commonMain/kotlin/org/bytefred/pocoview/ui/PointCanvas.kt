@@ -78,6 +78,12 @@ class ViewTransform {
     /** A point is being dragged: a size change keeps the view, so the picture does not jump under it. */
     var dragging = false
 
+    /**
+     * Pixels a fit keeps free on every side at least, for the points and their labels (set by
+     * [PointCanvas]); on a small canvas the 85 % rule alone leaves too little and cuts the labels.
+     */
+    var margin = 0f
+
     fun toScreen(p: Pt) = Offset((ox + p.x * scale).toFloat(), (oy - p.y * scale).toFloat())
     fun toWorld(s: Offset) = Pt(((s.x - ox) / scale).roundToLong(), ((oy - s.y) / scale).roundToLong())
     fun worldX(s: Offset) = (s.x - ox) / scale
@@ -134,7 +140,9 @@ class ViewTransform {
         val maxY = points.maxOf { it.y }.toDouble()
         val w = maxOf(1.0, maxX - minX)
         val h = maxOf(1.0, maxY - minY)
-        scale = min(size.width * 0.85 / w, size.height * 0.85 / h)
+        val fw = maxOf(1.0, min(size.width * 0.85, size.width - 2.0 * margin))
+        val fh = maxOf(1.0, min(size.height * 0.85, size.height - 2.0 * margin))
+        scale = min(fw / w, fh / h)
         ox = size.width / 2.0 - (minX + maxX) / 2 * scale
         oy = size.height / 2.0 + (minY + maxY) / 2 * scale
     }
@@ -190,6 +198,8 @@ fun PointCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modif
     // fit on request and once the canvas has a size; a re-created canvas (layout switch) does not
     // fit again for the same request (later size changes refit in ViewTransform.resize unless the
     // user zoomed or panned)
+    // a label sits up to r + 14 px above its point and about 20 px to its right
+    view.margin = state.pointRadius + if (state.showLabels) 24f else 4f
     val sized = view.size.width > 0 && view.size.height > 0
     LaunchedEffect(state.fitRequest, sized) {
         if (sized && view.fittedRequest != state.fitRequest) {
