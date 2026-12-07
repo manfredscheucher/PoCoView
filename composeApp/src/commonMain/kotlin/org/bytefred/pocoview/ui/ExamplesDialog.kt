@@ -303,16 +303,17 @@ private fun TreeLeaf(
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             // the tags and the (i) right after the name (as in the other apps); name and tags share a
-            // narrow row, a wrapped name stays as wide as its text
+            // narrow row without squeezing each other, a wrapped name stays as wide as its text
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TightText(name, Modifier.weight(1f, fill = false), MaterialTheme.typography.bodyLarge)
+                NameAndTags(Modifier.weight(1f, fill = false), { TightText(name, style = MaterialTheme.typography.bodyLarge) }) {
+                    if (tags.isNotEmpty()) Text(
+                        tags.joinToString(" · "),
+                        Modifier.padding(start = 12.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (checkNeeded) CheckNeeded()
-                if (tags.isNotEmpty()) Text(
-                    tags.joinToString(" · "),
-                    Modifier.weight(1f, fill = false).padding(start = 12.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 InfoIcon(infoOpen, onInfo, "info-$name")
             }
             summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

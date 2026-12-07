@@ -11,7 +11,7 @@ Requests and decisions about the GUI. Newest first.
   far right); a family's description is behind its (i), not a line in front.
 - A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
 - Help may use accented letters (Füredi, Palásti); HelpClaimsTest allows letters besides ASCII.
-- Review fix: a leaf is one row (no FlowRow): a wrapped name stays as wide as its text, tags and (i) stay next to it.
+- Review fix: a leaf is one row (no FlowRow); name and tags in `NameAndTags` (Info.kt): both at natural width when they fit, otherwise the tags get at most 40 % and the name the rest; nothing wraps that fits, neither is squeezed into a column.
 
 ## 2026-12-07: Final cross-app pass
 
