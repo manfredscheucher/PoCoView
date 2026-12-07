@@ -2,7 +2,7 @@
   "name": "n6-c1-6-universal",
   "n": 6,
   "colors": 1,
-  "group": "Universal point sets",
+  "group": "Universal Point Sets",
   "description": "Every planar graph on 6 vertices embeds on it.",
   "note": "Fig. 5 of the paper.",
   "reference": "J. Cardinal, M. Hoffmann, V. Kusters, On universal point sets for planar graphs, J. Graph Algorithms Appl. 19(1) (2015) 529-547, doi:10.7155/jgaa.00374",

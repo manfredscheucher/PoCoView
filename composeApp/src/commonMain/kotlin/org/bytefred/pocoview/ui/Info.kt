@@ -3,11 +3,14 @@ package org.bytefred.pocoview.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,10 +53,18 @@ fun InfoIcon(open: Boolean, onToggle: () -> Unit, tag: String = "info") {
 /** The touch target of an [InfoIcon]. */
 internal val INFO_TARGET = 32.dp
 
-/** The text of an open [InfoIcon] or [MoreInfo], below its item; [extra] e.g. source links. */
+/**
+ * The text of an open [InfoIcon] or [MoreInfo], below its item, in RotSysView's surfaceVariant box;
+ * [extra] e.g. source links.
+ */
 @Composable
 fun InfoText(text: String?, modifier: Modifier = Modifier, extra: @Composable () -> Unit = {}) {
-    Column(modifier.padding(vertical = 2.dp).testTag("info-text")) {
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-text"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         text?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         extra()
     }

@@ -80,7 +80,7 @@ File = the app's JSON point format plus metadata:
   "name": "n13-c1-min-convex-3-4-5-holes",
   "n": 13,
   "colors": 1,
-  "group": "Holes and convex gons",
+  "group": "Holes and Convex Gons",
   "description": "Minimizing the numbers of convex 3-, 4-, and 5-holes.",
   "reference": "original source (paper, or PoSeZo if unpublished)",
   "links": [{"title": "PoSeZo entry", "url": "https://..."}],
@@ -88,6 +88,7 @@ File = the app's JSON point format plus metadata:
   "claim": "optional: what the source states",
   "note": "optional remark",
   "properties": ["triangulations"],
+  "checkNeeded": true,
   "points": [[x, y], [x, y, "color"]]
 }
 ```
@@ -102,6 +103,10 @@ runs it over all sets). To add a set, add its file under `composeApp/examples/` 
 properties that are off by default but essential for that set (e.g. `triangulations`, which is
 exponential and therefore off by default). Unknown ids are rejected by the loader. Loading an example
 only switches properties on, never off.
+
+`checkNeeded` (optional, also on supergroups and groups in `index.json`): content not yet approved by
+the owner; the Examples dialog shows the amber "check needed" tag (`ui/CheckNeeded.kt`) after its
+name or title. Every marked item has a line in doc/CHECK_NEEDED.md; on approval both go.
 
 ## Deploy to GitHub Pages
 

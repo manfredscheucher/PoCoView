@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -76,22 +77,22 @@ class ExamplesDialogUiTest {
         setContent { App(s, DialogKind.EXAMPLES) }
         val load = onNodeWithText("Load")
         // all collapsed: Database (Order Types, Projective Classes inside), the extremal sets, the families; no links node
-        for (t in listOf("Database", "Extremal point sets", "Families")) onNodeWithText(t).assertExists()
+        for (t in listOf("Database", "Extremal Point Sets", "Families")) onNodeWithText(t).assertExists()
         for (t in listOf("Order Types", "Projective Classes", "Links", "PoSeZo (Point Set Zoo)")) onNodeWithText(t).assertDoesNotExist()
         onNodeWithText("Database").performClick()
         assertAbove(onNodeWithText("Database"), onNodeWithText("Order Types"))
         assertAbove(onNodeWithText("Order Types"), onNodeWithText("Projective Classes"))
-        assertAbove(onNodeWithText("Projective Classes"), onNodeWithText("Extremal point sets"))
+        assertAbove(onNodeWithText("Projective Classes"), onNodeWithText("Extremal Point Sets"))
         // no branding as a label anywhere in the tree
         onNodeWithText("Graz", substring = true).assertDoesNotExist()
         assertAbove(onNodeWithText("Families"), onNodeWithText("Know a set that belongs here", substring = true))
-        onNodeWithText("Holes and convex gons").assertDoesNotExist()
-        onNodeWithText("Extremal point sets").performClick()
-        onNodeWithText("Bicolored sets").performScrollTo().performClick()
+        onNodeWithText("Holes and Convex Gons").assertDoesNotExist()
+        onNodeWithText("Extremal Point Sets").performClick()
+        onNodeWithText("Bicolored Sets").performScrollTo().performClick()
         onNodeWithText("n8-c2-no-monochromatic-3-hole").performScrollTo().performClick()
         load.assertIsEnabled()
         // collapsing the group of the selection clears it
-        onNodeWithText("Bicolored sets").performScrollTo().performClick()
+        onNodeWithText("Bicolored Sets").performScrollTo().performClick()
         load.assertIsNotEnabled()
         onNodeWithText("Order Types").performScrollTo().performClick()
         onNodeWithText("n = 5 (3)").performScrollTo().performClick()
@@ -110,9 +111,9 @@ class ExamplesDialogUiTest {
     fun loadsASingleSet() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
-        onNodeWithText("Extremal point sets").performClick()
+        onNodeWithText("Extremal Point Sets").performClick()
         // the group header, not the Crossing number property of the widget behind the dialog
-        onNode(hasText("Crossing number") and hasClickAction()).performScrollTo().performClick()
+        onNode(hasText("Crossing Number") and hasClickAction()).performScrollTo().performClick()
         onNodeWithText("n12-c1-min-crossing-number-153").performScrollTo().performClick()
         onNodeWithText("Load").performClick()
         waitForIdle()
@@ -122,8 +123,8 @@ class ExamplesDialogUiTest {
     @Test
     fun aSetShowsItsDescriptionAndItsSourcesBehindInfo() = runComposeUiTest {
         setContent { App(state(), DialogKind.EXAMPLES) }
-        onNodeWithText("Extremal point sets").performClick()
-        onNodeWithText("Holes and convex gons").performScrollTo().performClick()
+        onNodeWithText("Extremal Point Sets").performClick()
+        onNodeWithText("Holes and Convex Gons").performScrollTo().performClick()
         val e = EXAMPLES.examples.first { it.name == "n13-c1-min-convex-3-4-5-holes" }
         onNode(hasText(e.name) and hasText(e.description)).performScrollTo().assertExists()
         onNodeWithText(e.links.first().title).assertDoesNotExist()
@@ -208,12 +209,27 @@ class ExamplesDialogUiTest {
     @Test
     fun setsShowTheirTags() = runComposeUiTest {
         setContent { App(state(), DialogKind.EXAMPLES) }
-        onNodeWithText("Extremal point sets").performClick()
-        onNodeWithText("Bicolored sets").performScrollTo().performClick()
+        onNodeWithText("Extremal Point Sets").performClick()
+        onNodeWithText("Bicolored Sets").performScrollTo().performClick()
         onNodeWithText("n = 22").performScrollTo().assertExists()
         onNodeWithText("2 colors").assertDoesNotExist()
         val e = EXAMPLES.examples.first { it.name == "n22-c2-no-monochromatic-4-hole" }
         assertEquals(listOf("n = 22", "2 colors"), tags(e, ExampleGroup("other", "Other")))
+    }
+
+    @Test
+    fun openItemsShowTheCheckNeededTag() = runComposeUiTest {
+        setContent { App(state(), DialogKind.EXAMPLES) }
+        val tagsShown = { onAllNodesWithTag("check-needed").fetchSemanticsNodes().size }
+        // only the extremal supergroup is open content at the top level (its title case, doc/CHECK_NEEDED.md)
+        assertEquals(1, tagsShown())
+        onNodeWithText("Database").performClick()
+        assertEquals(1, tagsShown())
+        onNodeWithText("Extremal Point Sets").performClick()
+        assertEquals(6, tagsShown())
+        // two of the nine holes sets carry their source in the name
+        onNodeWithText("Holes and Convex Gons").performScrollTo().performClick()
+        assertEquals(8, tagsShown())
     }
 
     @Test

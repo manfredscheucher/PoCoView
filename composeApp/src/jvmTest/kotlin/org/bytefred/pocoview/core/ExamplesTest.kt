@@ -10,7 +10,7 @@ class ExamplesTest {
     fun groupsAndCounts() {
         val catalog = loadExamples()
         assertEquals(
-            listOf("database" to "Database", "extremal" to "Extremal point sets"),
+            listOf("database" to "Database", "extremal" to "Extremal Point Sets"),
             catalog.supergroups.map { it.id to it.title },
         )
         val (database, extremal) = catalog.supergroups
@@ -21,13 +21,23 @@ class ExamplesTest {
         assertEquals(listOf(1, 1, 1, 4, 11), projective.projectiveClasses.map { it.representatives.size })
         assertEquals(
             listOf(
-                "Holes and convex gons" to 9, "Crossing number" to 2, "Bicolored sets" to 6,
-                "Crossing families" to 5, "Universal point sets" to 9,
+                "Holes and Convex Gons" to 9, "Crossing Number" to 2, "Bicolored Sets" to 6,
+                "Crossing Families" to 5, "Universal Point Sets" to 9,
             ),
             extremal.groups.map { it.title to it.examples.size },
         )
         assertTrue(extremal.groups.all { it.orderTypes.isEmpty() })
         for (g in catalog.groups) for (e in g.examples) assertEquals(g.title, e.group, e.name)
+        // the open items of doc/CHECK_NEEDED.md carry "checkNeeded" (and only those)
+        assertEquals(
+            listOf(
+                "n16-c1-no-convex-6-gon-brass-moser-pach", "n16-c1-no-convex-6-gon-kalbfleisch-stanton",
+                "n25-c1-no-6-crossing-family-graz-prague",
+            ),
+            catalog.examples.filter { it.checkNeeded }.map { it.name }.sorted(),
+        )
+        assertTrue(extremal.checkNeeded && extremal.groups.all { it.checkNeeded })
+        assertTrue(!database.checkNeeded && database.groups.none { it.checkNeeded })
         val n13 = catalog.examples.first { it.name == "n13-c1-min-convex-3-4-5-holes" }
         assertEquals(
             listOf("https://scheucher.dev/files/theses/bachelors_thesis_2013.pdf",

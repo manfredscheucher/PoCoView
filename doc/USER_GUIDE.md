@@ -60,7 +60,7 @@ info" on the Help pages. A click shows the text right below the item.
 
 All of these are in the Point Set menu.
 
-**Examples...** is a tree; every node opens and closes with a click:
+**Examples…** is a tree; every node opens and closes with a click:
 
 - Families, generated for n: Convex position, Horton set (no empty convex 7-gon; n is rounded up to
   a power of 2, up to 256) and Squared Horton set (few k-holes, no 7-hole; n is rounded up to a
@@ -76,9 +76,9 @@ All of these are in the Point Set menu.
     the class ("class: − 3 + of 11"); Load brings all classes of that n, to step through with `<` `>`.
     The classes are precomputed (checked by a test against pyotlib2), so selecting computes nothing.
     The source of both (the order type database, TU Graz, with its link) is behind the "i" of each entry.
-- Extremal point sets, by what they are: holes and convex gons, crossing number, bicolored sets,
-  crossing families, universal point sets. Each set shows small tags: its size ("n = 22") and, outside
-  "Bicolored sets", its number of colors; within a group the sets are sorted by size.
+- Extremal Point Sets, by what they are: Holes and Convex Gons, Crossing Number, Bicolored Sets,
+  Crossing Families, Universal Point Sets. Each set shows small tags: its size ("n = 22") and, outside
+  "Bicolored Sets", its number of colors; within a group the sets are sorted by size.
 
 Every set shows its name and one short line; its sources (papers, websites) and background are
 behind its "i". Select an entry, then Load; nothing is computed before Load. Closing the node that
@@ -88,13 +88,13 @@ sets or feedback. Links to collections (PoSeZo) are in Help > Further reading.
 
 ![Examples dialog](img/examples.png)
 
-**Random...** makes n random points in general position with coordinates from 0 to grid − 1 (n from 1
+**Random…** makes n random points in general position with coordinates from 0 to grid − 1 (n from 1
 to 200, default 12; grid from 2 to 2^29, default 1000), then Generate.
 
-**Import...** reads pasted text, one or more sets; the format is detected (see
+**Import…** reads pasted text, one or more sets; the format is detected (see
 [File formats](#file-formats)).
 
-**Open file...** reads `.json`, `.txt`, `.asc`, `.psz` and the order type database files `.b08`,
+**Open file…** reads `.json`, `.txt`, `.asc`, `.psz` and the order type database files `.b08`,
 `.b16`, `.b32` (also `.pb08`, `.pb16`, `.pb32`). On the web this uses the browser's file picker. On
 the desktop the file chooser starts with the JSON filter; choose "All point sets" for the others.
 
@@ -212,7 +212,7 @@ and hide the widgets. The x in a widget's title closes it.
 ## Properties
 
 The Properties widget lists the chosen properties with their values. Choose them in View → Select
-properties... (or the button at the bottom of the widget): one checkbox per property, "all" and "none"
+properties… (or the button at the bottom of the widget): one checkbox per property, "all" and "none"
 per group, and a color dot that sets the highlight color.
 
 ![Select properties](img/select-properties.png)
@@ -233,7 +233,7 @@ per group, and a color dot that sets the highlight color.
 
 Shown by default: convex hull, onion layers, crossing number, 3- to 6-holes; only the 5-holes have
 their highlight switch on. The monochromatic properties need a color for every point (two-colored
-sets, see Bicolored sets in the Examples) and work up to n = 200. While a value is computed it says
+sets, see Bicolored Sets in the Examples) and work up to n = 200. While a value is computed it says
 "computing…"; a property that cannot be computed says why ("not in general position", "n > 16",
 "needs a colored set").
 
@@ -304,12 +304,12 @@ Apply deselects, fits the view and is one undo step. Text that cannot be read op
 
 ## Save and export
 
-- **Save file...** (Point Set menu): Save JSON or Save text writes all sets of the file, including your
+- **Save file…** (Point Set menu): Save JSON or Save text writes all sets of the file, including your
   edits. The desktop app opens a file chooser and asks before it replaces an existing file; the web
   app downloads the file. After saving, the points count as saved.
-- **Export...**: all sets as JSON or text (Format) in a text field, with Copy. This does not count as
+- **Export…**: all sets as JSON or text (Format) in a text field, with Copy. This does not count as
   saving.
-- **Export SVG...** / **Export Ipe...**: a picture of the current set, fitted to the page, not the current
+- **Export SVG…** / **Export Ipe…**: a picture of the current set, fitted to the page, not the current
   view. It is drawn with the Display settings: point size and the R/B/G point colors, the labels
   and the line arrangement if shown (color, opacity, width), the lines through the selected point
   (hidden, normal or highlighted as set), and the highlighted structures if Highlight is on, with

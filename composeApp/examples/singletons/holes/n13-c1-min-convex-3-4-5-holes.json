@@ -2,7 +2,7 @@
   "name": "n13-c1-min-convex-3-4-5-holes",
   "n": 13,
   "colors": 1,
-  "group": "Holes and convex gons",
+  "group": "Holes and Convex Gons",
   "description": "Minimizing the numbers of convex 3-, 4-, and 5-holes.",
   "reference": "Manfred Scheucher, Bachelor's thesis, TU Graz, 2013",
   "links": [

@@ -13,17 +13,21 @@ data class Example(
     val note: String? = null,
     /** Ids of properties switched on when the example is loaded (e.g. "triangulations", off by default). */
     val properties: List<String> = emptyList(),
+    /** Not yet approved by the author ("checkNeeded": true): the dialog shows the "check needed" tag. */
+    val checkNeeded: Boolean = false,
 )
 
 /**
  * A top-level node of the examples tree (composeApp/examples/index.json, "supergroups"): e.g. "Database" or
- * "Extremal point sets"; one with a single group shows that group directly. [id] is unique among the
+ * "Extremal Point Sets"; one with a single group shows that group directly. [id] is unique among the
  * supergroups. No description and no links: names only, the sources belong to the sets.
  */
 data class ExampleSupergroup(
     val id: String,
     val title: String,
     val groups: List<ExampleGroup>,
+    /** Its title is not yet approved by the author ("checkNeeded": true). */
+    val checkNeeded: Boolean = false,
 )
 
 /**
@@ -37,6 +41,8 @@ data class ExampleGroup(
     val examples: List<Example> = emptyList(),
     val orderTypes: List<OrderTypeFile> = emptyList(),
     val projectiveClasses: List<ProjectiveClassFile> = emptyList(),
+    /** Its title is not yet approved by the author ("checkNeeded": true). */
+    val checkNeeded: Boolean = false,
 )
 
 /** A source of a set, shown behind its info element. */
@@ -129,11 +135,12 @@ fun parseIndex(index: String, files: Map<String, String>, binaryFiles: Map<Strin
                     if (reps.isEmpty() || reps.any { it !in 1..sets.size }) throw FormatException("index.json: projectiveClasses of ${e.file} out of range")
                     ProjectiveClassFile(sets.first().size, e.file.substringAfterLast('/'), sets, reps, e.links)
                 },
+                checkNeeded = gr.flag("checkNeeded", "index.json group"),
             )
         }
         val id = sg.string("id", "index.json supergroup")
         groups.groupBy { it.id }.forEach { (gid, l) -> if (l.size > 1) throw FormatException("index.json: group id '$gid' twice in '$id'") }
-        ExampleSupergroup(id, sg.string("title", "index.json supergroup"), groups)
+        ExampleSupergroup(id, sg.string("title", "index.json supergroup"), groups, sg.flag("checkNeeded", "index.json supergroup"))
     }
     supergroups.groupBy { it.id }.forEach { (id, l) -> if (l.size > 1) throw FormatException("index.json: supergroup id '$id' twice") }
     return ExampleCatalog(supergroups)
@@ -173,6 +180,7 @@ fun parseExample(text: String, file: String): Example {
         properties = (o["properties"] as? List<*> ?: emptyList<Any?>()).map { id ->
             id as? String ?: throw FormatException("$file: \"properties\" must be an array of property ids")
         },
+        checkNeeded = o.flag("checkNeeded", file),
     ).also {
         // the metadata must match the points (names follow n<N>-c<colors>-<description>)
         val n = o["n"] as? Long
@@ -203,6 +211,13 @@ private fun Map<String, Any?>.optString(key: String, file: String): String? = wh
     null -> null
     is String -> v
     else -> throw FormatException("$file: \"$key\" must be a string or null")
+}
+
+/** The optional boolean [key] (absent: false). */
+private fun Map<String, Any?>.flag(key: String, file: String): Boolean = when (val v = this[key]) {
+    null -> false
+    is Boolean -> v
+    else -> throw FormatException("$file: \"$key\" must be true or false")
 }
 
 private fun Map<String, Any?>.list(key: String, file: String): List<Any?> =

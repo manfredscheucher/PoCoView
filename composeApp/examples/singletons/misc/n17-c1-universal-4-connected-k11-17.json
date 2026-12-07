@@ -2,7 +2,7 @@
   "name": "n17-c1-universal-4-connected-k11-17",
   "n": 17,
   "colors": 1,
-  "group": "Universal point sets",
+  "group": "Universal Point Sets",
   "description": "Its first k points are universal for 4-connected planar graphs on k vertices, k = 11 to 17.",
   "note": "Listing 2 of the paper.",
   "reference": "M. Scheucher, H. Schrezenmaier, R. Steiner, A note on universal point sets for planar graphs, GD 2019, arXiv:1811.06482",

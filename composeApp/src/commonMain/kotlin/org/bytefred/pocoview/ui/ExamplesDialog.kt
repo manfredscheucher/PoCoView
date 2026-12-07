@@ -178,19 +178,19 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 val level = if (sg.flat) 0 else 1
                 if (!sg.flat) {
                     val sgKey = supergroupKey(sg)
-                    TreeHeader(sg.title, sgKey in open, depth = 0) { ex.toggle(sgKey) }
+                    TreeHeader(sg.title, sgKey in open, depth = 0, sg.checkNeeded) { ex.toggle(sgKey) }
                     HorizontalDivider()
                     if (sgKey !in open) continue
                 }
                 for (g in sg.groups) {
                     val key = groupKey(sg, g)
-                    TreeHeader(g.title, key in open, depth = level) { ex.toggle(key) }
+                    TreeHeader(g.title, key in open, depth = level, g.checkNeeded) { ex.toggle(key) }
                     HorizontalDivider(Modifier.padding(start = INDENT * level))
                     if (key !in open) continue
                     for (e in g.examples.sortedBy { it.points.size }) {
                         val choice = ExampleChoice.Single(e)
                         val infoKey = "E/" + e.name
-                        TreeLeaf(e.name, e.description, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }, tags(e, g)) { select(choice) }
+                        TreeLeaf(e.name, e.description, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }, tags(e, g), e.checkNeeded) { select(choice) }
                         if (infoKey in ex.info) LeafInfo(level + 1, listOfNotNull(e.note, e.reference).joinToString("\n").ifEmpty { null }, e.links)
                     }
                     for (f in g.orderTypes) {
@@ -227,10 +227,10 @@ private val LEAF_TEXT_START = 56.dp
 
 /**
  * A clickable, expand/collapse tree node with a drawn arrow (no glyph: the web font lacks them);
- * the top level ([depth] 0) has the larger titleLarge font.
+ * the top level ([depth] 0) has the larger titleLarge font; [checkNeeded] adds the [CheckNeeded] tag.
  */
 @Composable
-private fun TreeHeader(label: String, open: Boolean, depth: Int, onToggle: () -> Unit) {
+private fun TreeHeader(label: String, open: Boolean, depth: Int, checkNeeded: Boolean = false, onToggle: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .clickable { onToggle() }
@@ -245,6 +245,7 @@ private fun TreeHeader(label: String, open: Boolean, depth: Int, onToggle: () ->
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 8.dp),
         )
+        if (checkNeeded) CheckNeeded()
     }
 }
 
@@ -273,12 +274,12 @@ private fun TreeArrow(open: Boolean) {
 
 /**
  * A leaf: a radio button (a click selects it), the name with its small [tags], its one-line [summary]
- * below, and the info element at the right end.
+ * below, and the info element at the right end; [checkNeeded] adds the [CheckNeeded] tag after the name.
  */
 @Composable
 private fun TreeLeaf(
     name: String, summary: String?, depth: Int, selected: Boolean, infoOpen: Boolean, onInfo: () -> Unit,
-    tags: List<String> = emptyList(), onSelect: () -> Unit,
+    tags: List<String> = emptyList(), checkNeeded: Boolean = false, onSelect: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth()
@@ -291,6 +292,7 @@ private fun TreeLeaf(
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(name, style = MaterialTheme.typography.bodyLarge)
+                if (checkNeeded) CheckNeeded()
                 for (t in tags) Tag(t)
             }
             summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -323,7 +325,7 @@ internal fun projectiveClassesInfo(f: ProjectiveClassFile) =
 /** The source of the order type files, only behind the (i) of their leaves (never a label). */
 internal val ORDER_TYPES_SOURCE = ExampleLink("Source: order type database, TU Graz", ORDER_TYPE_DATABASE_URL, null)
 
-/** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored sets"). */
+/** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored Sets"). */
 internal fun tags(e: Example, g: ExampleGroup): List<String> {
     val colors = e.points.mapNotNull { it.color }.distinct().size
     return listOfNotNull("n = ${e.points.size}", "$colors colors".takeIf { colors > 1 && g.id != "bicolored" })

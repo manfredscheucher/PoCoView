@@ -2,7 +2,7 @@
   "name": "n64-c2-no-monochromatic-5-island",
   "n": 64,
   "colors": 2,
-  "group": "Bicolored sets",
+  "group": "Bicolored Sets",
   "description": "32 blue, 32 red, without monochromatic 5-islands.",
   "reference": "Manfred Scheucher",
   "links": [

@@ -2,6 +2,28 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-07: Cross-app review items finished (UI_CONVENTIONS points 8 and 9)
+
+Checked each item of the 2026-12-06 entry against the code; all were in place except the two below.
+- Info text: now in RotSysView's surfaceVariant box (rounded 6 dp, 10/6 dp padding) everywhere
+  `InfoText` is used (Examples (i), Help "More info", widget infos). The 2026-12-06 note "no
+  surfaceVariant box yet" is done.
+- Group titles all in title case, like the owner's "Order Types" / "Projective Classes": Extremal
+  Point Sets, Holes and Convex Gons, Crossing Number, Bicolored Sets, Crossing Families, Universal
+  Point Sets (index.json and the "group" field of every set). Leaves (set and family names) are
+  unchanged. (check needed, doc/CHECK_NEEDED.md)
+- Load/parse errors stay a modal dialog (2026-12-06 decision, confirmed with the reviewer again).
+- Entries that open a dialog end in "…" (U+2026), not "...": Examples…, Import…, Random…, Export…,
+  Open file…, Save file…, Export SVG…, Export Ipe…, Select properties…, the Help pages, About
+  PoCoView… (also in doc/USER_GUIDE.md; the Help text stays ASCII, HelpClaimsTest.plainText).
+- "Check needed" tag (`ui/CheckNeeded.kt`, RotSysView's) in the Examples dialog for the open items of
+  doc/CHECK_NEEDED.md: `"checkNeeded": true` on the three sets with a source suffix in the name and
+  on the title-case extremal groups (index.json). Tests: `ExamplesTest.groupsAndCounts`,
+  `ExamplesDialogUiTest.openItemsShowTheCheckNeededTag`.
+- Bug found in the browser check: Undo after Move to infinity (or Apply coordinates, a minimize run)
+  left an empty canvas, because the view stayed fitted to the transformed set. A step that refitted
+  the view now refits again on undo and redo (`UndoStep.refit`; `MoveToInfinityUiTest`).
+
 ## 2026-12-07: Examples tree "Database", no source branding as labels (owner's spec)
 
 Spec (literal): the Examples tree is
@@ -10,7 +32,7 @@ Spec (literal): the Examples tree is
                   -> Order Types
                   -> Projective Classes
 
-plus the other groups as they were (Families first, Extremal point sets). "Database" is one node with
+plus the other groups as they were (Families first, Extremal point sets; later title case, see above). "Database" is one node with
 the two children, title case as written. Guiding principle: the data (what it is, its properties) is
 in front; where it comes from is secondary, only behind the (i) / More info of a file or set.
 - index.json: the "projective" supergroup is gone; its group is the second group of "Database".
