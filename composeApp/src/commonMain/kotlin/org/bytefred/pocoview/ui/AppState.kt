@@ -128,6 +128,9 @@ data class PropToggle(val count: Boolean, val draw: Boolean)
  */
 class StatusMessage(val text: String, val transient: Boolean)
 
+/** An undo/redo entry: the points before the step, and whether the step refitted the view (undo and redo refit again). */
+private class UndoStep(val points: List<Pt>, var refit: Boolean = false)
+
 /**
  * All GUI state and actions. Plain Compose state + a coroutine scope; properties are
  * evaluated in a cancellable background job and cached on the order type signature
@@ -240,7 +243,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var lineColor by mutableStateOf(DEFAULT_LINE_COLOR)
     var lineAlpha by mutableStateOf(DEFAULT_LINE_ALPHA)
 
-    /** Highlight color per property id (chosen in "Select properties..."); default: [defaultPropertyColor]. */
+    /** Highlight color per property id (chosen in "Select properties…"); default: [defaultPropertyColor]. */
     val propertyColors = mutableStateMapOf<String, Color>()
 
     fun colorOf(id: String): Color = propertyColors[id]
@@ -501,8 +504,8 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     var orderTypeHash by mutableStateOf("")
         private set
 
-    private val undoStack = ArrayDeque<List<Pt>>()
-    private val redoStack = ArrayDeque<List<Pt>>()
+    private val undoStack = ArrayDeque<UndoStep>()
+    private val redoStack = ArrayDeque<UndoStep>()
     var canUndo by mutableStateOf(false)
         private set
     var canRedo by mutableStateOf(false)
@@ -576,7 +579,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         // an edit clears the message, except the note that it stopped an operation
         if (status !== stoppedNote) status = null
         stoppedNote = null
-        undoStack.addLast(points)
+        undoStack.addLast(UndoStep(points))
         if (undoStack.size > 500) undoStack.removeFirst()
         redoStack.clear()
         updateUndoFlags()
@@ -596,25 +599,28 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
     fun undo() {
         cancelOperation()
         val prev = undoStack.removeLastOrNull() ?: return
-        redoStack.addLast(points)
-        points = prev
+        redoStack.addLast(UndoStep(points, prev.refit))
+        points = prev.points
         pointsEdits++
-        if (selected != null && selected!! >= prev.size) selected = null
+        if (selected != null && selected!! >= points.size) selected = null
         updateUndoFlags()
         stoppedNote = null
         onPointsChanged()
+        // the step refitted the view (e.g. Move to infinity): the old set may be far outside it now
+        if (prev.refit) requestFit()
     }
 
     fun redo() {
         cancelOperation()
         val next = redoStack.removeLastOrNull() ?: return
-        undoStack.addLast(points)
-        points = next
+        undoStack.addLast(UndoStep(points, next.refit))
+        points = next.points
         pointsEdits++
-        if (selected != null && selected!! >= next.size) selected = null
+        if (selected != null && selected!! >= points.size) selected = null
         updateUndoFlags()
         stoppedNote = null
         onPointsChanged()
+        if (next.refit) requestFit()
     }
 
     fun select(i: Int?) {
@@ -715,7 +721,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         val r = moveToInfinity(points, i) ?: run { showNote("Move to infinity: no integer coordinates within ±$COORD_LIMIT found"); return }
         cancelOperation()
         setPoints(r)
-        requestFit()
+        refitAfterEdit()
     }
 
     /** Random set error for these parameters, or null if they are fine. */
@@ -741,7 +747,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
             selected = null
             setPoints(p)
             coordinatesDraft = null
-            requestFit()
+            refitAfterEdit()
         } catch (e: Exception) {
             error = "Cannot apply the coordinates: ${e.message ?: "unknown format"}"
         }
@@ -749,6 +755,12 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
 
     fun requestFit() {
         fitRequest++
+    }
+
+    /** [requestFit] after an edit that changes the extent (Move to infinity, Apply, minimize): its undo step refits too. */
+    private fun refitAfterEdit() {
+        undoStack.lastOrNull()?.refit = true
+        requestFit()
     }
 
     // ---- files -----------------------------------------------------------------------
@@ -1102,7 +1114,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
                 round++
                 progress = "run $round · range ${rangeText(cur)} · ${bitsOf(cur)} bits (start $bitsBefore)"
                 val r = withContext(Dispatchers.Default) { run(cur) }
-                if (r != cur) { cur = r; update(r); requestFit() }
+                if (r != cur) { cur = r; update(r); refitAfterEdit() }
                 yield()
             } while (loop)
             showNote(if (cur == start) "$label: no change" else "$label: bits $bitsBefore -> ${bitsOf(cur)}")
@@ -1149,7 +1161,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
                 } else if (rCount > curCount) {
                     undone++ // worse -> undo
                 } else if (rc != cur) {
-                    cur = rc; curCount = rCount; update(rc); requestFit()
+                    cur = rc; curCount = rCount; update(rc); refitAfterEdit()
                 }
                 yield()
             } while (loop)

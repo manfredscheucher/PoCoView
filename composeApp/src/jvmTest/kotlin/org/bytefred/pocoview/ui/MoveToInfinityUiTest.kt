@@ -34,19 +34,20 @@ class MoveToInfinityUiTest {
     @BeforeTest
     fun clearPrefs() = clearInMemoryPrefs()
 
-    private fun ComposeUiTest.menuOf(s: AppState, i: Int) {
+    private fun ComposeUiTest.menuOf(s: AppState, i: Int): ViewTransform {
         val view = ViewTransform()
         setContent { PointCanvas(s, view, Modifier.size(400.dp)) }
         waitForIdle()
         onNodeWithTag("canvas").performMouseInput { rightClick(view.toScreen(s.points[i])) }
         waitForIdle()
         onNodeWithText("Point $i").assertExists()
+        return view
     }
 
     @Test
     fun aHullVertexMovesThroughInfinityAndUndoBringsItBack() = runComposeUiTest {
         val s = state()
-        menuOf(s, 0)
+        val view = menuOf(s, 0)
         val fits = s.fitRequest
         onNodeWithText("Move to infinity").assertIsEnabled().performClick()
         waitForIdle()
@@ -54,10 +55,19 @@ class MoveToInfinityUiTest {
         onNodeWithText("Point 0").assertDoesNotExist()
         assertEquals(LambdaMatrix.of(set).flipPoint(0), LambdaMatrix.of(s.points))
         assertTrue(s.fitRequest > fits)
+        // undo and redo refit too: the other set can lie far outside the refitted view
+        val moved = s.fitRequest
         runOnIdle { s.undo() }
         assertEquals(set, s.points)
+        assertTrue(s.fitRequest > moved)
+        waitForIdle()
+        assertTrue(s.points.all { view.toScreen(it).x in 0f..400f * density.density }, "undo: points in view")
+        val undone = s.fitRequest
         runOnIdle { s.redo() }
         assertEquals(LambdaMatrix.of(set).flipPoint(0), LambdaMatrix.of(s.points))
+        assertTrue(s.fitRequest > undone)
+        waitForIdle()
+        assertTrue(s.points.all { view.toScreen(it).x in 0f..400f * density.density }, "redo: points in view")
     }
 
     @Test
