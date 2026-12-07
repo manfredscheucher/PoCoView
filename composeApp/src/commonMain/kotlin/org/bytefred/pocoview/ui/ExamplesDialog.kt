@@ -3,8 +3,6 @@ package org.bytefred.pocoview.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -304,13 +302,14 @@ private fun TreeLeaf(
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            // the tags and the (i) right after the name (as in the other apps)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(name, style = MaterialTheme.typography.bodyLarge)
+            // the tags and the (i) right after the name (as in the other apps); name and tags share a
+            // narrow row, a wrapped name stays as wide as its text
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TightText(name, Modifier.weight(1f, fill = false), MaterialTheme.typography.bodyLarge)
                 if (checkNeeded) CheckNeeded()
                 if (tags.isNotEmpty()) Text(
                     tags.joinToString(" · "),
-                    Modifier.padding(start = 6.dp),
+                    Modifier.weight(1f, fill = false).padding(start = 12.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
