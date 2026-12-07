@@ -75,7 +75,8 @@ All of these are in the Point Set menu.
     so its three encodings (Data widget) are the same string. The selected entry shows the number of
     the class ("class: − 3 + of 11"); Load brings all classes of that n, to step through with `<` `>`.
     The classes are precomputed (checked by a test against pyotlib2), so selecting computes nothing.
-    The source of both (the order type database, TU Graz, with its link) is behind the "i" of each entry.
+    This explanation is behind the "i" of "Projective Classes". The source of both (the order type
+    database, TU Graz, with its link) is behind the "i" of each entry.
 - Extremal Point Sets, by what they are: Holes and Convex Gons, Crossing Number, Bicolored Sets,
   Crossing Families, Universal Point Sets. Each set shows small tags: its size ("n = 22") and, outside
   "Bicolored Sets", its number of colors; within a group the sets are sorted by size.

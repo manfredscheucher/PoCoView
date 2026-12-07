@@ -192,8 +192,11 @@ class ExamplesDialogUiTest {
         onNodeWithTag("number-class-plus").performScrollTo().performClick()
         onNodeWithTag("number-class-plus").performClick()
         onNodeWithTag("info-n = 7 (11)").performClick()
-        onNodeWithText("The 11 projective classes of 7 points", substring = true).performScrollTo().assertExists()
         onNodeWithText(ORDER_TYPES_SOURCE.title).performScrollTo().assertExists()
+        // the explanation is once at the group (its (i)), not on every leaf
+        onNodeWithText(PROJECTIVE_CLASSES_INFO).assertDoesNotExist()
+        onNodeWithTag("info-Projective Classes").performScrollTo().performClick()
+        onNodeWithText(PROJECTIVE_CLASSES_INFO).performScrollTo().assertExists()
         waitForIdle()
         assertEquals(before, classSetsBuilt)
         onNodeWithText("Load").performClick()

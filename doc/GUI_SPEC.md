@@ -20,6 +20,9 @@ Checked each item of the 2026-12-06 entry against the code; all were in place ex
   doc/CHECK_NEEDED.md: `"checkNeeded": true` on the three sets with a source suffix in the name and
   on the title-case extremal groups (index.json). Tests: `ExamplesTest.groupsAndCounts`,
   `ExamplesDialogUiTest.openItemsShowTheCheckNeededTag`.
+- Group-level (i) (ArrView's, found by the reviewer): the projective classes explanation is behind
+  the (i) of the "Projective Classes" node, once, instead of on each of its five entries; the entries
+  keep only the source line (the owner's "behind the (i) of a file"). Order Types has no group text.
 - Bug found in the browser check: Undo after Move to infinity (or Apply coordinates, a minimize run)
   left an empty canvas, because the view stayed fitted to the transformed set. A step that refitted
   the view now refits again on undo and redo (`UndoStep.refit`; `MoveToInfinityUiTest`).

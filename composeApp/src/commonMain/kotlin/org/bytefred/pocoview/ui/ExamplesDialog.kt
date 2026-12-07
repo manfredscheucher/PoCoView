@@ -184,7 +184,12 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 }
                 for (g in sg.groups) {
                     val key = groupKey(sg, g)
-                    TreeHeader(g.title, key in open, depth = level, g.checkNeeded) { ex.toggle(key) }
+                    // a group-level (i) where the explanation holds for every entry (ArrView's), so the leaves do not repeat it
+                    val groupInfo = PROJECTIVE_CLASSES_INFO.takeIf { g.projectiveClasses.isNotEmpty() }
+                    val groupInfoKey = "G/$key"
+                    TreeHeader(g.title, key in open, depth = level, g.checkNeeded, groupInfo, groupInfoKey in ex.info, { ex.toggleInfo(groupInfoKey) }) {
+                        ex.toggle(key)
+                    }
                     HorizontalDivider(Modifier.padding(start = INDENT * level))
                     if (key !in open) continue
                     for (e in g.examples.sortedBy { it.points.size }) {
@@ -207,7 +212,7 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         val infoKey = "P/" + f.n
                         val count = f.representatives.size
                         TreeLeaf("n = ${f.n} ($count)", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
-                        if (infoKey in ex.info) LeafInfo(level + 1, projectiveClassesInfo(f), listOf(ORDER_TYPES_SOURCE) + f.links)
+                        if (infoKey in ex.info) LeafInfo(level + 1, null, listOf(ORDER_TYPES_SOURCE) + f.links)
                         if (selected == choice) SetChooser(state, "class", count, level + 1, ex.projectiveClass[f.n] ?: 1, { numberOk = it }) {
                             ex.projectiveClass[f.n] = it
                         }
@@ -227,15 +232,20 @@ private val LEAF_TEXT_START = 56.dp
 
 /**
  * A clickable, expand/collapse tree node with a drawn arrow (no glyph: the web font lacks them);
- * the top level ([depth] 0) has the larger titleLarge font; [checkNeeded] adds the [CheckNeeded] tag.
+ * the top level ([depth] 0) has the larger titleLarge font; [checkNeeded] adds the [CheckNeeded] tag, and
+ * [info] an (i) after the title whose text opens inline below the header.
  */
 @Composable
-private fun TreeHeader(label: String, open: Boolean, depth: Int, checkNeeded: Boolean = false, onToggle: () -> Unit) {
+private fun TreeHeader(
+    label: String, open: Boolean, depth: Int, checkNeeded: Boolean = false,
+    info: String? = null, infoOpen: Boolean = false, onInfo: () -> Unit = {}, onToggle: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth()
             .clickable { onToggle() }
             .padding(start = INDENT * depth)
-            .padding(vertical = 12.dp),
+            // the 32 dp target of the (i) is 8 dp higher than the title line: same row height either way
+            .padding(vertical = if (info != null) 8.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TreeArrow(open)
@@ -246,7 +256,9 @@ private fun TreeHeader(label: String, open: Boolean, depth: Int, checkNeeded: Bo
             modifier = Modifier.padding(start = 8.dp),
         )
         if (checkNeeded) CheckNeeded()
+        if (info != null) InfoIcon(infoOpen, onInfo, "info-$label")
     }
+    if (info != null && infoOpen) InfoText(info, Modifier.padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 4.dp))
 }
 
 /** A triangle pointing right (collapsed) or down (expanded), as ArrView's and RotSysView's. */
@@ -314,13 +326,13 @@ private fun LeafInfo(depth: Int, text: String?, links: List<ExampleLink>) {
 }
 
 /**
- * The (i) of a projective classes leaf. The classes are precomputed; Load relabels each representative
+ * The (i) of the Projective Classes group. The classes are precomputed; Load relabels each representative
  * to its lex-min form, so the labels differ from the order type files.
  */
-internal fun projectiveClassesInfo(f: ProjectiveClassFile) =
-    "The ${f.representatives.size} projective classes of ${f.n} points: order types that turn into each other " +
-        "by moving convex hull points to infinity. Each is shown by its smallest order type (pyotlib2's " +
-        "lex-min), with the points labeled as in that canonical form."
+internal const val PROJECTIVE_CLASSES_INFO =
+    "Projective classes: order types that turn into each other by moving convex hull points to infinity. " +
+        "Each class is shown by its smallest order type (pyotlib2's lex-min), with the points labeled as in " +
+        "that canonical form."
 
 /** The source of the order type files, only behind the (i) of their leaves (never a label). */
 internal val ORDER_TYPES_SOURCE = ExampleLink("Source: order type database, TU Graz", ORDER_TYPE_DATABASE_URL, null)
