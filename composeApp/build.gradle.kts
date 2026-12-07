@@ -304,5 +304,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().con
 
 // JVM tests keep their preferences in memory (Prefs.jvm.kt), away from the real ones
 tasks.withType<Test>().configureEach {
+    // no Dock icon and no focus grab on macOS while the UI tests run
+    systemProperty("apple.awt.UIElement", "true")
     systemProperty("pocoview.prefs", "memory")
 }
