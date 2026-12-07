@@ -86,16 +86,14 @@ class HeaderUiTest {
     }
 
     @Test
-    fun welcomeIsANoticeWithExamples() = runComposeUiTest {
+    fun welcomeIsANoticeWithTheLinksOnly() = runComposeUiTest {
         val s = state()
         setContent { App(s) }
-        // with the Feedback and Source links, as ksat-chess's
+        // with the Feedback and Source links, as ksat-chess's; no extra button (UI conventions 8)
         onNodeWithTag("notice-text").assertTextEquals("$WELCOME_NOTICE Feedback welcome · Source")
-        onNodeWithTag("notice-action").assertTextEquals("Examples").performClick()
-        waitForIdle()
-        // the Examples dialog is open, the notice closed
-        onNodeWithText("Load").assertIsDisplayed()
-        onNodeWithTag("notice-bar").assertDoesNotExist()
+        onNodeWithTag("notice-dont-show").assertExists()
+        onNodeWithTag("notice-close").assertExists()
+        onNodeWithText("Examples").assertDoesNotExist()
     }
 
     @Test

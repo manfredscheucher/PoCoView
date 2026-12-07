@@ -298,8 +298,8 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         private set
 
     /** Shows [text] in the notice bar unless [off]; its "Don't show again" calls [turnOff]. */
-    fun notify(text: String, off: Boolean, action: Pair<String, () -> Unit>? = null, links: Boolean = false, turnOff: () -> Unit) {
-        if (!off) notice = Notice(text, turnOff, action, links)
+    fun notify(text: String, off: Boolean, links: Boolean = false, turnOff: () -> Unit) {
+        if (!off) notice = Notice(text, turnOff, links)
     }
 
     /** Closes the notice; [dontShowAgain] turns that kind of notice off. */
@@ -319,12 +319,9 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         if (notice?.text == EXIT_ADD_NOTICE) notice = null
     }
 
-    /**
-     * The notice at start (with the Feedback and Source links), unless turned off or another notice
-     * is shown; its button runs [showExamples].
-     */
-    fun welcomeNotice(showExamples: () -> Unit) =
-        notify(WELCOME_NOTICE, loadPref(WELCOME_PREF) == "off" || notice != null, "Examples" to showExamples, links = true) {
+    /** The notice at start (with the Feedback and Source links), unless turned off or another notice is shown. */
+    fun welcomeNotice() =
+        notify(WELCOME_NOTICE, loadPref(WELCOME_PREF) == "off" || notice != null, links = true) {
         savePref(WELCOME_PREF, "off")
     }
 

@@ -235,7 +235,7 @@ class AppStateTest {
         assertNull(s.notice)
         // the welcome notice does not replace another one
         s.open("two.asc", twoSets())
-        s.welcomeNotice {}
+        s.welcomeNotice()
         assertEquals(setsNotice(2), s.notice?.text)
     }
 

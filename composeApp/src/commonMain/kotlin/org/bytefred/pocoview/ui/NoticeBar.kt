@@ -28,14 +28,12 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A notice in the bar above the canvas ([NoticeBar]): [turnOff] is its "Don't show again" (stores
- * the pref), [action] an optional button (label, what it does; it also closes the notice), [links]
- * appends "Feedback welcome · Source" (the welcome notice, as ksat-chess's).
+ * the pref), [links] appends "Feedback welcome · Source" (the welcome notice, as ksat-chess's).
  */
-class Notice(val text: String, val turnOff: () -> Unit, val action: Pair<String, () -> Unit>? = null, val links: Boolean = false)
+class Notice(val text: String, val turnOff: () -> Unit, val links: Boolean = false)
 
 /**
- * A slim notice above the canvas (ksat-chess's and RotSysView's): the text, an optional action,
- * "Don't show again" and a drawn close cross. It blocks nothing: information gets no dialog. The
+ * A slim notice above the canvas (ksat-chess's and RotSysView's): the text, "Don't show again" and a drawn close cross. It blocks nothing: information gets no dialog. The
  * text is never cut off (no line limit); on a narrow screen the buttons go below it.
  */
 @Composable
@@ -43,9 +41,6 @@ fun NoticeBar(notice: Notice, onClose: () -> Unit, onDontShowAgain: () -> Unit) 
     Surface(Modifier.fillMaxWidth().testTag("notice-bar"), color = MaterialTheme.colorScheme.tertiaryContainer) {
         BoxWithConstraints {
             val buttons = @Composable {
-                notice.action?.let { (label, run) ->
-                    TextButton(onClick = { onClose(); run() }, modifier = Modifier.testTag("notice-action")) { Text(label) }
-                }
                 TextButton(onClick = onDontShowAgain, modifier = Modifier.testTag("notice-dont-show")) { Text("Don't show again") }
                 TextButton(onClick = onClose, modifier = Modifier.testTag("notice-close")) { CloseCross(MaterialTheme.colorScheme.primary) }
             }

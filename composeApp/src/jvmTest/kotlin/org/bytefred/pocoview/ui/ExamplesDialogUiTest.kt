@@ -157,10 +157,12 @@ class ExamplesDialogUiTest {
         onNodeWithText("points in convex position", substring = true).assertDoesNotExist()
         val f = HortonFamily
         onNodeWithText(f.name).performClick()
-        onNodeWithText(f.description!!).assertExists()
+        // what it is and where it is from: behind the (i), no line in front
+        onNodeWithText(f.description!!, substring = true).assertDoesNotExist()
         onNodeWithTag("number-n").assertExists()
         onNodeWithText(f.references.first().text).assertDoesNotExist()
         onNodeWithTag("info-${f.name}").performClick()
+        onNodeWithText(f.description!!, substring = true).assertExists()
         onNodeWithText(f.references.first().text).performScrollTo().assertExists()
     }
 

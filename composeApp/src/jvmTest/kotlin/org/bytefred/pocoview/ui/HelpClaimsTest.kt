@@ -75,8 +75,8 @@ class HelpClaimsTest {
     }
 
     /**
-     * Help, Welcome and About: ASCII only, plus "…" (menu entries that open a dialog) and "−" (the menus
-     * use both, and the web font has them). Parentheses are fine where justified (Manfred, 2026-11-30).
+     * Help, Welcome and About: ASCII only, plus "…" (menu entries that open a dialog), "−" (the menus
+     * use both, and the web font has them) and accented letters (names such as Füredi, 2026-12-07). Parentheses are fine where justified (Manfred, 2026-11-30).
      */
     @Test
     fun plainText() {
@@ -86,7 +86,7 @@ class HelpClaimsTest {
                 "Exit edges info" to EXIT_EDGES_INFO, "Exit edges notice" to EXIT_ADD_NOTICE, "Welcome notice" to WELCOME_NOTICE, "Sets notice" to setsNotice(2),
             )
         for ((name, text) in texts) {
-            assertEquals("", text.filter { it.code !in 32..126 && it != '…' && it != '−' }, "non-ASCII characters in $name")
+            assertEquals("", text.filter { it.code !in 32..126 && it != '…' && it != '−' && !it.isLetter() }, "non-ASCII characters in $name")
             assertTrue("...." !in text, "four dots in $name")
         }
     }

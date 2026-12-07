@@ -199,7 +199,7 @@ To edit the coordinates as text, see [Data](#data).
 
 ## Widgets and layout
 
-The widget buttons in the toolbar, View → Properties (1) … Display (4) and the keys `1` to `4` show
+The widget buttons in the toolbar, View → Properties … Display (shortcut keys `1` to `4`) show
 and hide the widgets. The x in a widget's title closes it.
 
 - Wide window: each open widget is a column right of the canvas, in the order they were opened.

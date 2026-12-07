@@ -89,7 +89,7 @@ fun App(
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
         var dialog by remember { mutableStateOf(initialDialog ?: DialogKind.NONE) }
         // the welcome notice at start (tests that open a dialog do not get it)
-        LaunchedEffect(state) { if (initialDialog == null) state.welcomeNotice { dialog = DialogKind.EXAMPLES } }
+        LaunchedEffect(state) { if (initialDialog == null) state.welcomeNotice() }
         // Line arrangement off also ends the exit edges view
         LaunchedEffect(state.exitEdgesView) { if (!state.exitEdgesView) state.dropExitAddNotice() }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }

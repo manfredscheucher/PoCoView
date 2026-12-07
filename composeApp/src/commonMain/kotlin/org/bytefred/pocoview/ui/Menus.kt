@@ -141,13 +141,17 @@ private fun Item(state: AppState, text: String, enabled: Boolean = true, shortcu
         onClick = { state.openMenu = null; onClick() },
     )
 
-/** A menu toggle with a drawn check mark (ksat-chess's); like every menu item, a click closes the menu. */
+/**
+ * A menu toggle with a drawn check mark (ksat-chess's) and its [shortcut] right-aligned in the style of
+ * [Item]'s; like every menu item, a click closes the menu.
+ */
 @Composable
-private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) {
+private fun CheckItem(text: String, checked: Boolean, shortcut: String? = null, onToggle: () -> Unit) {
     val closeMenu = LocalCloseMenu.current
     DropdownMenuItem(
         text = { Text(text) },
         leadingIcon = { if (checked) CheckGlyph(MaterialTheme.colorScheme.onSurface, 16.dp) else Spacer(Modifier.size(16.dp)) },
+        trailingIcon = shortcut?.let { { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
         onClick = {
             closeMenu()
             onToggle()
@@ -226,7 +230,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 CheckItem(EXIT_EDGES_LABEL, state.exitEdgesOnly) { state.changeExitEdgesOnly(!state.exitEdgesOnly) }
                 CheckItem("Point labels", state.showLabels) { state.showLabels = !state.showLabels }
                 HorizontalDivider()
-                for ((i, w) in Widget.entries.withIndex()) CheckItem("${w.label} (${i + 1})", w in state.openWidgets) {
+                for ((i, w) in Widget.entries.withIndex()) CheckItem(w.label, w in state.openWidgets, shortcut = "${i + 1}") {
                     state.toggleWidget(w)
                 }
                 HorizontalDivider()

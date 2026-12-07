@@ -2,7 +2,6 @@ package org.bytefred.pocoview.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -168,8 +166,11 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
             if (FAMILIES_KEY in open) for (f in FAMILIES) {
                 val choice = ExampleChoice.Family(f)
                 val infoKey = "F/" + f.id
-                TreeLeaf(f.name, f.description, 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
-                if (infoKey in ex.info) LeafInfo(1, f.details, f.references.map { ExampleLink(it.text, it.url ?: "", null) })
+                // what it is behind the (i), not as a line in front (as in the other apps)
+                TreeLeaf(f.name, null, 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                if (infoKey in ex.info) {
+                    LeafInfo(1, listOfNotNull(f.description, f.details).joinToString("\n"), f.references.map { ExampleLink(it.text, it.url ?: "", null) })
+                }
                 if (selected == choice) Row(Modifier.padding(start = INDENT + LEAF_TEXT_START, bottom = 8.dp)) {
                     NumberField(state, "n", ex.familyN[f.id] ?: DEFAULT_FAMILY_N, 1..f.maxN, { ex.familyN[f.id] = it }, onValid = { numberOk = it })
                 }
@@ -249,11 +250,12 @@ private fun TreeHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TreeArrow(open)
-        Text(
+        // gives way and stays as wide as its text, so the tag and the (i) stay right after it
+        TightText(
             label,
+            Modifier.weight(1f, fill = false).padding(start = 8.dp),
             style = if (depth == 0) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp),
         )
         if (checkNeeded) CheckNeeded()
         if (info != null) InfoIcon(infoOpen, onInfo, "info-$label")
@@ -286,7 +288,7 @@ private fun TreeArrow(open: Boolean) {
 
 /**
  * A leaf: a radio button (a click selects it), the name with its small [tags], its one-line [summary]
- * below, and the info element at the right end; [checkNeeded] adds the [CheckNeeded] tag after the name.
+ * below, and the info element right after them; [checkNeeded] adds the [CheckNeeded] tag after the name.
  */
 @Composable
 private fun TreeLeaf(
@@ -302,15 +304,20 @@ private fun TreeLeaf(
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.weight(1f).padding(start = 8.dp)) {
+            // the tags and the (i) right after the name (as in the other apps)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(name, style = MaterialTheme.typography.bodyLarge)
                 if (checkNeeded) CheckNeeded()
-                for (t in tags) Tag(t)
+                if (tags.isNotEmpty()) Text(
+                    tags.joinToString(" · "),
+                    Modifier.padding(start = 6.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                InfoIcon(infoOpen, onInfo, "info-$name")
             }
             summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Spacer(Modifier.width(8.dp))
-        InfoIcon(infoOpen, onInfo, "info-$name")
     }
 }
 
@@ -353,12 +360,3 @@ private fun SetChooser(
         Text(" of $count", style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-/** A small property tag of a leaf ("n = 22", "2 colors"). */
-@Composable
-private fun Tag(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.labelSmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(4.dp)).padding(horizontal = 4.dp),
-)

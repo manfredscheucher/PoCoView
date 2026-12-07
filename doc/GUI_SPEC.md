@@ -2,6 +2,16 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-07: Cross-app pass, coordinator decisions
+
+- Welcome notice: the extra "Examples" button is gone (convention: one line, Feedback · Source, Don't
+  show again); the notice action mechanism with it.
+- View menu: widget toggles show their key (1 to 4) right-aligned in the shortcut style, not "(1)".
+- Examples: tags as small text right after the name (" · "), the (i) right after them (before: at the
+  far right); a family's description is behind its (i), not a line in front.
+- A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
+- Help may use accented letters (Füredi, Palásti); HelpClaimsTest allows letters besides ASCII.
+
 ## 2026-12-07: Final cross-app pass
 
 - Info box: a 1 dp outlineVariant border around the surfaceVariant box (it hardly showed on the
