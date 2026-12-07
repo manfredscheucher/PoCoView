@@ -3,7 +3,7 @@
   "n": 13,
   "colors": 1,
   "group": "Holes and convex gons",
-  "description": "Set of 13 points minimizing the numbers of convex 3-, 4-, and 5-holes.",
+  "description": "Minimizing the numbers of convex 3-, 4-, and 5-holes.",
   "reference": "Manfred Scheucher, Bachelor's thesis, TU Graz, 2013",
   "links": [
     {

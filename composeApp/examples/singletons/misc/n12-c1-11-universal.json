@@ -3,7 +3,7 @@
   "n": 12,
   "colors": 1,
   "group": "Universal point sets",
-  "description": "11-universal set of 12 points",
+  "description": "Every planar graph on 11 vertices embeds on it.",
   "note": "Listing 1 of the paper.",
   "reference": "M. Scheucher, H. Schrezenmaier, R. Steiner, A note on universal point sets for planar graphs, GD 2019, arXiv:1811.06482",
   "links": [

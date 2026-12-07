@@ -35,7 +35,7 @@ unit square). pyotlib2 had the same loop; it now counts such a pass as a trial (
 ## Example point sets
 
 Source files in `composeApp/examples/`: one JSON file per set in a subfolder per group
-(`singletons/holes/`, `singletons/crossing-families/`, …), the order type database as Graz b08 files
+(`singletons/holes/`, `singletons/crossing-families/`, …), the order type database as b08 files
 (`order-types/`). `index.json` lists them as a two-level tree, supergroups and groups, in display order:
 
 ```json
@@ -44,23 +44,24 @@ Source files in `composeApp/examples/`: one JSON file per set in a subfolder per
     {
       "id": "database",
       "title": "Database",
-      "description": "All order types of 3 to 7 points.",
       "groups": [
-        {"id": "order-types", "title": "Order types", "files": [
-          {"file": "order-types/otypes03.b08", "links": [{"title": "Order type database", "url": "http://...", "description": "..."}]},
+        {"id": "order-types", "title": "Order Types", "files": ["order-types/otypes03.b08", "..."]},
+        {"id": "projective-classes", "title": "Projective Classes", "files": [
+          {"file": "order-types/otypes07.b08", "projectiveClasses": [1, 2, 3, 4, 6, 7, 8, 9, 12, 16, 32]},
           "..."
         ]}
       ]
     }
-  ],
-  "links": [{"title": "PoSeZo (Point Set Zoo)", "url": "https://...", "description": "..."}]
+  ]
 }
 ```
 
-`id`, `title` and `groups`/`files` are required; `description` is optional. Sources (links) belong
-to the sets, not to supergroups or groups: the loader rejects `links` there. A set file has its own
-`links`; an order type file is binary, so its entry in `files` is `{"file": path, "links": [...]}`
-(a plain path is a file without links). The top-level `links` are general links (Links in the dialog).
+`id`, `title` and `groups`/`files` are required. Supergroups and groups are named only: the loader
+rejects `links` and `description` there and at the top level (general links are in Help > Further
+reading). A set file has its own `links`; an order type file is binary, so its entry in `files` may be
+`{"file": path, "links": [...]}`, but the bundled ones are plain paths: their source ("Source: order
+type database, TU Graz", `ORDER_TYPES_SOURCE` in `ExamplesDialog.kt`) is added behind their (i) by the
+dialog. A supergroup with a single group is shown flattened (the group directly).
 Supergroup ids are unique, group ids unique within their
 supergroup; they make the dialog's tree keys (`SG/<id>`, `G/<supergroup id>/<id>`). In a group's
 `files`, `.json` files are single sets, all others are order type files (read with the file formats
@@ -80,7 +81,7 @@ File = the app's JSON point format plus metadata:
   "n": 13,
   "colors": 1,
   "group": "Holes and convex gons",
-  "description": "Set of 13 points minimizing the numbers of convex 3-, 4-, and 5-holes.",
+  "description": "Minimizing the numbers of convex 3-, 4-, and 5-holes.",
   "reference": "original source (paper, or PoSeZo if unpublished)",
   "links": [{"title": "PoSeZo entry", "url": "https://..."}],
   "source": "where the coordinates were taken from",

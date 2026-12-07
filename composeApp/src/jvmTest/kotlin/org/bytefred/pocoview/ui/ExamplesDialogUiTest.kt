@@ -46,9 +46,9 @@ class ExamplesDialogUiTest {
         onNodeWithText("Families").performClick()
         onNodeWithText(FAMILIES.first().name).performClick()
         load.assertIsEnabled()
-        // collapsing another group keeps the selection
-        onNodeWithText("Order types").performClick()
-        onNodeWithText("Order types").performClick()
+        // collapsing another node keeps the selection
+        onNodeWithText("Database").performClick()
+        onNodeWithText("Database").performClick()
         load.assertIsEnabled()
         onNodeWithText("Families").performClick()
         load.assertIsNotEnabled()
@@ -71,13 +71,19 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun namedGroupsOnlyOrderTypesOnTopFeedbackLast() = runComposeUiTest {
+    fun databaseNodeHoldsOrderTypesAndProjectiveClasses() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
         val load = onNodeWithText("Load")
-        // all collapsed: the database's one group directly, the extremal sets, the families; no links node
-        for (t in listOf("Order types", "Extremal point sets", "Families")) onNodeWithText(t).assertExists()
-        for (t in listOf("Database", "Links", "PoSeZo (Point Set Zoo)")) onNodeWithText(t).assertDoesNotExist()
+        // all collapsed: Database (Order Types, Projective Classes inside), the extremal sets, the families; no links node
+        for (t in listOf("Database", "Extremal point sets", "Families")) onNodeWithText(t).assertExists()
+        for (t in listOf("Order Types", "Projective Classes", "Links", "PoSeZo (Point Set Zoo)")) onNodeWithText(t).assertDoesNotExist()
+        onNodeWithText("Database").performClick()
+        assertAbove(onNodeWithText("Database"), onNodeWithText("Order Types"))
+        assertAbove(onNodeWithText("Order Types"), onNodeWithText("Projective Classes"))
+        assertAbove(onNodeWithText("Projective Classes"), onNodeWithText("Extremal point sets"))
+        // no branding as a label anywhere in the tree
+        onNodeWithText("Graz", substring = true).assertDoesNotExist()
         assertAbove(onNodeWithText("Families"), onNodeWithText("Know a set that belongs here", substring = true))
         onNodeWithText("Holes and convex gons").assertDoesNotExist()
         onNodeWithText("Extremal point sets").performClick()
@@ -87,13 +93,13 @@ class ExamplesDialogUiTest {
         // collapsing the group of the selection clears it
         onNodeWithText("Bicolored sets").performScrollTo().performClick()
         load.assertIsNotEnabled()
-        onNodeWithText("Order types").performScrollTo().performClick()
+        onNodeWithText("Order Types").performScrollTo().performClick()
         onNodeWithText("n = 5 (3)").performScrollTo().performClick()
-        // the selected file: its chooser; the source only behind the info element
+        // the selected file: its chooser; the source (with its link) only behind the info element
         onNodeWithTag("number-order type").assertExists()
-        onNodeWithText("Order type database").assertDoesNotExist()
+        onNodeWithText(ORDER_TYPES_SOURCE.title).assertDoesNotExist()
         onNodeWithTag("info-n = 5 (3)").performClick()
-        onNodeWithText("Order type database").performScrollTo().assertExists()
+        onNodeWithText(ORDER_TYPES_SOURCE.title).performScrollTo().assertExists()
         load.performClick()
         waitForIdle()
         assertEquals(3, s.sets.size)
@@ -119,7 +125,7 @@ class ExamplesDialogUiTest {
         onNodeWithText("Extremal point sets").performClick()
         onNodeWithText("Holes and convex gons").performScrollTo().performClick()
         val e = EXAMPLES.examples.first { it.name == "n13-c1-min-convex-3-4-5-holes" }
-        onNodeWithText(e.description).performScrollTo().assertExists()
+        onNode(hasText(e.name) and hasText(e.description)).performScrollTo().assertExists()
         onNodeWithText(e.links.first().title).assertDoesNotExist()
         onNodeWithTag("info-${e.name}").performScrollTo().performClick()
         // note and reference, then the links in file order
@@ -178,15 +184,15 @@ class ExamplesDialogUiTest {
     fun projectiveClassesComputeNothingUntilLoad() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
-        assertAbove(onNodeWithText("Order types"), onNodeWithText("Projective classes"))
-        assertAbove(onNodeWithText("Projective classes"), onNodeWithText("Extremal point sets"))
-        onNodeWithText("Projective classes").performClick()
+        onNodeWithText("Database").performClick()
+        onNodeWithText("Projective Classes").performClick()
         val before = classSetsBuilt
         onNodeWithText("n = 7 (11)").performScrollTo().performClick()
         onNodeWithTag("number-class-plus").performScrollTo().performClick()
         onNodeWithTag("number-class-plus").performClick()
         onNodeWithTag("info-n = 7 (11)").performClick()
         onNodeWithText("The 11 projective classes of 7 points", substring = true).performScrollTo().assertExists()
+        onNodeWithText(ORDER_TYPES_SOURCE.title).performScrollTo().assertExists()
         waitForIdle()
         assertEquals(before, classSetsBuilt)
         onNodeWithText("Load").performClick()

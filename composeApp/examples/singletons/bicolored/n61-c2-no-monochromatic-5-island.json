@@ -3,7 +3,7 @@
   "n": 61,
   "colors": 2,
   "group": "Bicolored sets",
-  "description": "Bicolored set of 61 points (30 blue, 31 red) without monochromatic 5-islands.",
+  "description": "30 blue, 31 red, without monochromatic 5-islands.",
   "reference": "by Payer, Wohlmuth",
   "links": [
     {

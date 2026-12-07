@@ -2,6 +2,66 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-07: Examples tree "Database", no source branding as labels (owner's spec)
+
+Spec (literal): the Examples tree is
+
+    Examples -> Database
+                  -> Order Types
+                  -> Projective Classes
+
+plus the other groups as they were (Families first, Extremal point sets). "Database" is one node with
+the two children, title case as written. Guiding principle: the data (what it is, its properties) is
+in front; where it comes from is secondary, only behind the (i) / More info of a file or set.
+- index.json: the "projective" supergroup is gone; its group is the second group of "Database".
+  Database has two groups now, so it is a real node (no longer flattened to "Order types").
+- The "Graz order type database" branding is gone from every visible label. The (i) of an order type
+  file shows one link line "Source: order type database, TU Graz" (the database URL); the (i) of a
+  projective classes entry shows its explanation and the same link line. Supersedes the 2026-12-06
+  note that the link is only in Help > Further reading.
+- Help > Further reading keeps one plain line "Order type database: all order types of small point
+  sets" (without "(Graz)"); the PoSeZo line lost "(EuroGIGA project ComPoSe)".
+- Tests: `ExamplesTest.groupsAndCounts`, `ExamplesDialogUiTest` (tree, (i) source, projective
+  classes), `HelpClaimsTest.noBranding`, `CrossAppConsistencyUiTest`, `NumberFieldUiTest`.
+- Descriptions of same-property siblings unified (claims unchanged): "Without convex 6-gons." (was
+  "6-gon."), "Without a 6-crossing family." (was "Does not contain a crossing family of size 6 or more.").
+- Open, in doc/CHECK_NEEDED.md (not changed, needs the owner): three set names carry their source as
+  a suffix, as doc/DEVELOPMENT.md prescribes for two sets with the same description
+  (`...-graz-prague`, `...-brass-moser-pach`, `...-kalbfleisch-stanton`); title case of the other groups.
+
+## 2026-12-06: Cross-app consistency (UI conventions, reference components)
+
+From the cross-app review of PoCoView, ArrView, RotSysView, ksat-chess and ktoy; the binding
+conventions are the shared UI_CONVENTIONS (point 8: reference components, decided 2026-12-06).
+Tests: `CrossAppConsistencyUiTest` (plus updates in `HeaderUiTest`, `ExamplesDialogUiTest`,
+`ExamplesTest`, `NumberFieldUiTest`).
+- Welcome notice: as ksat-chess's, the text plus the links "Feedback" (mail) and "Source" (the
+  repository), "Feedback welcome · Source". The Examples button stays (it fits; on a phone the
+  buttons go below the text). `NoticeBar` is now ksat-chess's/RotSysView's: no line limit at any
+  width (text and links are never cut), buttons below the text under 600 dp, drawn close cross.
+- Disabled entries say why: "Undo (nothing to undo)", "Redo (nothing to redo)", "Delete selected
+  point (none selected)" (shorter than "no point selected", which wrapped in the menu).
+- Examples: Families first, so "Convex position" is the first entry. The (i) of an order type file
+  no longer says "All 1 order types of 3 points (Graz order type database)" (it repeated the row and
+  was bad grammar for n = 3), but only the source: "Found in the order type database of
+  O. Aichholzer, F. Aurenhammer and H. Krasser (Help > Further reading)."; the projective classes
+  (i) ends with the same sentence. The database link was removed from index.json: it is only in
+  Help > Further reading. Descriptions no longer repeat the size that the "n = .." tag shows
+  ("Set of 10 points with only one convex 5-hole." -> "With only one convex 5-hole."; bicolored sets
+  keep the color split, "32 blue, 32 red, without ..."); only the redundant part was cut, the claims
+  are unchanged.
+- Info icon: RotSysView's look (18 dp circle in primary, filled while open) with ArrView's 32 dp
+  touch target. The open text keeps PoCoView's plain style (no surfaceVariant box yet).
+- Number fields and their −/+ buttons: 40 dp high (was 32).
+- Drawn glyphs (`Glyphs.kt`): View/Edit menu check marks are ksat-chess's drawn tick (no "✓"; the
+  layout items lost their leading spaces, the icon column aligns them); widget headers close with
+  the same drawn cross as the notice bar (was the letter "x").
+- Load/parse errors ("Cannot open …", "Cannot import the text", "Cannot apply the coordinates",
+  save errors) stay a modal dialog: the action the user asked for failed and nothing changed, so it
+  needs an acknowledgement; ArrView and RotSysView do the same (decided with the reviewer).
+- index.html: `<link rel="icon" href="data:,">`, no favicon request and no 404.
+- Not done here (other conventions points, not in this task): "..." vs "…" in menu entries.
+
 ## 2026-12-05: Projective classes, Move to infinity, encodings (owner's spec, UX delegated)
 
 UX details were delegated by Manfred and decided with a fresh reviewer; the algorithms are literal

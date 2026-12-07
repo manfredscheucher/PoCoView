@@ -49,6 +49,15 @@ class HelpClaimsTest {
         assertSays(properties, "k-island, " + kText(mono.filter { !it.holesOnly }.map { it.k }) + ",")
     }
 
+    /** No institution/project branding in the Help text; Further reading names the links plainly (2026-12-07). */
+    @Test
+    fun noBranding() {
+        for (page in HelpPage.entries) for (t in helpText(page)) {
+            val visible = t.replace(Regex("https?://\\S+"), "")
+            for (b in listOf("Graz", "EuroGIGA", "ComPoSe")) assertTrue(b !in visible, "${page.name}: $t")
+        }
+    }
+
     @BeforeTest
     fun clearPrefs() = clearInMemoryPrefs()
 

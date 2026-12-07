@@ -3,7 +3,7 @@
   "n": 8,
   "colors": 2,
   "group": "Bicolored sets",
-  "description": "Maximal bicolored set of points (8) without monochromatic 3-holes (empty triangles).",
+  "description": "Maximal bicolored set without monochromatic 3-holes (empty triangles).",
   "reference": null,
   "links": [
     {

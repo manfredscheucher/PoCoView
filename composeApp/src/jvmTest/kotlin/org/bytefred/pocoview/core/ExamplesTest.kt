@@ -10,12 +10,15 @@ class ExamplesTest {
     fun groupsAndCounts() {
         val catalog = loadExamples()
         assertEquals(
-            listOf("database" to "Database", "projective" to "Projective classes", "extremal" to "Extremal point sets"),
+            listOf("database" to "Database", "extremal" to "Extremal point sets"),
             catalog.supergroups.map { it.id to it.title },
         )
-        val (database, projective, extremal) = catalog.supergroups
-        assertEquals(listOf(1, 1, 1, 4, 11), projective.groups.single().projectiveClasses.map { it.representatives.size })
-        assertEquals(listOf("Order types" to 157), database.groups.map { g -> g.title to g.orderTypes.sumOf { it.sets.size } })
+        val (database, extremal) = catalog.supergroups
+        // Database -> Order Types, Projective Classes (owner's spec 2026-12-07)
+        assertEquals(listOf("Order Types", "Projective Classes"), database.groups.map { it.title })
+        val (orderTypes, projective) = database.groups
+        assertEquals(157, orderTypes.orderTypes.sumOf { it.sets.size })
+        assertEquals(listOf(1, 1, 1, 4, 11), projective.projectiveClasses.map { it.representatives.size })
         assertEquals(
             listOf(
                 "Holes and convex gons" to 9, "Crossing number" to 2, "Bicolored sets" to 6,
@@ -43,9 +46,11 @@ class ExamplesTest {
         // every set has a source link (all of them have one)
         for (e in catalog.examples) assertTrue(e.links.isNotEmpty(), "no link: ${e.name}")
         val db = "http://www.ist.tugraz.at/staff/aichholzer/research/rp/triangulations/ordertypes/"
-        for (f in catalog.orderTypes) assertEquals(listOf("Order type database" to db), f.links.map { it.title to it.url }, f.file)
-        // the database link only on the order type files
+        // the database link is not in index.json: the dialog adds it behind the (i) of the files (ORDER_TYPES_SOURCE)
+        assertTrue(catalog.orderTypes.all { it.links.isEmpty() } && catalog.projectiveClasses.all { it.links.isEmpty() })
         assertTrue(catalog.examples.none { e -> e.links.any { it.url == db } })
+        // the origin is behind the (i) only, never in a visible description (2026-12-07)
+        for (e in catalog.examples) assertTrue("graz" !in e.description.lowercase(), e.name)
         // each URL once per set
         for (e in catalog.examples) assertEquals(e.links.size, e.links.map { it.url }.toSet().size, e.name)
     }

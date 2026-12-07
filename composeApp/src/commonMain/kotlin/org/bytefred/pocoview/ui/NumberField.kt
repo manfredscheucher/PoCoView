@@ -38,7 +38,7 @@ import kotlin.math.roundToLong
 private val FIELD_PADDING = 6.dp
 
 /** Height of the field and of its −/+ buttons (Material's OutlinedTextField is 56 dp). */
-private val FIELD_HEIGHT = 32.dp
+private val FIELD_HEIGHT = 40.dp
 
 /** The range of an optimizer parameter that has no range of its own. */
 val PARAM_RANGE = 0..999_999

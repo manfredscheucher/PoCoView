@@ -3,7 +3,7 @@
   "n": 35,
   "colors": 2,
   "group": "Bicolored sets",
-  "description": "Bicolored set of 35 points (17 blue, 18 red) without monochromatic 4-islands.",
+  "description": "17 blue, 18 red, without monochromatic 4-islands.",
   "reference": "by Payer, Wohlmuth",
   "links": [
     {

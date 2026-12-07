@@ -285,8 +285,8 @@ private val FORMATS_TEXT = listOf(
 
 /** Help > Further reading: the links the app refers to, one line each. */
 internal val FURTHER_READING = listOf(
-    HelpLink("Order type database", ORDER_TYPE_DATABASE_URL, "all order types of small point sets (Graz)"),
-    HelpLink("PoSeZo", "https://www.eurogiga-compose.eu/posezo.php", "the Point Set Zoo: interesting point sets and families (EuroGIGA project ComPoSe)"),
+    HelpLink("Order type database", ORDER_TYPE_DATABASE_URL, "all order types of small point sets"),
+    HelpLink("PoSeZo", "https://www.eurogiga-compose.eu/posezo.php", "the Point Set Zoo: interesting point sets and families"),
     HelpLink("Exit edges", EXIT_EDGES_PAPER_URL, EXIT_EDGES_PAPER),
     HelpLink("pyotlib2", PYOTLIB2_URL, "the Python library whose optimizers PoCoView ports"),
 )

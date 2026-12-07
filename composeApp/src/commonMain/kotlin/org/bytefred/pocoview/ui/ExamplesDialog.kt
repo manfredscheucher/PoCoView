@@ -108,8 +108,9 @@ private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
 private val INDENT = 16.dp
 
 /**
- * The bundled sets ([EXAMPLES], groups by what the sets are, a supergroup with one group flattened)
- * and the generated families, all collapsible, names only. A leaf is a radio button with its short
+ * The generated families (first: the most basic sets) and the bundled sets ([EXAMPLES]: Database
+ * with Order Types and Projective Classes, then groups by what the sets are; a supergroup with one
+ * group would be flattened), all collapsible, names only. A leaf is a radio button with its short
  * description; its sources and background are behind its info element. The selected family shows
  * its n, the selected order type file the number of the order type. Nothing is computed before
  * Load, which replaces the current set (after "Save changes?", [AppState.leave]). The feedback box
@@ -161,6 +162,18 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
         },
     ) {
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
+            // the families first: the most basic sets ("Convex position")
+            TreeHeader(FAMILIES_KEY, FAMILIES_KEY in open, depth = 0) { ex.toggle(FAMILIES_KEY) }
+            HorizontalDivider()
+            if (FAMILIES_KEY in open) for (f in FAMILIES) {
+                val choice = ExampleChoice.Family(f)
+                val infoKey = "F/" + f.id
+                TreeLeaf(f.name, f.description, 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
+                if (infoKey in ex.info) LeafInfo(1, f.details, f.references.map { ExampleLink(it.text, it.url ?: "", null) })
+                if (selected == choice) Row(Modifier.padding(start = INDENT + LEAF_TEXT_START, bottom = 8.dp)) {
+                    NumberField(state, "n", ex.familyN[f.id] ?: DEFAULT_FAMILY_N, 1..f.maxN, { ex.familyN[f.id] = it }, onValid = { numberOk = it })
+                }
+            }
             for (sg in EXAMPLES.supergroups) {
                 val level = if (sg.flat) 0 else 1
                 if (!sg.flat) {
@@ -184,7 +197,7 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         val choice = ExampleChoice.OrderTypes(f)
                         val infoKey = "O/" + f.file
                         TreeLeaf("n = ${f.n} (${f.sets.size})", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
-                        if (infoKey in ex.info) LeafInfo(level + 1, "All ${f.sets.size} order types of ${f.n} points (Graz order type database).", f.links)
+                        if (infoKey in ex.info) LeafInfo(level + 1, null, listOf(ORDER_TYPES_SOURCE) + f.links)
                         if (selected == choice) SetChooser(state, "order type", f.sets.size, level + 1, ex.orderType[f.n] ?: 1, { numberOk = it }) {
                             ex.orderType[f.n] = it
                         }
@@ -194,22 +207,11 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         val infoKey = "P/" + f.n
                         val count = f.representatives.size
                         TreeLeaf("n = ${f.n} ($count)", null, level + 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
-                        if (infoKey in ex.info) LeafInfo(level + 1, projectiveClassesInfo(f), f.links)
+                        if (infoKey in ex.info) LeafInfo(level + 1, projectiveClassesInfo(f), listOf(ORDER_TYPES_SOURCE) + f.links)
                         if (selected == choice) SetChooser(state, "class", count, level + 1, ex.projectiveClass[f.n] ?: 1, { numberOk = it }) {
                             ex.projectiveClass[f.n] = it
                         }
                     }
-                }
-            }
-            TreeHeader(FAMILIES_KEY, FAMILIES_KEY in open, depth = 0) { ex.toggle(FAMILIES_KEY) }
-            HorizontalDivider()
-            if (FAMILIES_KEY in open) for (f in FAMILIES) {
-                val choice = ExampleChoice.Family(f)
-                val infoKey = "F/" + f.id
-                TreeLeaf(f.name, f.description, 1, selected == choice, infoKey in ex.info, { ex.toggleInfo(infoKey) }) { select(choice) }
-                if (infoKey in ex.info) LeafInfo(1, f.details, f.references.map { ExampleLink(it.text, it.url ?: "", null) })
-                if (selected == choice) Row(Modifier.padding(start = INDENT + LEAF_TEXT_START, bottom = 8.dp)) {
-                    NumberField(state, "n", ex.familyN[f.id] ?: DEFAULT_FAMILY_N, 1..f.maxN, { ex.familyN[f.id] = it }, onValid = { numberOk = it })
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -317,6 +319,9 @@ internal fun projectiveClassesInfo(f: ProjectiveClassFile) =
     "The ${f.representatives.size} projective classes of ${f.n} points: order types that turn into each other " +
         "by moving convex hull points to infinity. Each is shown by its smallest order type (pyotlib2's " +
         "lex-min), with the points labeled as in that canonical form."
+
+/** The source of the order type files, only behind the (i) of their leaves (never a label). */
+internal val ORDER_TYPES_SOURCE = ExampleLink("Source: order type database, TU Graz", ORDER_TYPE_DATABASE_URL, null)
 
 /** The tags of a single set: its size, and its colors unless the group is about them ("Bicolored sets"). */
 internal fun tags(e: Example, g: ExampleGroup): List<String> {

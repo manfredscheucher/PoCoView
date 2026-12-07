@@ -43,8 +43,8 @@ data class ExampleGroup(
 data class ExampleLink(val title: String, val url: String, val description: String?)
 
 /**
- * One file of the Graz order type database: all order types of [n] points, one set each. [links] are its
- * sources (from its entry in index.json, since the file itself is binary).
+ * One file of the order type database: all order types of [n] points, one set each. [links] are extra
+ * sources from its entry in index.json (none bundled; the dialog adds ORDER_TYPES_SOURCE behind its (i)).
  */
 data class OrderTypeFile(val n: Int, val file: String, val sets: List<List<Pt>>, val links: List<ExampleLink> = emptyList())
 

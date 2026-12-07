@@ -138,7 +138,9 @@ fun WidgetHeader(state: AppState, w: Widget) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(w.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        TextButton(onClick = { state.toggleWidget(w) }) { Text("x") }
+        TextButton(onClick = { state.toggleWidget(w) }, modifier = Modifier.testTag("widget-close-${w.name}")) {
+            CloseCross(MaterialTheme.colorScheme.primary)
+        }
     }
 }
 

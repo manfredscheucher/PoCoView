@@ -62,21 +62,23 @@ All of these are in the Point Set menu.
 
 **Examples...** is a tree; every node opens and closes with a click:
 
-- Order types: all order types of 3 to 7 points ("n = 7 (135)"). The selected file shows the number
-  of the order type ("order type: − 17 + of 135"; a number out of range disables Load). The whole
-  file is loaded, so you can step through the other order types with `<` `>`.
-- Projective classes of 3 to 7 points ("n = 7 (11)"): order types that turn into each other by
-  moving convex hull points to infinity (point menu, Move to infinity). Each class is shown by its
-  smallest order type (pyotlib2's lex-min form), with the points labeled as in that canonical form,
-  so its three encodings (Data widget) are the same string. The selected entry shows the number of
-  the class ("class: − 3 + of 11"); Load brings all classes of that n, to step through with `<` `>`.
-  The classes are precomputed (checked by a test against pyotlib2), so selecting computes nothing.
-- Extremal point sets, by what they are: holes and convex gons, crossing number, bicolored sets,
-  crossing families, universal point sets. Each set shows small tags: its size ("n = 22") and, outside
-  "Bicolored sets", its number of colors; within a group the sets are sorted by size.
 - Families, generated for n: Convex position, Horton set (no empty convex 7-gon; n is rounded up to
   a power of 2, up to 256) and Squared Horton set (few k-holes, no 7-hole; n is rounded up to a
   square, up to 64). The selected family shows n (`−`/`+` or typed, default 16).
+- Database:
+  - Order Types: all order types of 3 to 7 points ("n = 7 (135)"). The selected file shows the number
+    of the order type ("order type: − 17 + of 135"; a number out of range disables Load). The whole
+    file is loaded, so you can step through the other order types with `<` `>`.
+  - Projective Classes of 3 to 7 points ("n = 7 (11)"): order types that turn into each other by
+    moving convex hull points to infinity (point menu, Move to infinity). Each class is shown by its
+    smallest order type (pyotlib2's lex-min form), with the points labeled as in that canonical form,
+    so its three encodings (Data widget) are the same string. The selected entry shows the number of
+    the class ("class: − 3 + of 11"); Load brings all classes of that n, to step through with `<` `>`.
+    The classes are precomputed (checked by a test against pyotlib2), so selecting computes nothing.
+    The source of both (the order type database, TU Graz, with its link) is behind the "i" of each entry.
+- Extremal point sets, by what they are: holes and convex gons, crossing number, bicolored sets,
+  crossing families, universal point sets. Each set shows small tags: its size ("n = 22") and, outside
+  "Bicolored sets", its number of colors; within a group the sets are sorted by size.
 
 Every set shows its name and one short line; its sources (papers, websites) and background are
 behind its "i". Select an entry, then Load; nothing is computed before Load. Closing the node that

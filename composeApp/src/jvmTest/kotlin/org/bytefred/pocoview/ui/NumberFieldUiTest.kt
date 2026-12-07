@@ -46,9 +46,9 @@ class NumberFieldUiTest {
         val minus = onNodeWithTag("number-n-minus")
         // as high as a button, far below Material's 280 dp text field width
         val b = field.getUnclippedBoundsInRoot()
-        assertEquals(32.dp, b.bottom - b.top)
+        assertEquals(40.dp, b.bottom - b.top)
         val pb = plus.getUnclippedBoundsInRoot()
-        assertEquals(32.dp, pb.bottom - pb.top)
+        assertEquals(40.dp, pb.bottom - pb.top)
         assertTrue(b.right - b.left < 60.dp, "3 digits: ${b.right - b.left}")
 
         assertEquals(12, s.randomN)
@@ -120,7 +120,8 @@ class NumberFieldUiTest {
     fun orderTypeIsPickedWithTheNumberFieldAndLoadsTheWholeFile() = runComposeUiTest {
         val s = state()
         setContent { App(s, DialogKind.EXAMPLES) }
-        onNodeWithText("Order types").performScrollTo().performClick()
+        onNodeWithText("Database").performScrollTo().performClick()
+        onNodeWithText("Order Types").performScrollTo().performClick()
         onNodeWithText("n = 7 (135)").performScrollTo().performClick()
         val field = onNodeWithTag("number-order type")
         val minus = onNodeWithTag("number-order type-minus")

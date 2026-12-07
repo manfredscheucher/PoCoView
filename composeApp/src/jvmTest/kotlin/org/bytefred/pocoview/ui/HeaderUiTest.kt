@@ -72,7 +72,8 @@ class HeaderUiTest {
     fun welcomeIsANoticeWithExamples() = runComposeUiTest {
         val s = state()
         setContent { App(s) }
-        onNodeWithTag("notice-text").assertTextEquals(WELCOME_NOTICE)
+        // with the Feedback and Source links, as ksat-chess's
+        onNodeWithTag("notice-text").assertTextEquals("$WELCOME_NOTICE Feedback welcome · Source")
         onNodeWithTag("notice-action").assertTextEquals("Examples").performClick()
         waitForIdle()
         // the Examples dialog is open, the notice closed

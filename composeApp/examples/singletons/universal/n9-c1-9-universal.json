@@ -3,7 +3,7 @@
   "n": 9,
   "colors": 1,
   "group": "Universal point sets",
-  "description": "9-universal set of 9 points (every planar graph on 9 vertices embeds on it)",
+  "description": "Every planar graph on 9 vertices embeds on it.",
   "note": "Fig. 5 of the paper.",
   "reference": "J. Cardinal, M. Hoffmann, V. Kusters, On universal point sets for planar graphs, J. Graph Algorithms Appl. 19(1) (2015) 529-547, doi:10.7155/jgaa.00374",
   "links": [

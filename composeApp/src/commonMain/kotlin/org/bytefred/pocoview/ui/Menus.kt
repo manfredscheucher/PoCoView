@@ -141,12 +141,13 @@ private fun Item(state: AppState, text: String, enabled: Boolean = true, shortcu
         onClick = { state.openMenu = null; onClick() },
     )
 
-/** A menu toggle with a checkmark; like every menu item, a click closes the menu. */
+/** A menu toggle with a drawn check mark (ksat-chess's); like every menu item, a click closes the menu. */
 @Composable
 private fun CheckItem(text: String, checked: Boolean, onToggle: () -> Unit) {
     val closeMenu = LocalCloseMenu.current
     DropdownMenuItem(
-        text = { Text((if (checked) "✓ " else "   ") + text) },
+        text = { Text(text) },
+        leadingIcon = { if (checked) CheckGlyph(MaterialTheme.colorScheme.onSurface, 16.dp) else Spacer(Modifier.size(16.dp)) },
         onClick = {
             closeMenu()
             onToggle()
@@ -202,9 +203,13 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 Item(state, "Export Ipe...") { saver("${state.fileName}.ipe", exportIpe(state).encodeToByteArray()) }
             }
             MenuButton(state, "Edit") {
-                Item(state, "Undo", enabled = state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
-                Item(state, "Redo", enabled = state.canRedo, shortcut = "Ctrl+Shift+Z") { state.redo() }
-                Item(state, "Delete selected point", enabled = state.selected != null, shortcut = "Del") { state.deleteSelected() }
+                // a disabled entry says why
+                Item(state, if (state.canUndo) "Undo" else "Undo (nothing to undo)", enabled = state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
+                Item(state, if (state.canRedo) "Redo" else "Redo (nothing to redo)", enabled = state.canRedo, shortcut = "Ctrl+Shift+Z") { state.redo() }
+                Item(
+                    state, if (state.selected != null) "Delete selected point" else "Delete selected point (none selected)",
+                    enabled = state.selected != null, shortcut = "Del",
+                ) { state.deleteSelected() }
                 HorizontalDivider()
                 // unlike the View check items, this one closes the menu (GUI spec)
                 CheckItem("Lock order type", state.fixOrderType) {
@@ -226,7 +231,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 }
                 HorizontalDivider()
                 MenuHeading("Layout")
-                for (m in LayoutMode.entries) CheckItem("  " + m.name.lowercase(), state.layoutMode == m) {
+                for (m in LayoutMode.entries) CheckItem(m.name.lowercase(), state.layoutMode == m) {
                     state.layoutMode = m
                 }
                 HorizontalDivider()
@@ -465,6 +470,9 @@ fun FeedbackBox(question: String) {
     }
 }
 
+/** The repository (About, the welcome notice's "Source"). */
+internal const val CODE_URL = "https://github.com/manfredscheucher/PoCoView"
+
 internal fun feedbackMailto(): String {
     fun enc(s: String) = buildString {
         for (b in s.encodeToByteArray()) {
@@ -491,7 +499,7 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
         ScrollColumn(Modifier.heightIn(max = 520.dp)) {
             Text(ABOUT, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            SourceCodeLine("https://github.com/manfredscheucher/PoCoView")
+            SourceCodeLine(CODE_URL)
             Spacer(Modifier.height(8.dp))
             Text("Related links", style = MaterialTheme.typography.titleSmall)
             ProjectLine("pyotlib2", PYOTLIB2_URL, "the Python library whose optimizers PoCoView ports")
