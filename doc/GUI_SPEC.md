@@ -2,6 +2,11 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-07: Final cross-app pass
+
+- Info box: a 1 dp outlineVariant border around the surfaceVariant box (it hardly showed on the
+  dialog background, #E6E6E6 on #EDEDED); the same in all five apps.
+
 ## 2026-12-07: Cross-app review items finished (UI_CONVENTIONS points 8 and 9)
 
 Checked each item of the 2026-12-06 entry against the code; all were in place except the two below.

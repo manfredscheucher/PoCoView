@@ -62,6 +62,8 @@ fun InfoText(text: String?, modifier: Modifier = Modifier, extra: @Composable ()
     Column(
         modifier.fillMaxWidth().padding(vertical = 2.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+            // a thin border: the box stands out on white panels and on the light gray dialogs alike
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-text"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
