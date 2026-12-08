@@ -1,6 +1,7 @@
 package org.bytefred.pocoview.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertTextContains
@@ -17,6 +18,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Example links (doc/GUI_SPEC.md, 2026-12-08): the address names the opened example, and opens it. */
@@ -110,7 +112,7 @@ class ExampleLinkTest {
             val s = state(a)
             assertFalse(s.openLinkedExample())
             assertEquals(0, s.setIndex)
-            assertEquals("$otName has no number $i: showing 1 of ${orderTypes.sets.size}", s.status?.text)
+            assertEquals("$otName has no number $i, showing number 1", s.status?.text)
             assertEquals("?example=$otName&number=1", a.query)
         }
     }
@@ -132,7 +134,7 @@ class ExampleLinkTest {
             val c = FakeAddress("?example=horton&n=$n")
             val u = state(c)
             u.openLinkedExample()
-            assertEquals("horton: no n = $n (1 to ${HortonFamily.maxN}), showing n = $DEFAULT_FAMILY_N", u.status?.text)
+            assertEquals("horton: no n = $n, showing n = $DEFAULT_FAMILY_N", u.status?.text)
             assertEquals("?example=horton&n=$DEFAULT_FAMILY_N", c.query)
         }
     }
@@ -160,10 +162,14 @@ class ExampleLinkTest {
         waitForIdle()
         onNodeWithText("Examples").assertExists()
         onNodeWithText("Load").assertExists()
-        assertEquals("Example not found: no-such-set", s.status?.text)
+        // the notice is in the dialog (the status line is behind it) and goes with it
+        onNodeWithTag("examples-notice").assertTextEquals("Example not found: no-such-set")
         assertEquals("?x=1", a.query)
         // still the start set
         assertEquals(AppState.START_POINTS, s.points)
+        onNodeWithText("Cancel").performClick()
+        waitForIdle()
+        assertNull(s.examplesNotice)
     }
 
     @Test

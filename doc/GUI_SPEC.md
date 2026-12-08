@@ -20,8 +20,12 @@ mit mehreren examples (fest) sowas wie &number=xy". Same spec in ArrView, RotSys
   makes 16 points).
 - Loading the page with such a link opens it instead of the start set. `number` not a number or out
   of range: member 1 and a note in the toolbar status; a family's `n` likewise (default n = 16);
-  missing ones mean member 1 / n = 16 without note. Unknown name: the note "Example not found:
-  <name>", the link is removed and the Examples dialog opens (start set stays).
+  missing ones mean member 1 / n = 16 without note. Unknown name: the link is removed and the
+  Examples dialog opens with the line "Example not found: <name>" at its top (start set stays).
+- Cross-app alignment (2026-12-08, same in ArrView, PoCoView, RotSysView, ksat-chess): notes
+  "<name> has no number <k>, showing number 1" and "<id>: no n = <v>, showing n = <default>" in the
+  status line; "Example not found: <name>" in the Examples dialog (`examples-notice`), because the
+  full-size dialog covers the status line; it goes when the dialog closes.
 - The link stays exactly while the shown points are that member as loaded: any change of the points
   (drag, add, delete, Apply, optimizers, Move to infinity) removes it; undo back, or stepping to an
   unedited member, shows it again. Open file, Import, Random remove it. The start set leaves the

@@ -19,6 +19,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,6 +121,8 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
     var selected by ex::selected
     // Load is off while the typed n or order type number is not valid
     var numberOk by remember { mutableStateOf(true) }
+    // the notice is about the link that opened the dialog only
+    DisposableEffect(Unit) { onDispose { state.examplesNotice = null } }
     fun select(choice: ExampleChoice) {
         if (selected != choice) numberOk = true
         selected = choice
@@ -142,6 +146,8 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
             TextButton(onClick = ::load, enabled = selected != null && numberOk) { Text("Load") }
         },
     ) {
+        // "Example not found" of a link: here, the status line is behind the dialog
+        state.examplesNotice?.let { ExamplesNotice(it) }
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
             // the families first: the most basic sets ("Convex position")
             TreeHeader(FAMILIES_KEY, FAMILIES_KEY in open, depth = 0) { ex.toggle(FAMILIES_KEY) }
@@ -346,3 +352,8 @@ private fun SetChooser(
         Text(" of $count", style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** A notice line at the top of the Examples dialog ("Example not found: <name>"). */
+@Composable
+private fun ExamplesNotice(text: String) =
+    Text(text, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp).testTag("examples-notice"))

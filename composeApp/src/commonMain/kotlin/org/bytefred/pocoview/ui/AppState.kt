@@ -858,17 +858,20 @@ class AppState(
         updateExampleUrl()
     }
 
+    /** "Example not found: <name>" for a link, shown at the top of the Examples dialog (the status line is behind it). */
+    var examplesNotice by mutableStateOf<String?>(null)
+
     /**
      * At start: opens the example the address names (`?example=<name>&number=<k>`, a family
      * `?example=<id>&n=<n>`) instead of the start set. An invalid or out-of-range k opens member 1, an
      * invalid n the default n, each with a note; a missing one opens member 1 or the default n. An
-     * unknown name gives the note "Example not found" and removes the link; then it returns true (the
-     * caller opens Examples).
+     * unknown name sets [examplesNotice] "Example not found" and removes the link; then it returns true
+     * (the caller opens Examples).
      */
     fun openLinkedExample(): Boolean {
         val request = parseExampleQuery(address.query) ?: return false
         val linked = findLinkedExample(request.name) ?: run {
-            showNote("Example not found: ${request.name}")
+            examplesNotice = "Example not found: ${request.name}"
             address.query = withExampleQuery(address.query, null)
             return true
         }
@@ -877,11 +880,11 @@ class AppState(
             val given = request.params[FAMILY_PARAM]
             val n = given?.toIntOrNull()?.takeIf { it in 1..choice.family.maxN }
             openExample(choice, n ?: DEFAULT_FAMILY_N)
-            if (given != null && n == null) showNote("${request.name}: no n = $given (1 to ${choice.family.maxN}), showing n = $DEFAULT_FAMILY_N")
+            if (given != null && n == null) showNote("${request.name}: no n = $given, showing n = $DEFAULT_FAMILY_N")
         } else {
             val k = request.member?.toIntOrNull()?.takeIf { it in 1..linked.members }
             openExample(choice, k ?: 1)
-            if (request.member != null && k == null) showNote("${request.name} has no number ${request.member}: showing 1 of ${linked.members}")
+            if (request.member != null && k == null) showNote("${request.name} has no number ${request.member}, showing number 1")
         }
         return false
     }
