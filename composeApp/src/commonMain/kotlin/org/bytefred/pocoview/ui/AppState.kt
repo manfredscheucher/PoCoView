@@ -137,9 +137,19 @@ private class UndoStep(val points: List<Pt>, var refit: Boolean = false)
  * (all offered properties are order type invariants). Any edit cancels a running
  * operation (minimize / walk / beautify), so the operation never overwrites an edit.
  */
-class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)) {
-    var points by mutableStateOf<List<Pt>>(emptyList())
-        private set
+class AppState(
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+    /** Where the link of the shown example goes (the browser's address bar on the web). */
+    private val address: PageAddress = PlatformPageAddress,
+) {
+    private var shownPoints by mutableStateOf<List<Pt>>(emptyList())
+    /** The shown points; every change updates the example link in the address ([exampleUrl]). */
+    var points: List<Pt>
+        get() = shownPoints
+        private set(value) {
+            shownPoints = value
+            updateExampleUrl()
+        }
     /**
      * Counts the edits that may renumber the points or change their count (add, delete, undo, redo,
      * load, apply coordinates). Drags and the steps of a running operation only move points and
@@ -289,6 +299,28 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         private set
     var fileName by mutableStateOf("n13-c1-min-convex-3-4-5-holes")
         private set
+
+    /** The link of the example last opened ([openExample], without member) and its sets as loaded; null after any other load. */
+    private var openedExample: ExampleUrl? = null
+    private var exampleSets: List<List<Pt>> = emptyList()
+    /** The example link last written to the address. */
+    private var shownExampleUrl: ExampleUrl? = null
+
+    /**
+     * The link of what is shown: the opened example (with the member for several sets) while the
+     * shown points are exactly that member; null after an edit or any other load.
+     */
+    val exampleUrl: ExampleUrl?
+        get() = openedExample?.takeIf { exampleSets.getOrNull(setIndex) == points }
+            ?.let { if (exampleSets.size > 1) it.copy(member = setIndex + 1) else it }
+
+    /** Writes [exampleUrl] into the address when it changed (the start set leaves the address as it is). */
+    private fun updateExampleUrl() {
+        val now = exampleUrl
+        if (now == shownExampleUrl) return
+        shownExampleUrl = now
+        address.query = withExampleQuery(address.query, now)
+    }
 
     /** The file name for the toolbar status, with "set i/n" when the file holds several sets. */
     val title: String get() = if (sets.size > 1) "$fileName · set ${setIndex + 1}/${sets.size}" else fileName
@@ -808,6 +840,52 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         load(name, listOf(p))
     }
 
+    /**
+     * Loads the example [choice]: a family with n = [k], else member [k] (1-based) of its sets. Its
+     * link goes into the address ([exampleUrl]).
+     */
+    fun openExample(choice: ExampleChoice, k: Int = 1) {
+        when (choice) {
+            is ExampleChoice.Family -> choice.family.let { f -> loadPoints("${f.id}_n${f.size(k)}", f.generate(k)) }
+            is ExampleChoice.Single -> loadPoints(choice.example.name, choice.example.points, choice.example.properties)
+            // the whole file, at the chosen set, so "set i/n" steps through the other order types
+            is ExampleChoice.OrderTypes -> loadSets(choice.file.file, choice.file.sets, start = k - 1)
+            // all classes of this n, so "set i/n" steps through them
+            is ExampleChoice.ProjectiveClasses -> loadSets(projectiveClassesLinkName(choice.file), choice.file.classSets(), start = k - 1)
+        }
+        openedExample = if (choice is ExampleChoice.Family) ExampleUrl(choice.family.id, params = listOf(FAMILY_PARAM to "$k")) else ExampleUrl(fileName)
+        exampleSets = sets
+        updateExampleUrl()
+    }
+
+    /**
+     * At start: opens the example the address names (`?example=<name>&number=<k>`, a family
+     * `?example=<id>&n=<n>`) instead of the start set. An invalid or out-of-range k opens member 1, an
+     * invalid n the default n, each with a note; a missing one opens member 1 or the default n. An
+     * unknown name gives the note "Example not found" and removes the link; then it returns true (the
+     * caller opens Examples).
+     */
+    fun openLinkedExample(): Boolean {
+        val request = parseExampleQuery(address.query) ?: return false
+        val linked = findLinkedExample(request.name) ?: run {
+            showNote("Example not found: ${request.name}")
+            address.query = withExampleQuery(address.query, null)
+            return true
+        }
+        val choice = linked.choice
+        if (choice is ExampleChoice.Family) {
+            val given = request.params[FAMILY_PARAM]
+            val n = given?.toIntOrNull()?.takeIf { it in 1..choice.family.maxN }
+            openExample(choice, n ?: DEFAULT_FAMILY_N)
+            if (given != null && n == null) showNote("${request.name}: no n = $given (1 to ${choice.family.maxN}), showing n = $DEFAULT_FAMILY_N")
+        } else {
+            val k = request.member?.toIntOrNull()?.takeIf { it in 1..linked.members }
+            openExample(choice, k ?: 1)
+            if (request.member != null && k == null) showNote("${request.name} has no number ${request.member}: showing 1 of ${linked.members}")
+        }
+        return false
+    }
+
     /** Loads several sets (e.g. from `importPointSets`) like a multi-set file; set [start] (0-based) is shown. */
     fun loadSets(name: String, loaded: List<List<Pt>>, start: Int = 0) = load(name, loaded, start)
 
@@ -815,6 +893,8 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         require(loaded.isNotEmpty()) { "No point set to load" }
         require(start in loaded.indices) { "No set ${start + 1} in ${loaded.size}" }
         cancelOperation()
+        // no example (unless [openExample] says so afterwards)
+        openedExample = null
         coordinatesDraft = null
         sets = loaded
         setIndex = start
@@ -848,6 +928,7 @@ class AppState(private val scope: CoroutineScope = CoroutineScope(SupervisorJob(
         setPoints(sets[index], recordUndo = false)
         clearHistory()
         requestFit()
+        updateExampleUrl()
     }
 
     private fun storeCurrentSet() {

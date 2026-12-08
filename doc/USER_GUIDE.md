@@ -87,6 +87,9 @@ holds the selection clears it. While the app runs, the dialog keeps its open nod
 numbers and scroll position. The yellow box at the end has a mail address for sending interesting
 sets or feedback. Links to collections (PoSeZo) are in Help > Further reading.
 
+On the web, the address bar holds a link to the opened example (`?example=<name>`, plus
+`&number=<k>` for an order type or class, `&n=<n>` for a family), to bookmark or share (check needed).
+
 ![Examples dialog](img/examples.png)
 
 **Random…** makes n random points in general position with coordinates from 0 to grid − 1 (n from 1

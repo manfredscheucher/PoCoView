@@ -2,6 +2,34 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-08: Example links (web)
+
+Manfred: "wenn example geöffnet wird ... so nen code oben in der url, bzw auch damit man über nen
+vorgegebenen code direkt zum beispiel kommt bzw sonst dialog wenn nicht vorhanden ... für alle
+einheitlich"; later: "dass eine example datei mehrere beinhalten kann, bzw dass familien auch
+konstruiert werden, da machst dann sowas wie example=family&parameter=value ... bzw bei den dateien
+mit mehreren examples (fest) sowas wie &number=xy". Same spec in ArrView, RotSysView, ksat-chess.
+
+- Opening an example (Examples > Load, or `<` `>` / PageUp/PageDown in its sets) writes
+  `?example=<name>` into the address with `history.replaceState` (no reload, no history entry; path,
+  hash and other parameters kept). Several sets add `&number=<k>` (1-based, as "set k/m").
+- Link names, one namespace (ExampleLinkTest checks they are unique): a bundled set's `name`
+  (`n13-c1-min-convex-3-4-5-holes`); an order type file its file name without extension
+  (`otypes07&number=17`); projective classes `projective-classes-n7&number=3` (the name the app
+  already shows); a family its id with its parameter `n` as entered (`?example=horton&n=9`, which
+  makes 16 points).
+- Loading the page with such a link opens it instead of the start set. `number` not a number or out
+  of range: member 1 and a note in the toolbar status; a family's `n` likewise (default n = 16);
+  missing ones mean member 1 / n = 16 without note. Unknown name: the note "Example not found:
+  <name>", the link is removed and the Examples dialog opens (start set stays).
+- The link stays exactly while the shown points are that member as loaded: any change of the points
+  (drag, add, delete, Apply, optimizers, Move to infinity) removes it; undo back, or stepping to an
+  unedited member, shows it again. Open file, Import, Random remove it. The start set leaves the
+  address untouched.
+- Code: `ui/ExampleUrl.kt` (parse/format, `PageAddress` seam: `pageQuery`/`replacePageQuery`, JS
+  actual, no-op on the desktop), `AppState.openExample`/`openLinkedExample`/`exampleUrl`. Tests:
+  `ExampleUrlTest` (common), `ExampleLinkTest` (state + App).
+
 ## 2026-12-08: No "Widgets" label in the toolbar
 
 Manfred: the "Widgets" label in front of the widget chips goes, it adds nothing. The chips stay,

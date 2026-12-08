@@ -88,8 +88,14 @@ fun App(
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
         var dialog by remember { mutableStateOf(initialDialog ?: DialogKind.NONE) }
-        // the welcome notice at start (tests that open a dialog do not get it)
-        LaunchedEffect(state) { if (initialDialog == null) state.welcomeNotice() }
+        // at start (not in tests that open a dialog): the example the page address links to (an
+        // unknown one opens Examples), then the welcome notice
+        LaunchedEffect(state) {
+            if (initialDialog == null) {
+                if (state.openLinkedExample()) dialog = DialogKind.EXAMPLES
+                state.welcomeNotice()
+            }
+        }
         // Line arrangement off also ends the exit edges view
         LaunchedEffect(state.exitEdgesView) { if (!state.exitEdgesView) state.dropExitAddNotice() }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }

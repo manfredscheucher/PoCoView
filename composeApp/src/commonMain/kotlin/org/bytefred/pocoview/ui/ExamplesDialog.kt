@@ -124,30 +124,15 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
         selected = choice
     }
     fun load() {
-        when (val choice = selected) {
-            null -> {}
-            is ExampleChoice.Family -> {
-                val f = choice.family
-                val n = ex.familyN[f.id] ?: DEFAULT_FAMILY_N
-                state.leave { state.loadPoints("${f.id}_n${f.size(n)}", f.generate(n)); close() }
-            }
-            is ExampleChoice.Single -> {
-                val e = choice.example
-                state.leave { state.loadPoints(e.name, e.points, e.properties); close() }
-            }
-            is ExampleChoice.OrderTypes -> {
-                val f = choice.file
-                // the whole file, at the chosen set, so "set i/n" steps through the other order types
-                val i = ex.orderType[f.n] ?: 1
-                state.leave { state.loadSets(f.file, f.sets, start = i - 1); close() }
-            }
-            is ExampleChoice.ProjectiveClasses -> {
-                val f = choice.file
-                // all classes of this n, so "set i/n" steps through them
-                val i = ex.projectiveClass[f.n] ?: 1
-                state.leave { state.loadSets("projective-classes-n${f.n}", f.classSets(), start = i - 1); close() }
-            }
+        val choice = selected ?: return
+        // a family's n, else the number of the chosen order type or class
+        val k = when (choice) {
+            is ExampleChoice.Family -> ex.familyN[choice.family.id] ?: DEFAULT_FAMILY_N
+            is ExampleChoice.Single -> 1
+            is ExampleChoice.OrderTypes -> ex.orderType[choice.file.n] ?: 1
+            is ExampleChoice.ProjectiveClasses -> ex.projectiveClass[choice.file.n] ?: 1
         }
+        state.leave { state.openExample(choice, k); close() }
     }
     BigDialog(
         "Examples",
@@ -224,7 +209,8 @@ internal fun ExamplesDialog(state: AppState, close: () -> Unit) {
     }
 }
 
-private const val DEFAULT_FAMILY_N = 16
+/** The n a family starts with (dialog and links). */
+internal const val DEFAULT_FAMILY_N = 16
 
 /** Where a leaf's text starts, relative to its depth's indentation (after the radio button). */
 private val LEAF_TEXT_START = 56.dp

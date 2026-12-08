@@ -154,7 +154,8 @@ private val GENERAL_TEXT = listOf(
     ),
     HelpPara(
         "The Point Set menu has Examples, Import, Random, Export, Open file, Save file and pictures (SVG, Ipe).",
-        "Formats: Help > Formats. Links to collections and papers: Help > Further reading.",
+        "Formats: Help > Formats. Links to collections and papers: Help > Further reading. On the web, the " +
+            "address bar holds a link to the opened example.",
     ),
     HelpPara(
         "Before replacing changed points, PoCoView asks whether to save them.",
