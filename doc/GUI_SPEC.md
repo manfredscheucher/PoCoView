@@ -2,6 +2,11 @@
 
 Requests and decisions about the GUI. Newest first.
 
+## 2026-12-08: No "Widgets" label in the toolbar
+
+Manfred: the "Widgets" label in front of the widget chips goes, it adds nothing. The chips stay,
+separated from "Lock order type" by the divider only.
+
 ## 2026-12-07: Cross-app pass, coordinator decisions
 
 - Welcome notice: the extra "Examples" button is gone (convention: one line, Feedback · Source, Don't

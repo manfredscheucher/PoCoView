@@ -82,7 +82,6 @@ fun ToolBar(state: AppState) {
         )
         // widget columns: one toggle per widget (keys 1..4)
         VerticalDivider(Modifier.height(32.dp).align(Alignment.CenterVertically).padding(horizontal = 4.dp))
-        ToolbarLabel("Widgets")
         for (w in Widget.entries) FilterChip(
             selected = w in state.openWidgets, onClick = { state.toggleWidget(w) },
             label = { Text(w.label) },
@@ -121,10 +120,6 @@ private fun FlowRowScope.ToolbarStatus(state: AppState) {
         modifier = Modifier.weight(1f).widthIn(min = STATUS_MIN_WIDTH).align(Alignment.CenterVertically).padding(horizontal = 4.dp).testTag("toolbar-status"),
     )
 }
-
-@Composable
-private fun FlowRowScope.ToolbarLabel(text: String) =
-    Text(text, Modifier.align(Alignment.CenterVertically).padding(horizontal = 4.dp), style = MaterialTheme.typography.labelSmall)
 
 private val INFO_COLOR = Color(0xFF1A7F37)
 
